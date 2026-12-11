@@ -5421,8 +5421,9 @@ if (!window.React || !window.ReactDOM) {
         (o(7, y + 1, Bt(d, l("#FFFFFF"), 0.6)),
           o(8, y + 1, Bt(d, l("#FFFFFF"), 0.45)),
           o(7, y + 2, Bt(d, l("#FFFFFF"), 0.35)));
-        for (let v = 5; v <= 10; v++) (o(4, y + v, p), o(19, y + v, s));
-        (o(5, y + 6, p), o(18, y + 6, s));
+        // tempes rasées : repousse légère, comme vu de dos
+        for (let v = 5; v <= 10; v++) (o(4, y + v, Bt(d, p, 0.5)), o(19, y + v, Bt(d, s, 0.5)));
+        (o(5, y + 6, Bt(d, p, 0.32)), o(18, y + 6, Bt(d, s, 0.32)));
       } else if (ot === "rase") {
         let v = Bt(d, l(r.hair), 0.62),
           E = Bt(d, l(r.hair), 0.42);
