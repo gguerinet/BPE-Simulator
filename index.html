@@ -13146,17 +13146,7 @@ if (!window.React || !window.ReactDOM) {
         h(
           "div",
           { className: "jde-pop my-auto w-full max-w-4xl border-4 bg-[#FFFBEB] p-3 sm:p-4", style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W } },
-          h(
-            "div",
-            { className: "flex items-center justify-between gap-2" },
-            h("h2", { className: "text-2xl font-bold sm:text-3xl", style: { fontFamily: Lr } }, "Boutique"),
-            h(
-              "button",
-              { type: "button", onClick: () => setApercu({}), title: "Voir le bureau avec les objets pos\xE9s", className: "jde-btn flex items-center gap-1.5 border-[3px] px-3 py-1 text-[15px] font-semibold", style: { background: "#BAE6FD", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr } },
-              h(Loupe, { size: 16, strokeWidth: 3 }),
-              "Aper\xE7u",
-            ),
-          ),
+          h("h2", { className: "text-2xl font-bold sm:text-3xl", style: { fontFamily: Lr } }, "Boutique"),
           h("p", { className: "mt-1 text-[13px] text-[#334155]", style: { fontFamily: Yr } }, "Les pi\xE8ces se gagnent avec les succ\xE8s et \xE0 chaque partie finie. Pose un objet puis ouvre l'aper\xE7u pour voir ton bureau."),
           DECO.map((e) =>
             h(
@@ -13166,18 +13156,29 @@ if (!window.React || !window.ReactDOM) {
               h("ul", { className: "mt-1.5 grid gap-1.5", style: { gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))" } }, carte(e, null), [...e.items].sort((x, y) => x.prix - y.prix).map((it) => carte(e, it))),
             ),
           ),
-          // Bande fixée en bas pendant le défilement : solde et « Fermer » toujours à portée de main
+          // Bande fixée en bas pendant le défilement : solde, « Aperçu » et « Fermer » toujours à portée de main.
+          // Si le solde est grand ou l'écran étroit, les deux boutons passent ensemble sous le solde, à droite
           h(
             "div",
             {
-              className: "mt-3 flex items-center justify-between gap-2",
-              style: { position: "sticky", bottom: -12, zIndex: 3, background: "#FFFBEB", paddingTop: 8, paddingBottom: 12, borderTop: `3px solid ${W}` },
+              className: "mt-3 flex flex-wrap items-center justify-between",
+              style: { position: "sticky", bottom: -12, zIndex: 3, background: "#FFFBEB", paddingTop: 8, paddingBottom: 12, borderTop: `3px solid ${W}`, columnGap: 8, rowGap: 8 },
             },
-            h("span", { className: "flex items-center gap-1 text-lg font-bold", style: { fontFamily: Yr, color: "#92400E" } }, h(Piece, { taille: 20 }), et(solde)),
+            h("span", { className: "flex items-center gap-1 text-lg font-bold", style: { fontFamily: Yr, color: "#92400E", whiteSpace: "nowrap" } }, h(Piece, { taille: 20 }), et(solde)),
             h(
-              "button",
-              { type: "button", ref: (el) => el && !el.dataset.f && ((el.dataset.f = "1"), el.focus({ preventScroll: !0 })), onClick: fermer, className: "jde-btn border-[3px] px-4 py-1 text-base font-semibold", style: { background: "#FACC15", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr } },
-              "Fermer",
+              "div",
+              { className: "flex items-center", style: { gap: 8, marginLeft: "auto" } },
+              h(
+                "button",
+                { type: "button", onClick: () => setApercu({}), title: "Voir le bureau avec les objets pos\xE9s", className: "jde-btn flex items-center gap-1.5 border-[3px] py-1 text-base font-semibold", style: { paddingLeft: 10, paddingRight: 10, whiteSpace: "nowrap", background: "#BAE6FD", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr } },
+                h(Loupe, { size: 16, strokeWidth: 3 }),
+                "Aper\xE7u",
+              ),
+              h(
+                "button",
+                { type: "button", ref: (el) => el && !el.dataset.f && ((el.dataset.f = "1"), el.focus({ preventScroll: !0 })), onClick: fermer, className: "jde-btn border-[3px] py-1 text-base font-semibold", style: { paddingLeft: 12, paddingRight: 12, background: "#FACC15", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr } },
+                "Fermer",
+              ),
             ),
           ),
         ),
