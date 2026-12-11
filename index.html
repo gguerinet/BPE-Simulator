@@ -2224,7 +2224,7 @@ if (!window.React || !window.ReactDOM) {
       goPts = 200,
       nogoPts = 0,
       goChance = (q) => (q <= 40 ? 0.2 : q < 50 ? 0.3 : q < 60 ? 0.4 : q < 70 ? 0.5 : q < 80 ? 0.6 : q < 90 ? 0.7 : 0.8),
-      gr = { jours: 2 / Be },
+      gr = { jours: 5 / Be, qualite: 2 },
       // Énergie par clic : -0,33 % le jour, double la nuit (et le week-end via _2), x4 la nuit du sprint final (d2)
       Qn = -0.33,
       Yn = -0.66,
@@ -9018,10 +9018,11 @@ if (!window.React || !window.ReactDOM) {
               ((c.gonogo = "nogo"),
                 (c.d.gonogo = (c.d.gonogo || 0) + gr.jours),
                 Br(gr.jours, "gonogo"),
+                qt(c, "gonogo", gr.qualite),
                 M && ((M.mood = "angry"), (M.react = { sym: "brise", until: j + 1400, dur: 1400 })),
                 Mt("NO-GO : bascule repouss\xE9e", "ko", "", 3500, {
                   ligne: !0,
-                  fx: [{ t: "a", v: -c.dRecul }],
+                  fx: [{ t: "a", v: -c.dRecul }, { t: "q", v: gr.qualite }],
                 }),
                 dire(M, jt(["Recette compl\xE9mentaire, alors.", "Sage d\xE9cision. Le Comex fera la t\xEAte, mais sage.", "Bon, je d\xE9commande le champagne."])));
             else return;
@@ -9908,9 +9909,9 @@ if (!window.React || !window.ReactDOM) {
                     bg: "#FDE68A",
                     titre: "NO-GO : on s\xE9curise",
                     titreCourt: "NO-GO",
-                    sub: `Recette compl\xE9mentaire : \u2212${kr(pr(gr.jours))} d'avancement, sans risque`,
+                    sub: `Recette compl\xE9mentaire : \u2212${kr(pr(gr.jours))} d'avancement \xB7 qualit\xE9 +${gr.qualite}, sans risque`,
                     note: "Recette compl\xE9mentaire, sans risque",
-                    fx: [{ t: "a", v: -gr.jours }],
+                    fx: [{ t: "a", v: -gr.jours }, { t: "q", v: gr.qualite }],
                   },
                 ]
               : q.kind === "atelier"
@@ -11530,7 +11531,7 @@ if (!window.React || !window.ReactDOM) {
             ["Ticket", `le traiter coûte ${oi} % d'énergie et rapporte +1,5 de qualité ; le passer à la TMA coûte 1 de qualité (0,5 pour Hugues), et il peut revenir.`],
             ["Atelier PMO", `le suivre coûte ${ai} % d'énergie et 1 % d'avancement ; le sécher coûte 2 de qualité.`],
             ["Direction projet", "dès 60 % d'avancement, environ 15 % des visites, au plus une fois par semaine. Accepter, c'est travailler le week-end suivant pour une autre société, sans repos ni avancement, et perdre 20 % d'énergie maximale le lundi. Refuser coûte 2 de qualité."],
-            ["Comité go/no-go", "au passage des 95 %. Avec un GO, rien ne bouge tout de suite et le verdict tombe au go-live ; avec un NO-GO, la recette complémentaire coûte 2 % d'avancement, sans bonus ni malus."],
+            ["Comité go/no-go", "au passage des 95 %. Avec un GO, rien ne bouge tout de suite et le verdict tombe au go-live ; avec un NO-GO, la recette complémentaire coûte 5 % d'avancement mais rapporte 2 de qualité, sans bonus ni malus de points."],
             "Et sans prévenir : les régressions (−1 à −3 de qualité, deux fois moins pour Hugues), les imprévus (l'avancement recule) et les bonnes nouvelles (un coup de pouce).",
           ],
         ],
@@ -11592,7 +11593,7 @@ if (!window.React || !window.ReactDOM) {
           titre: "Comment choisir ?",
           lignes: [
             ["A", "#86EFAC", "GO", [[null, `±${goPts} pts`]], "ta qualité est haute : de 20 % de chances de réussite (qualité ≤ 40 %) à 80 % (qualité ≥ 90 %)"],
-            ["B", "#FDE68A", "NO-GO", [["a", "−2 %", 1], [null, "0 pt"]], "ta qualité est basse : tu évites le malus d'un GO raté"],
+            ["B", "#FDE68A", "NO-GO", [["a", "−5 %", 1], ["q", "+2", 1], [null, "0 pt"]], "ta qualité est basse : tu évites le malus d'un GO raté"],
           ],
           note: "Avec un GO, le verdict tombe au go-live.",
         },
