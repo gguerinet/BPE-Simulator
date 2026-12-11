@@ -8004,7 +8004,9 @@ if (!window.React || !window.ReactDOM) {
             bloc.style.display = "";
             cs && (cs.removeProperty("width"), cs.removeProperty("justify-self"), cs.removeProperty("padding-left"), cs.removeProperty("padding-right"));
             suiv && suiv.style.removeProperty("margin-left");
-            let cache = el.scrollWidth > el.clientWidth + 1;
+            // Comparé au bloc : dans la colonne flex, le texte sans espace prenait sa propre largeur
+            // (scrollWidth = clientWidth) et débordait sur la photo sans être détecté
+            let cache = el.scrollWidth > Math.min(el.clientWidth, bloc.clientWidth) + 1;
             if (!cache || !carte) return;
             // pseudo trop long : l'encart ne garde que la photo du héros, avec la même marge tout autour,
             // et l'encart suivant (date) récupère la place libérée
@@ -8019,19 +8021,29 @@ if (!window.React || !window.ReactDOM) {
             suiv && getComputedStyle(carte.parentNode).display === "grid" && libre > 0 && suiv.style.setProperty("margin-left", -libre + "px");
           };
         mesure();
-        let ro = typeof ResizeObserver < "u" && bloc.parentNode ? new ResizeObserver(mesure) : null;
+        let ro = typeof ResizeObserver < "u" && bloc.parentNode ? new ResizeObserver(mesure) : null,
+          fini = !1,
+          // La police pixel arrive parfois après le premier affichage (iPhone) : le texte s'élargit, on remesure
+          polices = () => fini || mesure();
+        try {
+          (document.fonts.ready.then(polices), document.fonts.addEventListener("loadingdone", polices));
+        } catch {}
         return (
           ro && ro.observe(bloc.parentNode),
           window.addEventListener("resize", mesure),
           () => {
+            fini = !0;
+            try {
+              document.fonts.removeEventListener("loadingdone", polices);
+            } catch {}
             (ro && ro.disconnect(), window.removeEventListener("resize", mesure));
           }
         );
       }, [texte]);
       return a.default.createElement(
         "span",
-        { className: "flex min-w-0 flex-col leading-none" },
-        a.default.createElement("span", { ref: rf, className: "truncate font-bold", style: { lineHeight: 1.25, paddingBottom: 1 } }, texte),
+        { className: "flex min-w-0 flex-col leading-none", style: { overflow: "hidden" } },
+        a.default.createElement("span", { ref: rf, className: "truncate font-bold", style: { lineHeight: 1.25, paddingBottom: 1, maxWidth: "100%" } }, texte),
       );
     }
     function Q2({ hero: t, onEnd: r, resume: i, onMenu: o }) {
