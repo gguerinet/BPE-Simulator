@@ -5346,9 +5346,13 @@ if (!window.React || !window.ReactDOM) {
             for (let I = O; I <= Q; I++) o(I, y + P, (I + P) % 3 === 0 ? E : v);
           }
         } else if (ot === "chauve") {
-          o(8, y + 2, Bt(d, l("#FFFFFF"), 0.5));
-          for (let v = 6; v <= 11; v++) (o(4, y + v, p), o(19, y + v, p));
-          (z(10, 5, 18, p), z(11, 6, 17, s));
+          // Dos d'un crâne chauve : reflet en haut, couronne de cheveux en fer à cheval sur la nuque (bord adouci en haut)
+          (o(8, y + 2, Bt(d, l("#FFFFFF"), 0.5)), o(9, y + 2, Bt(d, l("#FFFFFF"), 0.3)));
+          for (let v = 6; v <= 14; v++) (o(4, y + v, p), o(19, y + v, p));
+          for (let P = 8; P <= 14; P++) {
+            let [O, Q] = $r(P);
+            for (let I = O; I <= Q; I++) P === 8 ? (I + P) % 2 && o(I, y + P, Bt(d, p, 0.45)) : o(I, y + P, P === 14 ? s : (I + P) % 4 === 0 ? s : p);
+          }
         } else {
           let v = ot === "banane" ? -3 : -1;
           ot === "banane" ? (z(-3, 9, 14), z(-2, 7, 16), z(-1, 5, 18)) : z(-1, 6, 17);
@@ -5717,6 +5721,8 @@ if (!window.React || !window.ReactDOM) {
 @keyframes jdeMaison{0%{opacity:0}18%{opacity:1}82%{opacity:1}100%{opacity:0}}
 .jde-maison{animation:jdeMaison 1.9s steps(12) forwards;}
 .jde-toast{animation:jdeToast .18s steps(3) both;}
+@keyframes jdeSucToast{0%{transform:translateY(-14px) scale(.9);opacity:0}12%{transform:translateY(0) scale(1.04);opacity:1}18%{transform:scale(1)}88%{transform:translateY(0);opacity:1}100%{transform:translateY(-10px);opacity:0}}
+.jde-suctoast{animation:jdeSucToast 3s steps(18) both;}
 @keyframes jdePhaseIn{0%{transform:translateX(-120vw)}70%{transform:translateX(14px)}85%{transform:translateX(-4px)}100%{transform:translateX(0)}}
 @keyframes jdePhaseOut{0%{transform:translateX(0)}100%{transform:translateX(120vw)}}
 .jde-phase{animation:jdePhaseIn .55s steps(9) both;}
@@ -12582,23 +12588,32 @@ if (!window.React || !window.ReactDOM) {
     var nbSucces = (st) => Object.keys(st.ok).filter((k) => !(SUC.find((d) => d.id === k) || {}).cache).length,
       nbSuccesMax = () => SUC.filter((d) => !d.cache).length + SUC_CAR.length * 4;
     function SucToast({ d, fin }) {
-      let h = a.default.createElement;
+      // Succès débloqué en partie : petite carte dans le style du jeu, juste sous l'en-tête (sans rien masquer), 3 s
+      let h = a.default.createElement,
+        coul = { bronze: "#C2410C", argent: "#64748B", or: "#D97706", platine: "#0891B2" }[d.t] || "#D97706";
       (0, a.useEffect)(() => {
-        let x = setTimeout(fin, 2600);
+        let x = setTimeout(fin, 3000);
         return () => clearTimeout(x);
       }, []);
       return h(
         "div",
-        { className: "fixed z-40 flex justify-center", style: { top: "calc(env(safe-area-inset-top, 0px) + 6px)", left: 0, right: 0, pointerEvents: "none" }, role: "status" },
+        { className: "fixed z-40 flex justify-center px-2", style: { top: "calc(var(--jde-ht, 0px) + 8px)", left: 0, right: 0, pointerEvents: "none" }, role: "status" },
         h(
           "div",
           {
-            className: "jde-toast flex items-center gap-1.5 border-2 px-2 py-1 text-[12px] font-bold",
-            style: { background: "rgba(15,34,54,.88)", color: "#FDE68A", borderColor: SUC_T[d.t][1], fontFamily: Yr, whiteSpace: "nowrap" },
+            className: "jde-suctoast flex items-stretch gap-2 border-[3px] pr-3",
+            style: { background: CAR_FOND[d.t] || "#FFFBEB", borderColor: W, boxShadow: `3px 3px 0 ${W}`, color: W, maxWidth: "100%" },
           },
-          h(SucIcone, { t: d.t, id: d.ic || d.id, taille: 18 }),
-          "Succ\xE8s : ",
-          h("span", { style: { color: "#FFFFFF" } }, d.nom),
+          // liseré de la couleur de la rareté
+          h("span", { "aria-hidden": "true", style: { width: 6, flexShrink: 0, background: coul } }),
+          h("span", { className: "flex items-center py-1" }, h(SucIcone, { t: d.t, id: d.ic || d.id, taille: 30 })),
+          h(
+            "span",
+            { className: "flex min-w-0 flex-col justify-center py-1 leading-tight" },
+            h("span", { className: "text-[10px] font-bold uppercase", style: { fontFamily: Yr, color: coul, letterSpacing: ".06em" } }, "Succ\xE8s d\xE9bloqu\xE9"),
+            h("span", { className: "truncate text-[14px] font-bold", style: { fontFamily: Lr } }, d.nom),
+          ),
+          h("span", { className: "ml-1 flex shrink-0 items-center gap-0.5 self-center text-[12px] font-bold", style: { fontFamily: Yr, color: "#92400E" } }, "+", et(SUC_GAIN[d.t] || 0), h(Piece, { taille: 12 })),
         ),
       );
     }
