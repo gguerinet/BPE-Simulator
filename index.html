@@ -2193,8 +2193,8 @@ if (!window.React || !window.ReactDOM) {
         // Pas de gap avant 5 % d'avancement (la visite devient un ticket).
         { p: 0, inter: [1.5, 2.0], gap: 0.8, atelier: 0, regression: 0, imprevu: 0, bonne: 0 }, // ticket 20 %
         { p: 30, inter: [1.5, 2.0], gap: 0.3, atelier: 0.4, regression: 0.05, imprevu: 0.1, bonne: 0.05 }, // ticket 10 %
-        { p: 60, inter: [1.5, 2.0], gap: 0, atelier: 0.2, regression: 0.1, imprevu: 0.2, bonne: 0.15, direction: 0.1 }, // ticket 25 %
-        { p: 85, inter: [1.5, 2.0], gap: 0, atelier: 0, regression: 0.15, imprevu: 0.2, bonne: 0.1, direction: 0.1 }, // ticket 45 %
+        { p: 60, inter: [1.5, 2.0], gap: 0, atelier: 0.2, regression: 0.1, imprevu: 0.15, bonne: 0.15, direction: 0.15 }, // ticket 25 %
+        { p: 85, inter: [1.5, 2.0], gap: 0, atelier: 0, regression: 0.15, imprevu: 0.15, bonne: 0.1, direction: 0.15 }, // ticket 45 %
       ],
       ma = (t) => ya.reduce((r, i) => (t >= i.p ? i : r), ya[0]),
       // Horloge des visites : les jours de travail réellement cliqués (28 clics = 1 jour). Dormir, rentrer le week-end
@@ -11529,7 +11529,7 @@ if (!window.React || !window.ReactDOM) {
             ["Besoin", `accepter rapporte +1 à +3 de qualité contre 1 à 3 % d'avancement, mais gare aux fausses bonnes idées, qui font perdre de la qualité. Refuser coûte 2 de qualité si c'était un vrai besoin. Arbitrer coûte ${ie} % d'énergie : la réunion gaps, toutes les 3 semaines, tranche à ta place sans se tromper.`],
             ["Ticket", `le traiter coûte ${oi} % d'énergie et rapporte +1,5 de qualité ; le passer à la TMA coûte 1 de qualité (0,5 pour Hugues), et il peut revenir.`],
             ["Atelier PMO", `le suivre coûte ${ai} % d'énergie et 1 % d'avancement ; le sécher coûte 2 de qualité.`],
-            ["Direction projet", "dès 60 % d'avancement, une visite sur dix environ, au plus une fois par semaine. Accepter, c'est travailler le week-end suivant pour une autre société, sans repos ni avancement, et perdre 20 % d'énergie maximale le lundi. Refuser coûte 2 de qualité."],
+            ["Direction projet", "dès 60 % d'avancement, environ 15 % des visites, au plus une fois par semaine. Accepter, c'est travailler le week-end suivant pour une autre société, sans repos ni avancement, et perdre 20 % d'énergie maximale le lundi. Refuser coûte 2 de qualité."],
             ["Comité go/no-go", "au passage des 95 %. Avec un GO, rien ne bouge tout de suite et le verdict tombe au go-live ; avec un NO-GO, la recette complémentaire coûte 2 % d'avancement, mais le bonus est assuré."],
             "Et sans prévenir : les régressions (−1 à −3 de qualité, deux fois moins pour Hugues), les imprévus (l'avancement recule) et les bonnes nouvelles (un coup de pouce).",
           ],
