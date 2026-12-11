@@ -2088,6 +2088,29 @@ if (!window.React || !window.ReactDOM) {
         ],
       })(t);
     }
+    // Icône du tutoriel (dessin Lucide GraduationCap), distincte du livre des règles
+    function ToqueSvg(t) {
+      return at({
+        tag: "svg",
+        attr: { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" },
+        child: [
+          { tag: "path", attr: { d: "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" }, child: [] },
+          { tag: "path", attr: { d: "M22 10v6" }, child: [] },
+          { tag: "path", attr: { d: "M6 12.5V16a6 3 0 0 0 12 0v-3.5" }, child: [] },
+        ],
+      })(t);
+    }
+    // Icône « loupe » (dessin Lucide Search) : aperçu du bureau dans la boutique
+    function LoupeSvg(t) {
+      return at({
+        tag: "svg",
+        attr: { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" },
+        child: [
+          { tag: "circle", attr: { cx: "11", cy: "11", r: "8" }, child: [] },
+          { tag: "path", attr: { d: "m21 21-4.3-4.3" }, child: [] },
+        ],
+      })(t);
+    }
     function Do(t) {
       return at({
         tag: "svg",
@@ -2148,7 +2171,9 @@ if (!window.React || !window.ReactDOM) {
       Ra = it(fo),
       Qo = it(Ao),
       y1 = it(wo),
-      Billet = it(BilletSvg);
+      Billet = it(BilletSvg),
+      Toque = it(ToqueSvg),
+      Loupe = it(LoupeSvg);
     var eMx = (t) => Math.max(20, 100 - 20 * ((t && t.weBureau) || 0));
     // Durée de partie : avancement par clic x1,5 et journée de 28 clics (au lieu de 40)
     var Ma = 0.06375,
@@ -5687,6 +5712,9 @@ if (!window.React || !window.ReactDOM) {
 @media (hover: none) and (pointer: coarse){.jde-kbd{display:none!important}}
 .jde-root p,.jde-root span,.jde-root div,.jde-root button{text-wrap:pretty;}
 .jde-pop,.jde-pop *{text-wrap:balance;}
+/* « text-wrap » ci-dessus remet aussi le retour à la ligne : les textes tronqués (pseudos du classement, de l'accueil…)
+   passaient sur plusieurs lignes et dépassaient de leur encart au lieu de finir par « … » */
+.jde-root .truncate,.jde-root .truncate *,.jde-pop .truncate,.jde-pop .truncate *{white-space:nowrap;text-wrap-mode:nowrap;}
 /* Fiche du héros : coupure de lignes ordinaire. Safari (iPhone) raccourcit fortement les lignes avec « pretty »,
    ce qui laissait de larges bandes vides sur les côtés */
 .jde-fiche,.jde-fiche *{text-wrap:wrap!important;}
@@ -7976,7 +8004,9 @@ if (!window.React || !window.ReactDOM) {
             bloc.style.display = "";
             cs && (cs.removeProperty("width"), cs.removeProperty("justify-self"), cs.removeProperty("padding-left"), cs.removeProperty("padding-right"));
             suiv && suiv.style.removeProperty("margin-left");
-            let cache = el.scrollWidth > el.clientWidth + 1;
+            // Comparé au bloc : dans la colonne flex, le texte sans espace prenait sa propre largeur
+            // (scrollWidth = clientWidth) et débordait sur la photo sans être détecté
+            let cache = el.scrollWidth > Math.min(el.clientWidth, bloc.clientWidth) + 1;
             if (!cache || !carte) return;
             // pseudo trop long : l'encart ne garde que la photo du héros, avec la même marge tout autour,
             // et l'encart suivant (date) récupère la place libérée
@@ -7991,19 +8021,29 @@ if (!window.React || !window.ReactDOM) {
             suiv && getComputedStyle(carte.parentNode).display === "grid" && libre > 0 && suiv.style.setProperty("margin-left", -libre + "px");
           };
         mesure();
-        let ro = typeof ResizeObserver < "u" && bloc.parentNode ? new ResizeObserver(mesure) : null;
+        let ro = typeof ResizeObserver < "u" && bloc.parentNode ? new ResizeObserver(mesure) : null,
+          fini = !1,
+          // La police pixel arrive parfois après le premier affichage (iPhone) : le texte s'élargit, on remesure
+          polices = () => fini || mesure();
+        try {
+          (document.fonts.ready.then(polices), document.fonts.addEventListener("loadingdone", polices));
+        } catch {}
         return (
           ro && ro.observe(bloc.parentNode),
           window.addEventListener("resize", mesure),
           () => {
+            fini = !0;
+            try {
+              document.fonts.removeEventListener("loadingdone", polices);
+            } catch {}
             (ro && ro.disconnect(), window.removeEventListener("resize", mesure));
           }
         );
       }, [texte]);
       return a.default.createElement(
         "span",
-        { className: "flex min-w-0 flex-col leading-none" },
-        a.default.createElement("span", { ref: rf, className: "truncate font-bold", style: { lineHeight: 1.25, paddingBottom: 1 } }, texte),
+        { className: "flex min-w-0 flex-col leading-none", style: { overflow: "hidden" } },
+        a.default.createElement("span", { ref: rf, className: "truncate font-bold", style: { lineHeight: 1.25, paddingBottom: 1, maxWidth: "100%" } }, texte),
       );
     }
     function Q2({ hero: t, onEnd: r, resume: i, onMenu: o }) {
@@ -11101,8 +11141,8 @@ if (!window.React || !window.ReactDOM) {
                     onClick: tuStart,
                     className: "flex items-center justify-center gap-2 px-3 py-2 text-lg",
                   },
-                  a.default.createElement(Ro, { size: 20, strokeWidth: 2.5 }),
-                  " Revoir le tutoriel",
+                  a.default.createElement(Toque, { size: 20, strokeWidth: 2.5 }),
+                  " Tutoriel",
                 ),
                 a.default.createElement(
                   mt,
@@ -12363,6 +12403,7 @@ if (!window.React || !window.ReactDOM) {
                         id: "s" + U,
                         pseudo: psNettoie(G.pseudo) || "Anonyme",
                         hero: J ? J.nom : "",
+                        look: J ? J.look : null,
                         score: Math.max(0, Math.round(Number(G.score) || 0)),
                         date: clDate(G.created_at),
                         moi: !!ps && psNettoie(G.pseudo).toLowerCase() === psNettoie(ps).toLowerCase(),
@@ -12401,6 +12442,7 @@ if (!window.React || !window.ReactDOM) {
                               id: U.id,
                               pseudo: psNettoie(J.pseudo) || "Anonyme",
                               hero: String(J.heroNom || "").slice(0, 20),
+                              look: (Ca.find((X) => X.nom === J.heroNom) || {}).look || null,
                               score: Math.max(0, Math.round(Number(J.score) || 0)),
                               date: clDate(J.date),
                             };
@@ -12488,9 +12530,16 @@ if (!window.React || !window.ReactDOM) {
                     ),
                     a.default.createElement(
                       "span",
-                      { className: "min-w-0 truncate" },
-                      a.default.createElement("b", null, T.pseudo),
-                      T.hero && a.default.createElement("span", { className: "opacity-70" }, " \xB7 ", T.hero),
+                      { className: "flex min-w-0 items-center gap-1.5", title: T.hero ? `${T.pseudo} \xB7 ${T.hero}` : T.pseudo },
+                      // Tête du héros joué en petit, puis le pseudo (qui finit par « … » s'il est trop long)
+                      T.look &&
+                        a.default.createElement(
+                          "span",
+                          { className: "flex shrink-0 items-center justify-center overflow-hidden border-2 bg-[#FFE8D2]", role: "img", "aria-label": T.hero, style: { borderColor: W, width: 24, height: 24 } },
+                          // Échelle entière : une réduction (0,82) sautait des lignes de pixels, dont le contour du crâne de François
+                          a.default.createElement(ta, { look: T.look, pose: { kind: "stand", mood: "neutral" }, crop: [3, 1, 20, 20], scale: 1 }),
+                        ),
+                      a.default.createElement("b", { className: "truncate" }, T.pseudo),
                     ),
                     // Médaille correspondant au score (vide sous le bronze)
                     a.default.createElement(
@@ -12967,6 +13016,60 @@ if (!window.React || !window.ReactDOM) {
       }, [img]);
       return a.default.createElement("canvas", { ref, width: img.w, height: img.h, "aria-hidden": "true", style: { width: img.w * Math.min(z, 68 / img.h, 130 / img.w), height: img.h * Math.min(z, 68 / img.h, 130 / img.w), imageRendering: "pixelated" } });
     }
+    // Boutique : aperçu du bureau entier (sans personnage), avec tous les objets posés par le joueur
+    var decoBureau = (pose) => {
+      try {
+        decoForce = { ...pose };
+        let r = gi(!1),
+          d = new Uint8ClampedArray(r.d);
+        for (let calque of [pi(!1), ki(!1)])
+          for (let n = 0; n < Lt * Ct * 4; n += 4) {
+            let a0 = calque.d[n + 3];
+            if (!a0) continue;
+            let k = a0 / 255;
+            ((d[n] += (calque.d[n] - d[n]) * k), (d[n + 1] += (calque.d[n + 1] - d[n + 1]) * k), (d[n + 2] += (calque.d[n + 2] - d[n + 2]) * k), (d[n + 3] = Math.max(d[n + 3], a0)));
+          }
+        return d;
+      } finally {
+        decoForce = null;
+      }
+    };
+    function BureauApercu({ pose, onClose: fermer }) {
+      let h = a.default.createElement,
+        ref = (0, a.useRef)(null),
+        cle = JSON.stringify(pose);
+      (0, a.useEffect)(() => {
+        let c = ref.current;
+        c && c.getContext("2d").putImageData(new ImageData(decoBureau(pose), Lt, Ct), 0, 0);
+      }, [cle]);
+      return h(
+        "div",
+        {
+          className: "fixed inset-0 flex items-center justify-center p-3",
+          style: { zIndex: 60, background: "rgba(11,27,43,.8)" },
+          role: "dialog",
+          "aria-modal": "true",
+          "aria-label": "Aper\xE7u du bureau",
+          onClick: (ev) => ev.target === ev.currentTarget && fermer(),
+        },
+        h(
+          "div",
+          { className: "jde-pop flex w-full flex-col items-center gap-2 border-4 bg-[#FFFBEB] p-3", style: { maxWidth: 720, maxHeight: "calc(100dvh - 24px)", overflowY: "auto", borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W } },
+          h("h3", { className: "text-xl font-bold sm:text-2xl", style: { fontFamily: Lr } }, "Aper\xE7u du bureau"),
+          h("canvas", { ref, width: Lt, height: Ct, role: "img", "aria-label": "Bureau avec les objets pos\xE9s", style: { width: "100%", maxWidth: Lt * 2, aspectRatio: `${Lt} / ${Ct}`, imageRendering: "pixelated", border: `3px solid ${W}`, background: "#0F2236" } }),
+          h(
+            "p",
+            { className: "text-center text-[13px] leading-snug text-[#334155]", style: { fontFamily: Yr } },
+            "Le bureau tel qu'il appara\xEEtra en partie, avec tous les objets pos\xE9s.",
+          ),
+          h(
+            "button",
+            { type: "button", ref: (el) => el && !el.dataset.f && ((el.dataset.f = "1"), el.focus({ preventScroll: !0 })), onClick: fermer, className: "jde-btn border-[3px] px-4 py-1 text-base font-semibold", style: { background: "#FACC15", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr } },
+            "Fermer",
+          ),
+        ),
+      );
+    }
     // Boutique : un emplacement par ligne, l'objet d'origine puis 4 objets du plus courant au plus rare
     function DecoBoutique({ onClose: fermer }) {
       let h = a.default.createElement,
@@ -12978,9 +13081,18 @@ if (!window.React || !window.ReactDOM) {
         },
         acheter = (e, it) =>
           sucSolde(sucLit()) >= it.prix && (vt.encaisse(), maj((x) => ((x.deco.achats[it.id] = it.prix), (x.deco.pose[e.id] = it.id)))),
-        poser = (e, id) => maj((x) => (x.deco.pose[e.id] = id));
+        poser = (e, id) => maj((x) => (x.deco.pose[e.id] = id)),
+        // Aperçu du bureau avec les objets posés : null (fermé) ou {} (ouvert)
+        [apercu, setApercu] = (0, a.useState)(null),
+        apercuRef = (0, a.useRef)(null),
+        poseOk = {};
+      apercuRef.current = apercu;
+      for (let e of DECO) {
+        let id = st.deco.pose[e.id];
+        id && st.deco.achats[id] && e.items.some((x) => x.id === id) && (poseOk[e.id] = id);
+      }
       (0, a.useEffect)(() => {
-        let k = (ev) => ev.key === "Escape" && (ev.preventDefault(), ev.stopPropagation(), fermer());
+        let k = (ev) => ev.key === "Escape" && (ev.preventDefault(), ev.stopPropagation(), apercuRef.current ? setApercu(null) : fermer());
         return (window.addEventListener("keydown", k, !0), () => window.removeEventListener("keydown", k, !0));
       }, []);
       let carte = (e, it) => {
@@ -13034,8 +13146,18 @@ if (!window.React || !window.ReactDOM) {
         h(
           "div",
           { className: "jde-pop my-auto w-full max-w-4xl border-4 bg-[#FFFBEB] p-3 sm:p-4", style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W } },
-          h("h2", { className: "text-2xl font-bold sm:text-3xl", style: { fontFamily: Lr } }, "Boutique"),
-          h("p", { className: "mt-1 text-[13px] text-[#334155]", style: { fontFamily: Yr } }, "Les pi\xE8ces se gagnent avec les succ\xE8s et \xE0 chaque partie finie."),
+          h(
+            "div",
+            { className: "flex items-center justify-between gap-2" },
+            h("h2", { className: "text-2xl font-bold sm:text-3xl", style: { fontFamily: Lr } }, "Boutique"),
+            h(
+              "button",
+              { type: "button", onClick: () => setApercu({}), title: "Voir le bureau avec les objets pos\xE9s", className: "jde-btn flex items-center gap-1.5 border-[3px] px-3 py-1 text-[15px] font-semibold", style: { background: "#BAE6FD", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr } },
+              h(Loupe, { size: 16, strokeWidth: 3 }),
+              "Aper\xE7u",
+            ),
+          ),
+          h("p", { className: "mt-1 text-[13px] text-[#334155]", style: { fontFamily: Yr } }, "Les pi\xE8ces se gagnent avec les succ\xE8s et \xE0 chaque partie finie. Pose un objet puis ouvre l'aper\xE7u pour voir ton bureau."),
           DECO.map((e) =>
             h(
               "section",
@@ -13059,6 +13181,7 @@ if (!window.React || !window.ReactDOM) {
             ),
           ),
         ),
+        apercu && h(BureauApercu, { pose: poseOk, onClose: () => setApercu(null) }),
       );
     }
     // Icône de la boutique : mini-bureau isométrique en pixel art (murs, fenêtre, tableau, sol, bureau, écran, plante)
