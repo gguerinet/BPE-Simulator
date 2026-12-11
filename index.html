@@ -12523,8 +12523,9 @@ if (!window.React || !window.ReactDOM) {
                       T.look &&
                         a.default.createElement(
                           "span",
-                          { className: "flex shrink-0 items-center justify-center overflow-hidden border-2 bg-[#FFE8D2]", role: "img", "aria-label": T.hero, style: { borderColor: W, width: 22, height: 22 } },
-                          a.default.createElement(ta, { look: T.look, pose: { kind: "stand", mood: "neutral" }, crop: [2, 0, 22, 22], scale: 0.82 }),
+                          { className: "flex shrink-0 items-center justify-center overflow-hidden border-2 bg-[#FFE8D2]", role: "img", "aria-label": T.hero, style: { borderColor: W, width: 24, height: 24 } },
+                          // Échelle entière : une réduction (0,82) sautait des lignes de pixels, dont le contour du crâne de François
+                          a.default.createElement(ta, { look: T.look, pose: { kind: "stand", mood: "neutral" }, crop: [3, 1, 20, 20], scale: 1 }),
                         ),
                       a.default.createElement("b", { className: "truncate" }, T.pseudo),
                     ),
