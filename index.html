@@ -12516,9 +12516,10 @@ if (!window.React || !window.ReactDOM) {
                     ),
                     a.default.createElement(
                       "span",
-                      { className: "min-w-0 truncate", title: T.hero ? `${T.pseudo} \xB7 ${T.hero}` : T.pseudo },
-                      a.default.createElement("b", null, T.pseudo),
-                      T.hero && a.default.createElement("span", { className: "opacity-70" }, " \xB7 ", T.hero),
+                      { className: "flex min-w-0 flex-col leading-tight", title: T.hero ? `${T.pseudo} \xB7 ${T.hero}` : T.pseudo },
+                      // Pseudo sur sa ligne, héros dessous : chacun finit par « … » s'il est trop long
+                      a.default.createElement("b", { className: "truncate" }, T.pseudo),
+                      T.hero && a.default.createElement("span", { className: "truncate text-[12px] opacity-70" }, T.hero),
                     ),
                     // Médaille correspondant au score (vide sous le bronze)
                     a.default.createElement(
@@ -12995,7 +12996,7 @@ if (!window.React || !window.ReactDOM) {
       }, [img]);
       return a.default.createElement("canvas", { ref, width: img.w, height: img.h, "aria-hidden": "true", style: { width: img.w * Math.min(z, 68 / img.h, 130 / img.w), height: img.h * Math.min(z, 68 / img.h, 130 / img.w), imageRendering: "pixelated" } });
     }
-    // Boutique : aperçu du bureau entier (sans personnage), avec les objets posés et, en essai, l'objet choisi
+    // Boutique : aperçu du bureau entier (sans personnage), avec tous les objets posés par le joueur
     var decoBureau = (pose) => {
       try {
         decoForce = { ...pose };
@@ -13013,15 +13014,14 @@ if (!window.React || !window.ReactDOM) {
         decoForce = null;
       }
     };
-    function BureauApercu({ pose, essai, onClose: fermer }) {
+    function BureauApercu({ pose, onClose: fermer }) {
       let h = a.default.createElement,
         ref = (0, a.useRef)(null),
-        cle = JSON.stringify([pose, essai]);
+        cle = JSON.stringify(pose);
       (0, a.useEffect)(() => {
         let c = ref.current;
-        c && c.getContext("2d").putImageData(new ImageData(decoBureau(essai ? { ...pose, [essai.slot]: essai.id } : pose), Lt, Ct), 0, 0);
+        c && c.getContext("2d").putImageData(new ImageData(decoBureau(pose), Lt, Ct), 0, 0);
       }, [cle]);
-      let it = essai && { nom: essai.nom || (decoItem(essai.id) || {}).nom || "" };
       return h(
         "div",
         {
@@ -13036,11 +13036,11 @@ if (!window.React || !window.ReactDOM) {
           "div",
           { className: "jde-pop flex w-full flex-col items-center gap-2 border-4 bg-[#FFFBEB] p-3", style: { maxWidth: 720, maxHeight: "calc(100dvh - 24px)", overflowY: "auto", borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W } },
           h("h3", { className: "text-xl font-bold sm:text-2xl", style: { fontFamily: Lr } }, "Aper\xE7u du bureau"),
-          h("canvas", { ref, width: Lt, height: Ct, role: "img", "aria-label": it ? `Bureau avec ${it.nom} en essai` : "Bureau avec les objets pos\xE9s", style: { width: "100%", maxWidth: Lt * 2, aspectRatio: `${Lt} / ${Ct}`, imageRendering: "pixelated", border: `3px solid ${W}`, background: "#0F2236" } }),
+          h("canvas", { ref, width: Lt, height: Ct, role: "img", "aria-label": "Bureau avec les objets pos\xE9s", style: { width: "100%", maxWidth: Lt * 2, aspectRatio: `${Lt} / ${Ct}`, imageRendering: "pixelated", border: `3px solid ${W}`, background: "#0F2236" } }),
           h(
             "p",
             { className: "text-center text-[13px] leading-snug text-[#334155]", style: { fontFamily: Yr } },
-            it ? `Essai : ${it.nom}, avec les autres objets pos\xE9s. Rien n'est achet\xE9 ni pos\xE9.` : "Le bureau tel qu'il appara\xEEtra en partie, avec les objets pos\xE9s.",
+            "Le bureau tel qu'il appara\xEEtra en partie, avec tous les objets pos\xE9s.",
           ),
           h(
             "button",
@@ -13062,7 +13062,7 @@ if (!window.React || !window.ReactDOM) {
         acheter = (e, it) =>
           sucSolde(sucLit()) >= it.prix && (vt.encaisse(), maj((x) => ((x.deco.achats[it.id] = it.prix), (x.deco.pose[e.id] = it.id)))),
         poser = (e, id) => maj((x) => (x.deco.pose[e.id] = id)),
-        // Aperçu du bureau : null (fermé), { essai: null } (objets posés) ou { essai: { slot, id } } (objet à l'essai)
+        // Aperçu du bureau avec les objets posés : null (fermé) ou {} (ouvert)
         [apercu, setApercu] = (0, a.useState)(null),
         apercuRef = (0, a.useRef)(null),
         poseOk = {};
@@ -13088,17 +13088,9 @@ if (!window.React || !window.ReactDOM) {
             style: { padding: 6, borderColor: pose ? W : col, background: pose ? "#FEF3C7" : "#FFFFFF", boxShadow: pose ? `3px 3px 0 ${W}` : "none" },
           },
           h(
-            "button",
-            {
-              type: "button",
-              onClick: () => setApercu({ essai: { slot: e.id, id: it ? it.id : "", nom: it ? it.nom : e.defaut } }),
-              title: `Voir ${it ? it.nom : e.defaut} dans le bureau`,
-              "aria-label": `Voir ${it ? it.nom : e.defaut} dans le bureau`,
-              className: "jde-deco-vue relative flex items-center justify-center",
-              style: { height: 72, width: "100%", background: "#E7DFCF", overflow: "hidden", cursor: "zoom-in" },
-            },
+            "div",
+            { className: "flex items-center justify-center", style: { height: 72, width: "100%", background: "#E7DFCF", overflow: "hidden" } },
             it ? h(DecoApercu, { id: it.id, zoom: DECO_MUR[it.id] ? 2 : 3 }) : h(DecoApercu, { id: "__origine_" + e.id, slot: e.id, zoom: 3 }),
-            h("span", { className: "absolute flex items-center justify-center border-2 bg-white", "aria-hidden": "true", style: { right: 2, bottom: 2, width: 20, height: 20, borderColor: W, color: W } }, h(Loupe, { size: 12, strokeWidth: 3 })),
           ),
           !it && h("span", { className: "text-[12px] font-bold", style: { color: "#64748B" } }, "Gratuit"),
           h("span", { className: "text-[13px] font-bold leading-tight", style: { fontFamily: Yr } }, it ? it.nom : e.defaut),
@@ -13134,18 +13126,18 @@ if (!window.React || !window.ReactDOM) {
         h(
           "div",
           { className: "jde-pop my-auto w-full max-w-4xl border-4 bg-[#FFFBEB] p-3 sm:p-4", style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W } },
-          h("h2", { className: "text-2xl font-bold sm:text-3xl", style: { fontFamily: Lr } }, "Boutique"),
           h(
             "div",
-            { className: "mt-1 flex flex-wrap items-center justify-between gap-2" },
-            h("p", { className: "text-[13px] text-[#334155]", style: { fontFamily: Yr } }, "Les pi\xE8ces se gagnent avec les succ\xE8s et \xE0 chaque partie finie. Touche une image pour l'essayer dans le bureau."),
+            { className: "flex items-center justify-between gap-2" },
+            h("h2", { className: "text-2xl font-bold sm:text-3xl", style: { fontFamily: Lr } }, "Boutique"),
             h(
               "button",
-              { type: "button", onClick: () => setApercu({ essai: null }), className: "jde-btn flex items-center gap-1.5 border-[3px] px-3 py-1 text-[14px] font-semibold", style: { background: "#BAE6FD", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr } },
+              { type: "button", onClick: () => setApercu({}), title: "Voir le bureau avec les objets pos\xE9s", className: "jde-btn flex items-center gap-1.5 border-[3px] px-3 py-1 text-[15px] font-semibold", style: { background: "#BAE6FD", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr } },
               h(Loupe, { size: 16, strokeWidth: 3 }),
-              "Aper\xE7u du bureau",
+              "Aper\xE7u",
             ),
           ),
+          h("p", { className: "mt-1 text-[13px] text-[#334155]", style: { fontFamily: Yr } }, "Les pi\xE8ces se gagnent avec les succ\xE8s et \xE0 chaque partie finie. Pose un objet puis ouvre l'aper\xE7u pour voir ton bureau."),
           DECO.map((e) =>
             h(
               "section",
@@ -13169,7 +13161,7 @@ if (!window.React || !window.ReactDOM) {
             ),
           ),
         ),
-        apercu && h(BureauApercu, { pose: poseOk, essai: apercu.essai, onClose: () => setApercu(null) }),
+        apercu && h(BureauApercu, { pose: poseOk, onClose: () => setApercu(null) }),
       );
     }
     // Icône de la boutique : mini-bureau isométrique en pixel art (murs, fenêtre, tableau, sol, bureau, écran, plante)
