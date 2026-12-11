@@ -5346,12 +5346,13 @@ if (!window.React || !window.ReactDOM) {
             for (let I = O; I <= Q; I++) o(I, y + P, (I + P) % 3 === 0 ? E : v);
           }
         } else if (ot === "chauve") {
-          // Dos d'un crâne chauve : reflet en haut, couronne de cheveux en fer à cheval sur la nuque (bord adouci en haut)
+          // Dos d'un crâne chauve : reflet en haut, couronne rasée (repousse légère) en fer à cheval sur la nuque
           (o(8, y + 2, Bt(d, l("#FFFFFF"), 0.5)), o(9, y + 2, Bt(d, l("#FFFFFF"), 0.3)));
-          for (let v = 6; v <= 14; v++) (o(4, y + v, p), o(19, y + v, p));
+          for (let v = 6; v <= 14; v++) (o(4, y + v, Bt(d, p, 0.5)), o(19, y + v, Bt(d, p, 0.5)));
           for (let P = 8; P <= 14; P++) {
             let [O, Q] = $r(P);
-            for (let I = O; I <= Q; I++) P === 8 ? (I + P) % 2 && o(I, y + P, Bt(d, p, 0.45)) : o(I, y + P, P === 14 ? s : (I + P) % 4 === 0 ? s : p);
+            // cheveux rasés : simple ombre de repousse, mêlée à la peau
+            for (let I = O; I <= Q; I++) P === 8 ? (I + P) % 2 && o(I, y + P, Bt(d, p, 0.2)) : o(I, y + P, (I + P) % 3 === 0 ? Bt(d, p, 0.5) : Bt(d, p, 0.32));
           }
         } else {
           let v = ot === "banane" ? -3 : -1;
