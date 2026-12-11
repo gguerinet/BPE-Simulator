@@ -5720,6 +5720,10 @@ if (!window.React || !window.ReactDOM) {
 .jde-fiche,.jde-fiche *{text-wrap:wrap!important;}
 .jde-touche{display:none;}@media (min-width:640px){.jde-touche{display:inline-block;}}
 /* Encarts héros, date, coût et qualité (téléphone) : pseudo et valeurs centrés entre l'icône et le bord droit */
+/* Écrans très étroits : l'icône du bouton b.workchoc (moins de 340 px) et la batterie de l'énergie (moins de 300 px)
+   laissent la place au texte, qui sinon sortait de son encart (« b.workchoc », « 100% ») */
+@media (max-width:339px){.jde-bw-ico{display:none!important;}}
+@media (max-width:299px){.jde-batterie{display:none!important;}}
 @media (max-width:639px){[data-tuto=date]>span.font-bold,[data-tuto=cout]>span.font-bold,[data-tuto=qualite]>span.font-bold{flex:1 1 auto;text-align:center;}[data-tuto=hero]>span{flex:1 1 auto;align-items:center;text-align:center;}}
 .jde-volet>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 4px 0;}
 .jde-volet>summary::-webkit-details-marker{display:none;}
@@ -10108,7 +10112,7 @@ if (!window.React || !window.ReactDOM) {
             a.default.createElement(
               "div",
               {
-                className: "flex h-4 shrink-0 gap-[1px] border-2 p-[1px] sm:h-5 sm:gap-[2px]",
+                className: "jde-batterie flex h-4 shrink-0 gap-[1px] border-2 p-[1px] sm:h-5 sm:gap-[2px]",
                 style: { borderColor: W },
               },
               Array.from({ length: 10 }, (e, c) =>
@@ -10796,6 +10800,8 @@ if (!window.React || !window.ReactDOM) {
                             {
                               className:
                                 "mt-1 text-[12px] font-normal leading-tight opacity-80 sm:text-[13px]",
+                              // mot long (« complémentaire ») sur un écran très étroit : coupé avec un tiret plutôt que de sortir de la carte
+                              style: { overflowWrap: "anywhere", hyphens: "auto" },
                             },
                             a.default.createElement(
                               "span",
@@ -11012,7 +11018,7 @@ if (!window.React || !window.ReactDOM) {
                   { className: "flex items-center gap-1 whitespace-nowrap sm:gap-2" },
                   a.default.createElement(
                     "span",
-                    { className: "shrink-0 sm:hidden" },
+                    { className: "jde-bw-ico shrink-0 sm:hidden" },
                     a.default.createElement(vi, { size: 17 }),
                   ),
                   a.default.createElement(
@@ -13900,7 +13906,8 @@ if (!window.React || !window.ReactDOM) {
                 "div",
                 { className: "relative mx-auto flex", style: { width: cLarg, paddingLeft: cMarge, paddingRight: cMarge, justifyContent: "space-between", alignItems: "flex-end", gap: cVw < 360 ? 2 : 10, paddingTop: 4 } },
                 a.default.createElement("div", { "data-nosnd": "1", style: { alignSelf: "center" } }, a.default.createElement(mt, { bg: "#FACC15", fg: W, onClick: () => cAller(-1), title: "H\xE9ros pr\xE9c\xE9dent (\u2190)", className: "px-3 py-0.5 text-2xl sm:px-4" }, "\u2039")),
-                [-1, 0, 1].map((dl) => {
+                // Écran très étroit (moins de 300 px) : seul le héros choisi entre les flèches, sinon la flèche droite sortait de l'écran
+                (cVw < 300 ? [0] : [-1, 0, 1]).map((dl) => {
                   let f = Ca[(((cIdx + dl) % Ca.length) + Ca.length) % Ca.length],
                     c0 = dl === 0;
                   return a.default.createElement(
