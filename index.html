@@ -8798,6 +8798,8 @@ if (!window.React || !window.ReactDOM) {
                 look: M,
               }));
           } else if (e.type === "direction") {
+            // La semaine compte à l'affichage : tirée un vendredi et montrée le lundi, elle bloque la nouvelle semaine
+            c.dirSem = semDir(wt(c));
             let U = pv(c, "urgences", k2);
             ((M = {
               skin: "#F2C9A6",
