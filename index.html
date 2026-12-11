@@ -2801,7 +2801,7 @@ if (!window.React || !window.ReactDOM) {
           role: "King de la consigne",
           pitch: "Aucune bouteille consign\xE9e ne lui \xE9chappe, et heureusement pour le m\xE9tier.",
           atout: "Antiwrike",
-          atoutTxt: "Deux fois moins impact\xE9 par les besoins et les impr\xE9vus, ateliers deux fois moins fatigants",
+          atoutTxt: "Deux fois moins impact\xE9 par les besoins, les impr\xE9vus et les ateliers",
           conseil:
             "Besoins et impr\xE9vus lui co\xFBtent deux fois moins d'avancement, et un arbitrage deux fois moins d'\xE9nergie. La qualit\xE9 perdue reste enti\xE8re.",
           look: {
@@ -2876,7 +2876,7 @@ if (!window.React || !window.ReactDOM) {
         ticketEFacteur: () => 1,
         ticketQ: () => re,
         imprevuFacteur: (t) => (t.id === "samuel" ? 0.5 : 1),
-        atelierEFacteur: (t) => (t.id === "samuel" ? 0.5 : 1),
+        atelierAFacteur: (t) => (t.id === "samuel" ? 0.5 : 1),
         // François : la premi\u00e8re mission b.workchoc est offerte, et chaque mission dure un jour de plus
         coutBW: (t, e) => (t.id === "francois" && !(e && e.boostCalls) ? 0 : In),
         dureeBW: (t) => (t.id === "francois" ? Jr + 1 : Jr),
@@ -8951,9 +8951,9 @@ if (!window.React || !window.ReactDOM) {
           }
           if (g.kind === "atelier") {
             if (e === "A") {
-              let X = ai * Tt.atelierEFacteur(t);
+              let X = ai;
               ((c.energy = Math.max(0, c.energy - X)), c.energy < 0.5 && (c.energy = 0), c.nAteliers++);
-              let rt = ei;
+              let rt = ei * Tt.atelierAFacteur(t);
               ((c.d.ateliers = (c.d.ateliers || 0) + rt),
                 Br(rt, "ateliers"),
                 M && ((M.mood = "happy"), (M.react = { sym: "happy", until: j + 1200 })),
@@ -9847,8 +9847,8 @@ if (!window.React || !window.ReactDOM) {
       let sr = q && q.kind === "gap" ? de(q.idx) : Fi.M,
         yn = kr(pr(r05(sr.jours) * Tt.gapFacteur(t))),
         Re = Math.round(oi * Tt.ticketEFacteur(t)),
-        Ye = ai * Tt.atelierEFacteur(t),
-        to = ei,
+        Ye = ai,
+        to = ei * Tt.atelierAFacteur(t),
         Bn = r05(sr.jours) * Tt.gapFacteur(t),
         za =
           q &&
@@ -11531,7 +11531,7 @@ if (!window.React || !window.ReactDOM) {
             "Un visiteur entre, une fiche s'ouvre : à toi de choisir.",
             ["Besoin", `accepter rapporte +1 à +3 de qualité contre 1 à 3 % d'avancement, mais gare aux fausses bonnes idées, qui font perdre de la qualité. Refuser coûte 2 de qualité si c'était un vrai besoin. Arbitrer coûte ${ie} % d'énergie : la réunion gaps, toutes les 3 semaines, tranche à ta place sans se tromper.`],
             ["Ticket", `le traiter coûte ${oi} % d'énergie et rapporte +1,5 de qualité ; le passer à la TMA coûte 1 de qualité (0,5 pour Hugues), et il peut revenir.`],
-            ["Atelier PMO", `le suivre coûte ${ai} % d'énergie (${ai / 2} % pour Samuel) et 1 % d'avancement ; le sécher coûte 2 de qualité.`],
+            ["Atelier PMO", `le suivre coûte ${ai} % d'énergie et 1 % d'avancement (0,5 % pour Samuel) ; le sécher coûte 2 de qualité.`],
             ["Direction projet", "dès 60 % d'avancement, environ 15 % des visites, au plus une fois par semaine. Accepter, c'est travailler le week-end suivant pour une autre société, sans repos ni avancement, et perdre 20 % d'énergie maximale le lundi. Refuser coûte 2 de qualité."],
             ["Comité go/no-go", "au passage des 95 %. Avec un GO, rien ne bouge tout de suite et le verdict tombe au go-live ; avec un NO-GO, la recette complémentaire coûte 5 % d'avancement mais rapporte 2 de qualité, sans bonus ni malus de points."],
             "Et sans prévenir : les régressions (−1 à −3 de qualité, deux fois moins pour Hugues), les imprévus (l'avancement recule) et les bonnes nouvelles (un coup de pouce).",
