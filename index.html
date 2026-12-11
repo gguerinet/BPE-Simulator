@@ -12391,6 +12391,7 @@ if (!window.React || !window.ReactDOM) {
                         id: "s" + U,
                         pseudo: psNettoie(G.pseudo) || "Anonyme",
                         hero: J ? J.nom : "",
+                        look: J ? J.look : null,
                         score: Math.max(0, Math.round(Number(G.score) || 0)),
                         date: clDate(G.created_at),
                         moi: !!ps && psNettoie(G.pseudo).toLowerCase() === psNettoie(ps).toLowerCase(),
@@ -12429,6 +12430,7 @@ if (!window.React || !window.ReactDOM) {
                               id: U.id,
                               pseudo: psNettoie(J.pseudo) || "Anonyme",
                               hero: String(J.heroNom || "").slice(0, 20),
+                              look: (Ca.find((X) => X.nom === J.heroNom) || {}).look || null,
                               score: Math.max(0, Math.round(Number(J.score) || 0)),
                               date: clDate(J.date),
                             };
@@ -12516,10 +12518,15 @@ if (!window.React || !window.ReactDOM) {
                     ),
                     a.default.createElement(
                       "span",
-                      { className: "flex min-w-0 flex-col leading-tight", title: T.hero ? `${T.pseudo} \xB7 ${T.hero}` : T.pseudo },
-                      // Pseudo sur sa ligne, héros dessous : chacun finit par « … » s'il est trop long
+                      { className: "flex min-w-0 items-center gap-1.5", title: T.hero ? `${T.pseudo} \xB7 ${T.hero}` : T.pseudo },
+                      // Tête du héros joué en petit, puis le pseudo (qui finit par « … » s'il est trop long)
+                      T.look &&
+                        a.default.createElement(
+                          "span",
+                          { className: "flex shrink-0 items-center justify-center overflow-hidden border-2 bg-[#FFE8D2]", role: "img", "aria-label": T.hero, style: { borderColor: W, width: 22, height: 22 } },
+                          a.default.createElement(ta, { look: T.look, pose: { kind: "stand", mood: "neutral" }, crop: [2, 0, 22, 22], scale: 0.82 }),
+                        ),
                       a.default.createElement("b", { className: "truncate" }, T.pseudo),
-                      T.hero && a.default.createElement("span", { className: "truncate text-[12px] opacity-70" }, T.hero),
                     ),
                     // Médaille correspondant au score (vide sous le bronze)
                     a.default.createElement(
