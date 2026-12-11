@@ -13,5 +13,6 @@ P -d bpe -f - < code-joueur.sql
 P -d bpe -f - < records.sql
 P -d bpe -f - < classement-personnages.sql
 P -d bpe -f - < delai-jours-entiers.sql
+P -d bpe -f - < nogo-sans-bonus.sql
 echo 'create policy "aucun accès direct" on public.parties for all to anon, authenticated using (false) with check (false);' | P -d bpe -f -
 echo "Base locale « bpe » prête"
