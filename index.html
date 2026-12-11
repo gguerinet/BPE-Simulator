@@ -2231,6 +2231,7 @@ if (!window.React || !window.ReactDOM) {
       tmaP = 1,
       tmaR = 1,
       pe = 5,
+      cafeGab = 8, // café de Gabriel
       ke = 2,
       je = 8,
       t2 = je / yi,
@@ -2749,7 +2750,7 @@ if (!window.React || !window.ReactDOM) {
           role: "Le cliqueur fou",
           pitch: "A d\xE9pass\xE9 le statut de touriste, la quantit\xE9 a fini par devenir la qualit\xE9.",
           atout: "Flash",
-          atoutTxt: "Caf\xE9s deux fois plus efficaces",
+          atoutTxt: "Caf\xE9s plus efficaces : +8 % d\u2019\xE9nergie au lieu de +5 %",
           conseil:
             "Une tasse lui rend 10 % d'\xE9nergie au lieu de 5 % : id\xE9al pour tenir le rythme sans tomber en panne s\xE8che.",
           look: {
@@ -9452,7 +9453,7 @@ if (!window.React || !window.ReactDOM) {
             Xt(),
             d());
         },
-        $e = () => (t.id === "gabriel" ? 2 * pe : pe),
+        $e = () => (t.id === "gabriel" ? cafeGab : pe),
         _e = () => Math.max(0, n.current.coffeeReadyDay - _t(n.current)),
         Xe = () => {
           let e = n.current,
@@ -11520,7 +11521,7 @@ if (!window.React || !window.ReactDOM) {
           [
             ["Fatigue", `sous 20 %, tu ralentis ; sous 10 %, tu piques du nez. À 0 %, c'est l'arrêt maladie : ${Qr} jours perdus, retour avec ${ve} % d'énergie.`],
             ["Dormir", `la nuit, jusqu'à +${je} %.`],
-            ["Café", `+${pe} % (+${2 * pe} % pour Gabriel), une tasse tous les ${Kr(ke)} jours.`],
+            ["Café", `+${pe} % (+${cafeGab} % pour Gabriel), une tasse tous les ${Kr(ke)} jours.`],
             ["Le week-end", `rentrer chez toi rend +${Wf} % d'énergie mais coûte 2 jours. Rester au bureau te fait avancer (sur place, tu ne dors que la nuit, +${je} % au plus), mais retire 20 % d'énergie maximale le lundi, et ça se cumule jusqu'au prochain week-end à la maison. Choisis ton camp : avoir une vie ou rendre ton PMO Divalife heureux !`],
           ],
         ],
