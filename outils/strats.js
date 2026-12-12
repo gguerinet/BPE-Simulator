@@ -25,6 +25,7 @@ const S = {
   smartRegB: { ...base, regression: 'B', gap: '(g) => (window.__piege(g) ? "B" : "A")', gonogo: 'B', maison: true, dort: '(g) => g.energy < 40', reposWE: false, bw: '(g) => g.boostCalls < 1' },
   smartDirA: { ...base, direction: 'A', gap: '(g) => (window.__piege(g) ? "B" : "A")', gonogo: 'B', maison: true, dort: '(g) => g.energy < 40', reposWE: false, bw: '(g) => g.boostCalls < 1' },
   sainSmart: { ...base, gap: '(g) => (window.__piege(g) ? "B" : "A")', gonogo: 'B', maison: true, dort: true, reposWE: false, bw: '(g) => g.boostCalls < 1' },
+  sain0BW:   { ...base, gap: '(g) => (window.__piege(g) ? "B" : "A")', gonogo: 'B', maison: true, dort: true, reposWE: false, bw: false },
   sainRef:   { ...base, gap: 'B', gonogo: 'B', maison: true, dort: true, reposWE: false, bw: '(g) => g.boostCalls < 1' },
   sainSmBW2: { ...base, gap: '(g) => (window.__piege(g) ? "B" : "A")', gonogo: 'B', maison: true, dort: true, reposWE: false, bw: '(g) => g.boostCalls < 2' },
   smartArb:  { ...base, gap: '(g) => (window.__piege(g) ? "C" : "A")', gonogo: 'B', maison: true, dort: '(g) => g.energy < 40', reposWE: false, bw: '(g) => g.boostCalls < 1' },
