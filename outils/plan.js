@@ -88,7 +88,7 @@ T.T052 = async () => { const r = []; for (const h of ['gabriel', 'samuel']) for 
 T.T053 = async () => { const r = []; for (let i = 0; i < 6; i++) r.push(await evt('T053', 'bnv', 'gabriel', (a, b, m) => ({ dq: b.q - a.q, dpu: (b.pu - a.pu) / 1000, k: m && m.kind, bouton: m && m.choix && m.choix[0].label }))()); ok('T053', r.every((x) => (x.dq > 0 || x.dpu > 0) && x.k === 'bonne' && x.bouton === 'Super !'), `bonnes nouvelles : ${r.map((x) => (x.dq ? 'qualité +' + x.dq : 'avancement +' + x.dpu + ' %')).join(' ; ')}`); };
 T.T054 = async () => { const { p, ctx } = await jeu('gabriel', () => { const g = window.__api.n.current; g.pu = g.puMax = 65000; }); const r = await p.evaluate(() => { const A = window.__api, g = A.n.current, M = Math.random, c = {}; for (const [k, x] of [['regression', 0.27], ['imprevu', 0.4], ['bonne', 0.55]]) { Math.random = () => x; for (let i = 0; i < 5; i++) { g.queue = []; const n0 = { regression: g.nRegressions, imprevu: g.nImprevus, bonne: g.nBonnes || 0 }[k]; A.on(24.5); const n1 = { regression: g.nRegressions, imprevu: g.nImprevus, bonne: g.nBonnes || 0 }[k]; c[k] = (c[k] || 0) + (n1 - n0); } } Math.random = M; return c; }); ok('T054', r.regression === 2 && r.imprevu === 2 && r.bonne === 2, `5 tirages de chaque dans la même période : ${r.regression} régressions, ${r.imprevu} imprévus, ${r.bonne} bonnes nouvelles (attendu 2 chacun)`); await ctx.close(); };
 T.T067 = T.T068 = async () => {
-  const C2 = (t) => { const r = (i) => Math.max(0, Math.min(100, i)); return { q: r(((t.qualite - 40) / 50) * 100), b: [100, 95, 85, 65, 25][Math.round((t.cout || 0) / 5e3)] ?? 0, d: r(((170 - Math.max(90, Math.floor(t.total))) / 80) * 100) }; };
+  const C2 = (t) => { const r = (i) => Math.max(0, Math.min(100, i)); return { q: r(((t.qualite - 30) / 60) * 100), b: [100, 95, 85, 65, 25][Math.round((t.cout || 0) / 5e3)] ?? 0, d: r(((170 - Math.max(90, Math.floor(t.total))) / 80) * 100) }; };
   const w2 = (t) => { const r = C2(t); const b = Math.round(1e4 * Math.cbrt((r.q / 100) * (r.b / 100) * (r.d / 100))); return b > 0 ? Math.max(0, Math.min(1e4, b + (t.bonusGo || 0))) : 0; };
   const med = (s) => (s >= 9000 ? 'platine' : s >= 8000 ? 'or' : s >= 7000 ? 'argent' : s >= 5000 ? 'bronze' : null);
   let bad = [], n = 0, medOk = true, golive = true;
@@ -102,7 +102,7 @@ T.T067 = T.T068 = async () => {
     if (r.rec && (r.rec.medaille || null) !== med(att)) { medOk = false; bad.push(`médaille ${r.rec.medaille} pour ${att}`); }
     if (!vis) golive = false;
   }
-  ok('T067', !bad.filter((x) => !/médaille/.test(x)).length, bad.length ? bad.join(' ; ') : `${n} scores conformes à la formule (délai en jours entiers, qualité 40→90 %, coût 100/95/85/65/25/0)`);
+  ok('T067', !bad.filter((x) => !/médaille/.test(x)).length, bad.length ? bad.join(' ; ') : `${n} scores conformes à la formule (délai en jours entiers, qualité 30→90 %, coût 100/95/85/65/25/0)`);
   ok('T068', medOk, medOk ? 'médailles conformes aux seuils 5 000 / 7 000 / 8 000 / 9 000' : bad.join(' ; '));
 };
 
