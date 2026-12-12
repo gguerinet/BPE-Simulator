@@ -38,7 +38,7 @@ tb "Partie trop courte (envoi immédiat)"   "trop courte"       "insert into sco
 vieillir
 t "Pseudo déjà pris par un autre joueur"  "déjà pris"         "insert into scores (pseudo,hero,score,joueur_id,partie_id,total,qualite,cout,gonogo) values ('<B>X</B>','samuel',1,'$J2','$P2',90,100,0,'go-ok')"
 t "Score 10 000 réclamé → recalculé"      "^$"                "insert into scores (pseudo,hero,score,joueur_id,partie_id,total,qualite,cout,gonogo) values ('Honnete','samuel',10000,'$J2','$P2',120,70,5000,'nogo')"
-echo "   score enregistré : $(echo "select score from scores where pseudo='Honnete'" | DB) (attendu 7 311 pour J+120, 70 %, 5 000 €, NO-GO)"
+echo "   score enregistré : $(echo "select score from scores where pseudo='Honnete'" | DB) (attendu 7 089 pour J+120, 70 %, 5 000 €, NO-GO sans bonus)"
 J3=33333333-3333-4333-8333-333333333333
 for i in $(seq 1 31); do A "select commencer_partie('$J3')" >/dev/null; done
 t "31e partie commencée dans l'heure"     "Trop de parties"   "select commencer_partie('$J3')"

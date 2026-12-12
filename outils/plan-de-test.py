@@ -39,7 +39,7 @@ d("Partie : avancer et énergie",
  ("P1","Arrêt maladie","Énergie qui tombe à 0 %","Continuer à cliquer jusqu'à 0 %","Fenêtre « Arrêt maladie ! » : 4 jours perdus, retour avec 40 % d'énergie"),
  ("P2","Énergie maximale","Après un week-end au bureau","Regarder la barre d'énergie lundi","Maximum à 80 % (puis 60 %… si on recommence), affiché dans l'infobulle"),
  ("P2","Sprint final","Avancement ≥ 85 %, la nuit","Cliquer","« + » cyan, avancement ×1,5 par clic, énergie qui fond 4 fois plus vite qu'en journée"),
- ("P2","Phases du projet","Partie en cours","Passer 5 %, 30 %, 60 %, 85 %","Annonce de chaque nouvelle phase, avec titre et sous-titre"),
+ ("P2","Phases du projet","Partie en cours","Passer 10 %, 30 %, 60 %, 85 % et 95 %","Annonce de chaque nouvelle phase, avec titre et sous-titre"),
 )
 d("Week-ends",
  ("P1","Fenêtre du week-end","Arriver un samedi","Lire la fenêtre","« C'est le week-end ! » avec Rentrer / Rester"),

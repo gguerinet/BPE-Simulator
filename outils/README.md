@@ -27,6 +27,7 @@ de la base. Ils ne font pas partie du jeu publié et pourront être supprimés.
 | `node shots.js [tailles]` | captures de tous les écrans, détection des textes coupés |
 | `node mem.js`, `node perf.js` | mémoire sur une longue partie, fluidité |
 | `node succesync.js` | succès, pièces et objets de la boutique retrouvés sur un autre appareil avec le code joueur (base locale) |
+| `node plan.js`, `node plan-ui.js`, `python3 plan-resultats.py` | plan de test : règles du jeu chiffre par chiffre, puis interface ; résultats reportés dans `plan-de-test-resultats.xlsx` (faire d'abord `python3 instrument.py travail/plan/game2.html`) |
 
 `harness.js` ouvre le jeu dans Chromium avec React et les polices servis en local ; `fakeclock.js` accélère
 le temps ; `bot.js` est le robot ; `sim.js` joue une partie complète.
