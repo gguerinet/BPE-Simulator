@@ -19,6 +19,7 @@ de la base. Ils ne font pas partie du jeu publié et pourront être supprimés.
 |---|---|
 | `node balance.js <stratégies> <héros> <n>` | parties simulées, une ligne JSON par partie (stratégies dans `strats.js`) |
 | `python3 agg2.py travail/eq/*.log` | analyse détaillée des parties simulées : score par stratégie et héros, médailles, GO, coûts |
+| `python3 plan-audit.py` | génère `plan-audit.xlsx` : plan d'audit complet (axes, contrôles, outils, suivi) |
 | `python3 agg.py <fichiers>` | tableau des scores moyens par stratégie et par héros |
 | `node fuzz.js <n> <décalage>` | parties aux choix aléatoires, contrôle des bornes et des blocages |
 | `node coherence.js <n> <décalage>` | vérifie que les chiffres du rapport de fin se recoupent |
