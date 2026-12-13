@@ -2185,7 +2185,7 @@ if (!window.React || !window.ReactDOM) {
       nuitCadF = 1.5,
       On = 3,
       Ka = 0.1275,
-      Jr = 3,
+      Jr = 5e3, // avancement en plus apporté par une mission b.workchoc (5 %)
       In = 5e3;
     var Un = 0.5,
       ya = [
@@ -2725,9 +2725,9 @@ if (!window.React || !window.ReactDOM) {
           role: "Ma\xEEtre Yoda",
           pitch: "Parle beaucoup, mais pas pour rien dire. Il trouve sa force dans les requ\xEAtes.",
           atout: "N\xE9gociateur",
-          atoutTxt: "Premi\xE8re mission b.workchoc offerte, et chacune dure un jour de plus",
+          atoutTxt: "Premi\xE8re mission b.workchoc offerte",
           conseil:
-            "Il obtient sa premi\xE8re mission b.workchoc gratuitement, et des missions de 4 jours au lieu de 3 au m\xEAme tarif : de quoi acc\xE9l\xE9rer le planning sans toucher au budget du Comex.",
+            "Il obtient sa premi\xE8re mission b.workchoc gratuitement : de quoi acc\xE9l\xE9rer le planning sans toucher au budget du Comex.",
           look: {
             skin: "#F0C2A0",
             skinS: "#D49E7C",
@@ -2878,9 +2878,8 @@ if (!window.React || !window.ReactDOM) {
         ticketQ: () => re,
         imprevuFacteur: (t) => (t.id === "samuel" ? 0.5 : 1),
         atelierAFacteur: (t) => (t.id === "samuel" ? 0.5 : 1),
-        // François : la premi\u00e8re mission b.workchoc est offerte, et chaque mission dure un jour de plus
+        // François : la premi\u00e8re mission b.workchoc est offerte
         coutBW: (t, e) => (t.id === "francois" && !(e && e.boostCalls) ? 0 : In),
-        dureeBW: (t) => (t.id === "francois" ? Jr + 1 : Jr),
       },
       C2 = (t) => {
         let r = (i) => Math.max(0, Math.min(100, i));
@@ -7072,7 +7071,7 @@ if (!window.React || !window.ReactDOM) {
         nAteliersRefuses: 0,
         nArbitrages: 0,
         boostCalls: 0,
-        boostFin: 0,
+        boostReste: 0,
         bwSpent: 0,
         accepted: 0,
         refused: 0,
@@ -7159,8 +7158,8 @@ if (!window.React || !window.ReactDOM) {
         t.mouvAv[k] = (t.mouvAv[k] || 0) + d;
       }
     }
-    var ir = (t) => _t(t) < t.boostFin,
-      G2 = (t) => Math.max(0, t.boostFin - _t(t)),
+    // Mission b.workchoc en cours tant que le consultant n'a pas apporté ses 5 % d'avancement en plus
+    var ir = (t) => (t.boostReste || 0) > 0,
       ge = (t) => t.bwSpent;
     var _i = [
       // Fatigue des week-ends au bureau : à sauvegarder, sinon un rechargement l'efface ou la compte deux fois
@@ -7193,7 +7192,7 @@ if (!window.React || !window.ReactDOM) {
       "nAteliersRefuses",
       "nArbitrages",
       "boostCalls",
-      "boostFin",
+      "boostReste",
       "bwSpent",
       "accepted",
       "refused",
@@ -7258,8 +7257,7 @@ if (!window.React || !window.ReactDOM) {
       r &&
         ((t.transit = null),
         r.kind === "maison"
-          ? (ir(t) && (t.boostFin += r.saute),
-            (t.days += r.k),
+          ? ((t.days += r.k),
             (t.dayClick = 0),
             (t.inNight = !1),
             (t.nightTarget = 0),
@@ -7281,7 +7279,7 @@ if (!window.React || !window.ReactDOM) {
     var arretJ = Qr;
     function La(t) {
       let j = Qr;
-      ((arretJ = j), ir(t) && (t.boostFin += j), (t.d.burnout += j), t.nBurnout++);
+      ((arretJ = j), (t.d.burnout += j), t.nBurnout++);
     }
     function Gr(t) {
       if (t.golive || t.abandon) return;
@@ -7339,6 +7337,8 @@ if (!window.React || !window.ReactDOM) {
         i.cafeAttente > 0 && ((i.energy = Math.min(eMx(i), i.energy + i.cafeAttente)), (i.cafeAttente = 0)),
         (i.nightTarget = i.inNight ? 1 : 0),
         (i.nf = i.nightTarget),
+        // Sauvegarde d'avant les missions en % : les jours restants (sur 3) sont convertis en avancement restant
+        r.boostFin !== undefined && r.boostReste === undefined && (i.boostReste = Math.max(0, Math.round((Math.min(3, r.boostFin - _t(i)) / 3) * Jr))),
         ir(i) &&
           i.ents.push({
             id: i.idSeq++,
@@ -7738,8 +7738,8 @@ if (!window.React || !window.ReactDOM) {
         {
           cible: "consultant",
           titre: "Le consultant b.workchoc",
-          texte: "Double ta vitesse pendant 3 jours, nuits comprises, mais co\xFBte cher : 5 000 \u20AC par mission. Touche W.",
-          texteTactile: "Double ta vitesse pendant 3 jours, nuits comprises, mais co\xFBte cher : 5 000 \u20AC par mission.",
+          texte: "Double tes clics jusqu'\xE0 t'avoir fait gagner 5 % d'avancement en plus, mais co\xFBte cher : 5 000 \u20AC par mission. Touche W.",
+          texteTactile: "Double tes clics jusqu'\xE0 t'avoir fait gagner 5 % d'avancement en plus, mais co\xFBte cher : 5 000 \u20AC par mission.",
         },
         {
           cible: "notes",
@@ -9308,8 +9308,7 @@ if (!window.React || !window.ReactDOM) {
             c
               ? ((e.joursRepos = (e.joursRepos || 0) + 1),
                 (e.joursWEB = (e.joursWEB || 0) + g / or),
-                (e.nReposWE = (e.nReposWE || 0) + 1),
-                ir(e) && (e.boostFin += g / or))
+                (e.nReposWE = (e.nReposWE || 0) + 1))
               : e.nightsWorked--,
             (e.busy = "nuit"),
             (e.nightTarget = 1),
@@ -9393,10 +9392,13 @@ if (!window.React || !window.ReactDOM) {
           let Gp0 = 0,
             Gk = "",
             Vt = ir(g),
-            Dt = (Vt ? Ka : Ma) * (T2slow ? oe : 1) * (gt ? ne : 1);
+            Dt = Ma * (T2slow ? oe : 1) * (gt ? ne : 1),
+            // Le consultant double chaque clic jusqu'à avoir apporté ses 5 % en plus
+            bwP = Vt ? Math.min(g.boostReste, Math.round((Ka - Ma) * (T2slow ? oe : 1) * (gt ? ne : 1) * 1e3)) : 0;
           if (
             ((Gp0 = g.pu),
-            (g.pu = Math.min(1e5, g.pu + Math.round(Dt * 1e3))),
+            Vt && (g.boostReste = Math.max(0, g.boostReste - bwP)),
+            (g.pu = Math.min(1e5, g.pu + Math.round(Dt * 1e3) + bwP)),
             (Gk = er(g) ? "gainW" : g.inNight ? "gainN" : "gainJ"),
             (g[Gk] = (g[Gk] || 0) + (g.pu - Gp0)),
             g.pu > g.puMax && (g.puMax = g.pu),
@@ -9481,7 +9483,7 @@ if (!window.React || !window.ReactDOM) {
             (e.bwSpent += c),
             (e.dirty = !0),
             vt.caisse(),
-            (e.boostFin = _t(e) + Tt.dureeBW(t)),
+            (e.boostReste = Jr),
             tn(),
             Mt("b.workchoc", "bw", "", 3e3, { ligne: !0, fx: [c ? { txt: "\u2212" + et(c) + " \u20AC", couleur: "#B91C1C" } : { txt: "mission offerte", couleur: "#15803D" }] }),
             d());
@@ -9823,7 +9825,7 @@ if (!window.React || !window.ReactDOM) {
         cafeGain = Z.cafeAttente !== undefined && Z.cafeAttente > 0 ? Z.cafeAttente : Math.max(0, Math.min(ca, eMx(Z) - Z.energy)),
         cafeInutile = Z.energy <= 0 || (!(Z.cafeAttente > 0) && Math.round(Math.max(0, Math.min(ca, eMx(Z) - Z.energy))) < 1),
         hr = ir(Z),
-        fn = Math.ceil(G2(Z)),
+        fn = Math.ceil(Z.boostReste / 1e3),
         Ln = !!Z.busy,
         Je = er(Z),
         // Le week-end au bureau, on ne dort que la nuit (comme en semaine) : pas de journée de repos le samedi ni le dimanche
@@ -11059,11 +11061,11 @@ if (!window.React || !window.ReactDOM) {
                   className:
                     "jde-boost pointer-events-none absolute -left-2 -top-3 z-[1] border-[3px] px-1.5 text-xs font-bold tabular-nums sm:text-sm",
                   style: { borderColor: W, color: W, background: hr ? "#FACC15" : "#FEF3C7" },
-                  title: hr ? "Jours de mission restants" : `Une mission dure ${Tt.dureeBW(t)} jours`,
+                  title: "Avancement en plus que le consultant doit encore t'apporter",
                 },
                 "Boost : ",
-                hr ? fn : Tt.dureeBW(t),
-                " j",
+                fn,
+                " %",
               ),
             ),
           ),
@@ -11514,7 +11516,7 @@ if (!window.React || !window.ReactDOM) {
             "Chaque clic fait avancer le projet et coûte un peu d'énergie.",
             ["Nuit et week-end", "tu es seul au bureau, et un clic coûte deux fois plus d'énergie."],
             ["Sprint final", `de ${Rt[0]} à 100 %, la nuit, un clic avance 1,5 fois plus, mais l'énergie fond 4 fois plus vite qu'en journée.`],
-            ["b.workchoc", `le consultant double ta vitesse pendant ${Jr} jours, nuits comprises, pour ${et(In)} € (${Jr + 1} jours pour François, dont la première mission est offerte). Une mission à la fois ; les week-ends de repos et les arrêts maladie ne sont pas décomptés.`],
+            ["b.workchoc", `le consultant s'installe à côté de toi et double tes clics jusqu'à t'avoir fait gagner ${Jr / 1e3} % d'avancement en plus, pour ${et(In)} € (première mission offerte pour François). Une mission à la fois.`],
           ],
         ],
         [
