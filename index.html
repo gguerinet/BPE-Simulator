@@ -5730,6 +5730,7 @@ if (!window.React || !window.ReactDOM) {
 @media (max-width:639px){[data-tuto=date]>span.font-bold,[data-tuto=cout]>span.font-bold,[data-tuto=qualite]>span.font-bold{flex:1 1 auto;text-align:center;}[data-tuto=hero]>span{flex:1 1 auto;align-items:center;text-align:center;}}
 .jde-volet>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 4px 0;}
 .jde-volet>summary::-webkit-details-marker{display:none;}
+.mentions-legales>summary::-webkit-details-marker{display:none;}
 .jde-volet>summary::after{content:"+";font-weight:700;font-size:18px;line-height:1;border:2px solid currentColor;width:22px;height:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .jde-volet[open]>summary::after{content:"\u2212";}
 .jde-volet>summary:hover{background:rgba(249,115,22,.10);}
@@ -7170,6 +7171,7 @@ if (!window.React || !window.ReactDOM) {
       "urgMsg",
       "effetsAttente",
       "reunionEffets",
+      "reunionAff",
       "clicks",
       "days",
       "dayClick",
@@ -8246,9 +8248,16 @@ if (!window.React || !window.ReactDOM) {
             c(h.current, e.baseNight),
             i &&
               bt(() => {
-                let g = n.current;
-                for (let M of [...(g.effetsAttente || []), ...(g.reunionEffets || [])]) Ee(M);
-                ((g.effetsAttente = []), (g.reunionEffets = []), Xt(), d());
+                let g = n.current,
+                  // Réunion gaps en cours au moment du rechargement : on rouvre sa fenêtre, ses effets s'appliquent à la fermeture
+                  ra = g.reunionAff && (g.reunionEffets || []).length && !g.golive ? g.reunionAff : null;
+                for (let M of [...(g.effetsAttente || []), ...(ra ? [] : g.reunionEffets || [])]) Ee(M);
+                ((g.effetsAttente = []), ra || ((g.reunionEffets = []), (g.reunionAff = null)), Xt(), d());
+                ra &&
+                  ((g.busy = "reunion"),
+                  (g.holding = !1),
+                  qr("reunion", () => E(ra), () => g.busy === "reunion"),
+                  d());
               }, 400),
             () => He.current.forEach(clearTimeout)
           );
@@ -8634,6 +8643,8 @@ if (!window.React || !window.ReactDOM) {
               ? "R\xE9union gaps extraordinaire"
               : `R\xE9union gaps du ${Qt(wt(c), { weekday: "long", day: "numeric", month: "long" })}`,
             U = { jours: g / Be, qualite: M };
+          // Contenu de la fenêtre gardé dans la sauvegarde : après un rechargement, la réunion est réaffichée
+          c.reunionAff = { titre: G, decisions: T, impact: U };
           return (
             qr(
               "reunion",
@@ -8651,7 +8662,7 @@ if (!window.React || !window.ReactDOM) {
           if (e.busy !== "reunion") return;
           ((e.busy = null), E(null), na());
           let c = e.reunionEffets || [];
-          e.reunionEffets = [];
+          ((e.reunionEffets = []), (e.reunionAff = null));
           let g = 0,
             M = 0;
           for (let j of c) j.kind === "recul" ? (g += j.j) : (qt(e, j.src, j.v), (M += j.v));
@@ -11544,7 +11555,7 @@ if (!window.React || !window.ReactDOM) {
           "Les visites",
           [
             "Un visiteur entre, une fiche s'ouvre : à toi de choisir.",
-            ["Besoin", `accepter rapporte +1 à +3 de qualité contre 1 à 3 % d'avancement, mais gare aux fausses bonnes idées, qui font perdre de la qualité. Refuser coûte 2 de qualité si c'était un vrai besoin. Arbitrer coûte ${ie} % d'énergie : la réunion gaps, toutes les 3 semaines, tranche à ta place sans se tromper.`],
+            ["Besoin", `accepter rapporte +1 à +3 de qualité contre 1 à 3 % d'avancement, mais gare aux fausses bonnes idées, qui font perdre autant de qualité. Refuser une fausse bonne idée rapporte +1 à +3 de qualité ; refuser un vrai besoin coûte 2 de qualité. Arbitrer coûte ${ie} % d'énergie : la réunion gaps, toutes les 3 semaines, tranche à ta place sans se tromper.`],
             ["Ticket", `le traiter coûte ${oi} % d'énergie et rapporte +1,5 de qualité ; le passer à la TMA coûte 1 de qualité (0,5 pour Hugues), et il peut revenir.`],
             ["Atelier PMO", `le suivre coûte ${ai} % d'énergie et 1 % d'avancement (0,5 % pour Samuel) ; le sécher coûte 2 de qualité.`],
             ["Direction projet", "dès 50 % d'avancement (10 % des visites jusqu'à 60 %, puis 15 %), au plus une fois par semaine. Accepter, c'est travailler le week-end suivant pour une autre société, sans repos ni avancement, et perdre 20 % d'énergie maximale le lundi. Refuser coûte 2 de qualité."],
@@ -14086,6 +14097,37 @@ if (!window.React || !window.ReactDOM) {
                 style: { fontFamily: Yr },
               },
               "Un jeu de Gabriel Gu\xE9rinet \xB7 2026",
+            ),
+            // Mentions légales : volet repliable sous la signature
+            a.default.createElement(
+              "details",
+              {
+                className: "mentions-legales w-full text-[12px] text-[#7DA3C0] sm:text-[13px]",
+                style: { fontFamily: Yr, maxWidth: 560, marginTop: -4, paddingBottom: 12 },
+              },
+              a.default.createElement("summary", { className: "cursor-pointer text-center underline", style: { listStyle: "none" } }, "Mentions l\xE9gales"),
+              a.default.createElement(
+                "div",
+                { className: "mt-2 flex flex-col gap-2 text-left", style: { lineHeight: 1.45 } },
+                ...[
+                  ["\xC9diteur", "Gabriel Gu\xE9rinet, \xE0 titre personnel. Jeu gratuit, sans publicit\xE9."],
+                  ["H\xE9bergement", "GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, \xC9tats-Unis). Classement en ligne : Supabase, Inc."],
+                  [
+                    "Donn\xE9es envoy\xE9es",
+                    "Pour le classement : ton pseudo, ton personnage, ton score et le d\xE9tail de ta partie (d\xE9lai, qualit\xE9, co\xFBt, go/no-go), rattach\xE9s \xE0 un identifiant de joueur tir\xE9 au hasard. Tes records et tes succ\xE8s y sont aussi gard\xE9s pour les retrouver sur un autre appareil avec ton code joueur. Aucun nom r\xE9el, aucune adresse e-mail, aucun cookie publicitaire ni outil de mesure d'audience.",
+                  ],
+                  ["Sur ton appareil", "La partie en cours, tes pr\xE9f\xE9rences et ta progression sont gard\xE9es dans le stockage de ton navigateur. Effacer les donn\xE9es du site les supprime."],
+                  ["Services tiers", "Les polices viennent de Google Fonts et les biblioth\xE8ques de cdnjs (Cloudflare) : comme pour toute page web, ces services re\xE7oivent l'adresse IP de ton appareil."],
+                  ["Tes droits", "Tu peux demander \xE0 l'auteur la suppression de ton pseudo et de tes scores du classement."],
+                ].map(([t2, x], k) =>
+                  a.default.createElement(
+                    "p",
+                    { key: k, className: "m-0" },
+                    a.default.createElement("span", { className: "font-bold text-[#B9D3E6]" }, t2, " : "),
+                    x,
+                  ),
+                ),
+              ),
             ),
           ),
         ),
