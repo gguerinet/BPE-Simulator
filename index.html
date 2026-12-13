@@ -2186,6 +2186,7 @@ if (!window.React || !window.ReactDOM) {
       On = 3,
       Ka = 0.1275,
       Jr = 5e3, // avancement en plus apporté par une mission b.workchoc (5 %)
+      qBW = 0.5, // qualité en plus sur un ticket ou un besoin bien traité pendant une mission b.workchoc
       In = 5e3;
     var Un = 0.5,
       ya = [
@@ -7738,8 +7739,8 @@ if (!window.React || !window.ReactDOM) {
         {
           cible: "consultant",
           titre: "Le consultant b.workchoc",
-          texte: "Double tes clics jusqu'\xE0 t'avoir fait gagner 5 % d'avancement en plus, mais co\xFBte cher : 5 000 \u20AC par mission. Touche W.",
-          texteTactile: "Double tes clics jusqu'\xE0 t'avoir fait gagner 5 % d'avancement en plus, mais co\xFBte cher : 5 000 \u20AC par mission.",
+          texte: "Double tes clics jusqu'\xE0 t'avoir fait gagner 5 % d'avancement en plus, et bonifie la qualit\xE9 des tickets et besoins trait\xE9s pendant sa mission. Mais il co\xFBte cher : 5 000 \u20AC par mission. Touche W.",
+          texteTactile: "Double tes clics jusqu'\xE0 t'avoir fait gagner 5 % d'avancement en plus, et bonifie la qualit\xE9 des tickets et besoins trait\xE9s pendant sa mission. Mais il co\xFBte cher : 5 000 \u20AC par mission.",
         },
         {
           cible: "notes",
@@ -8927,7 +8928,15 @@ if (!window.React || !window.ReactDOM) {
             g = c.dilemma;
           if (!g || c.paused) return;
           let M = c.ents.find((X) => X.id === g.ent),
-            j = performance.now();
+            j = performance.now(),
+            bq = 0,
+            // Consultant b.workchoc en mission : +0,5 de qualité en plus sur un ticket ou un besoin bien traité
+            bwQ = () => {
+              if (!ir(c)) return 0;
+              let q0 = c.quality;
+              return (qt(c, "consultant", qBW), c.quality - q0);
+            },
+            bwFx = (b) => (b > 0 ? [{ txt: `dont +${et(b, 1)} gr\xE2ce au consultant`, couleur: We }] : []);
           if (g.kind === "direction") {
             if (e === "A") {
               let X = wt(c),
@@ -8977,9 +8986,10 @@ if (!window.React || !window.ReactDOM) {
               let rt = Math.round(oi * Tt.ticketEFacteur(t));
               ((c.energy = Math.max(0, c.energy - rt)),
               c.energy < 0.5 && (c.energy = 0),
-                qt(c, "tickets", Tt.ticketQ(t)),
-                M && ((M.mood = "happy"), (M.react = { sym: "happy", until: j + 1200 })),
-                Mt("Ticket r\xE9solu", "ok", "", 3e3, { ligne: !0, fx: [{ t: "e", v: -rt }, { t: "q", v: Tt.ticketQ(t) }] }),
+                qt(c, "tickets", Tt.ticketQ(t)));
+              let b = bwQ();
+              (M && ((M.mood = "happy"), (M.react = { sym: "happy", until: j + 1200 })),
+                Mt("Ticket r\xE9solu", "ok", "", 3e3, { ligne: !0, fx: [{ t: "e", v: -rt }, { t: "q", v: Tt.ticketQ(t) + b }, ...bwFx(b)] }),
                 dire(M, jt(["Merci, \xE7a marche nickel !", "D\xE9j\xE0 ? La TMA m'aurait dit trois semaines.", "Je vous dois un caf\xE9. Au moins."])),
                 c.energy <= 0 && (La(c), (c.holding = !1), (c.burnoutPending = !0)));
             } else if (e === "B") {
@@ -9058,7 +9068,8 @@ if (!window.React || !window.ReactDOM) {
                   Mt("Fausse bonne id\xE9e", "ko", "", 3500, { ligne: !0, fx: [{ t: "a", v: -c.dRecul }, { t: "q", v: -U.qualite }] }),
                   dire(M, jt(["Parfait ! On s'en servira\u2026 s\xFBrement.", "G\xE9nial ! Euh\u2026 c'\xE9tait pour quoi d\xE9j\xE0 ?"])))
                 : (qt(c, "gaps", U.qualite),
-                  Mt("Besoin accept\xE9", "ok", "", 3e3, { ligne: !0, fx: [{ t: "a", v: -c.dRecul }, { t: "q", v: U.qualite }] }),
+                  (bq = bwQ()),
+                  Mt("Besoin accept\xE9", "ok", "", 3e3, { ligne: !0, fx: [{ t: "a", v: -c.dRecul }, { t: "q", v: U.qualite + bq }, ...bwFx(bq)] }),
                   dire(M, jt(["Merci, l'\xE9quipe sera ravie !", "Enfin quelqu'un qui nous comprend !", "G\xE9nial, je l'annonce \xE0 l'\xE9quipe tout de suite."]))));
           } else if (e === "B")
             (c.refused++,
@@ -9069,7 +9080,8 @@ if (!window.React || !window.ReactDOM) {
                 ? (c.nPieges++,
                   c.piegesEvites++,
                   qt(c, "gaps", U.qualite),
-                  Mt("Bien vu, fausse bonne id\xE9e", "ok", "", 3500, { ligne: !0, fx: [{ t: "q", v: U.qualite }] }),
+                  (bq = bwQ()),
+                  Mt("Bien vu, fausse bonne id\xE9e", "ok", "", 3500, { ligne: !0, fx: [{ t: "q", v: U.qualite + bq }, ...bwFx(bq)] }),
                   dire(M, jt(["Bon\u2026 vous avez sans doute raison.", "D'accord, d'accord. C'\xE9tait l'id\xE9e de mon chef."])))
                 : (qt(c, "gaps", rfQ(U)),
                   Mt("Besoin refus\xE9", "ko", "", 3e3, { ligne: !0, fx: [{ t: "q", v: r100(rfQ(U)) }] }),
@@ -11516,7 +11528,7 @@ if (!window.React || !window.ReactDOM) {
             "Chaque clic fait avancer le projet et coûte un peu d'énergie.",
             ["Nuit et week-end", "tu es seul au bureau, et un clic coûte deux fois plus d'énergie."],
             ["Sprint final", `de ${Rt[0]} à 100 %, la nuit, un clic avance 1,5 fois plus, mais l'énergie fond 4 fois plus vite qu'en journée.`],
-            ["b.workchoc", `le consultant s'installe à côté de toi et double tes clics jusqu'à t'avoir fait gagner ${Jr / 1e3} % d'avancement en plus, pour ${et(In)} € (première mission offerte pour François). Une mission à la fois.`],
+            ["b.workchoc", `le consultant s'installe à côté de toi et double tes clics jusqu'à t'avoir fait gagner ${Jr / 1e3} % d'avancement en plus, pour ${et(In)} € (première mission offerte pour François). Pendant la mission, chaque ticket traité toi-même et chaque besoin bien jugé (accepté, ou fausse bonne idée refusée) rapporte +${et(qBW, 1)} de qualité en plus. Une mission à la fois.`],
           ],
         ],
         [
@@ -14710,6 +14722,7 @@ if (!window.React || !window.ReactDOM) {
                       ["bonnes", "Bonnes nouvelles"],
                       ["direction", "Direction projet"],
                       ["gonogo", "Go/no-go"],
+                      ["consultant", "Consultant b.workchoc"],
                     ].map(([m, V]) => {
                       let x = (t.dq || {})[m] || 0;
                       return Math.abs(x) < 0.05

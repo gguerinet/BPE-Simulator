@@ -142,6 +142,9 @@ d("Performance",
  ("P2","Fluidité","Téléphone d'entrée de gamme","Jouer 5 minutes","Pas de saccade visible"),
  ("P3","Longue partie","Partie complète","Surveiller la mémoire (outils du navigateur)","Pas de hausse continue"),
 )
+d("b.workchoc",
+ ("P1","Qualité en plus pendant une mission","Consultant en mission","Traiter un ticket soi-même, accepter un vrai besoin, refuser une fausse bonne idée ; puis envoyer un ticket à la TMA","+0,5 de qualité en plus sur les trois premiers (« dont +0,5 grâce au consultant »), rien en plus pour la TMA ni sans consultant ; ligne « Consultant b.workchoc » dans le rapport"),
+)
 
 wb = openpyxl.Workbook()
 ws = wb.active; ws.title = "Cas de test"
