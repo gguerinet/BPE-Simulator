@@ -1,0 +1,73 @@
+# Reporte les constats de l'audit du 13/12/2026 dans ../plan-audit.xlsx (colonnes Statut, Constat, Gravité, Action)
+import openpyxl, os
+P = os.path.join(os.path.dirname(__file__), '..', 'plan-audit.xlsx')
+R = {
+ 'A01': ('Anomalie', "Règles conformes au code, sauf un oubli : refuser une fausse bonne idée rapporte +1 à +3 de qualité, ce que la règle « Besoin » ne dit pas.", 'Mineur', "Compléter la règle Besoin."),
+ 'A02': ('Fait', 'Plan de test : énergie jour/nuit/week-end, sprint final, arrêt maladie conformes (53/53 OK).', '', ''),
+ 'A03': ('Fait', 'Café +5 % (+8 % Gabriel), sommeil, week-ends et énergie maximale 100/80/60 % conformes.', '', ''),
+ 'A04': ('Fait', "Relecture du tirage : probabilités cumulées exactement celles du tableau, puis plafonds (2 par période de 12 jours, Direction 1 par semaine). Tirages forcés OK (T045).", '', ''),
+ 'A05': ('Fait', 'Besoins, pièges, arbitrages et réunion gaps conformes.', '', ''),
+ 'A06': ('Fait', 'Tickets, TMA et retours, ateliers, régressions, imprévus, bonnes nouvelles conformes, atouts appliqués.', '', ''),
+ 'A07': ('Fait', "79 clics pour +5 %, consultant reparti, +0,5 qualité uniquement en mission, mission offerte à François, pause pendant l'arrêt (T030–T033, T099).", '', ''),
+ 'A08': ('Fait', 'GO +200 / −200, NO-GO −5 % et +2 qualité, un seul comité par partie.', '', ''),
+ 'A09': ('Fait', '24 parties aléatoires : rapport de fin cohérent du début au go-live.', '', ''),
+ 'A10': ('Fait', "1 600 parties : moyennes François 6 890, Gabriel 6 800, Hugues 7 009, Samuel 7 198. Écart < 250 points en jeu expert.", '', ''),
+ 'A11': ('En cours', "Mesuré indirectement : mission offerte de François ≈ +150 à +300 ; Samuel nettement avantagé dans les styles lents (+1 000 à +1 500). Mesure héros par héros avec et sans atout restant à faire.", 'Gênant', "Envisager Samuel ×0,6 au lieu de ÷2 sur les besoins."),
+ 'A12': ('Anomalie', "Travailler la nuit domine : 8 600 points contre 7 000 en dormant (J+100 contre J+132). Tout envoyer en TMA : score nul 84 % du temps.", 'Gênant', "Réduire l'avancement la nuit ou faire coûter les nuits enchaînées ; alerter quand la qualité approche 30 %."),
+ 'A13': ('Fait', '1 mission ≈ neutre pour un expert, ≈ +200 pour qui dort ; 2 missions perdantes (−200).', '', ''),
+ 'A14': ('Fait', 'GO rentable dès ~75 % de qualité (64 à 75 % de réussite) ; 36 % de réussite pour les débutants.', '', ''),
+ 'A15': ('Fait', 'Débutant ≈ 5 800 (bronze), humain ≈ 8 000 (or), expert ≈ 8 700 (or, platine 1 partie sur 5).', '', ''),
+ 'A16': ('Fait', 'Écart-type 200 à 450 points en jeu expert.', '', ''),
+ 'A17': ('À faire', '', '', 'Faire jouer 2 personnes, 3 parties chacune.'),
+ 'A18': ('Fait', 'Partie complète : 8 315 au jeu = envoyé = enregistré.', '', ''),
+ 'A19': ('Fait', '8 scores identiques côté jeu et côté base (T067), 32/32 attaques OK.', '', ''),
+ 'A20': ('Fait', '10 200 accepté, 10 300 refusé (scores et records).', '', ''),
+ 'A21': ('Fait', 'Seuils 5 000 / 7 000 / 8 000 / 9 000 conformes partout (T068).', '', ''),
+ 'A22': ('Fait', 'Pseudo réservé à un seul joueur, classement lisible seulement via la vue.', '', ''),
+ 'A23': ('À faire', "Requête prête : outils/sql/empreintes.sql (valeurs attendues en tête du fichier).", '', "La lancer dans Supabase et comparer."),
+ 'A24': ('Fait', 'Rôle public : lecture de la vue classement uniquement ; lecture/modification directe refusées.', '', ''),
+ 'A25': ('Fait', 'Détail incohérent, partie trop courte, partie rejouée : refusés ou recalculés.', '', ''),
+ 'A26': ('Fait', 'Envois rapprochés refusés.', '', ''),
+ 'A27': ('Fait', 'Pseudos limites refusés ou affichés proprement ; 0 chevauchement avec pseudo de 20 caractères.', '', ''),
+ 'A28': ('Fait', 'Toutes les fonctions security definer ont search_path=public (copie locale).', '', 'Vérifier aussi le Security Advisor de Supabase.'),
+ 'A29': ('Fait', 'Code inconnu refusé, progression retrouvée sur un autre appareil.', '', ''),
+ 'A30': ('Fait', 'Seule la clé publique (publishable) est dans la page ; pseudo « <b>x</b> » affiché comme texte.', '', ''),
+ 'A31': ('Fait', "Rechargements OK. Détail : une réunion gaps ouverte est appliquée directement au rechargement, sans réafficher sa fenêtre.", 'Mineur', "Réafficher la fenêtre de la réunion après rechargement (confort)."),
+ 'A32': ('Fait', '100/100 anciennes sauvegardes reprises ; mission en jours convertie en %.', '', ''),
+ 'A33': ('À faire', '', '', 'Tester en navigation privée Safari.'),
+ 'A34': ('Fait', 'Succès, pièces, objets et records retrouvés.', '', ''),
+ 'A35': ('Anomalie', "Aucun chevauchement. Sur téléphone de 320 à 375 px, le nom de phase est tronqué (« Formation des … »).", 'Mineur', 'Nom de phase sur deux lignes ou version courte sur petit écran.'),
+ 'A36': ('À faire', '', '', 'Relire textes-du-jeu.xlsx.'),
+ 'A37': ('Fait', 'Tutoriel déroulé en entier, bulles bien placées et en pause.', '', ''),
+ 'A38': ('Fait', 'Messages et effets concordants (visites, réunion, week-end).', '', ''),
+ 'A39': ('Fait', 'Sommes du rapport exactes sur 24 parties.', '', ''),
+ 'A40': ('Fait', 'Plan interface 31/31 OK, y compris hors ligne.', '', ''),
+ 'A41': ('Fait', 'Raccourcis clavier couvrant toutes les actions ; aucune violation d’accessibilité détectée.', '', ''),
+ 'A42': ('Fait', 'Aucune violation sur accueil, partie, fiches, pause, rapport.', '', ''),
+ 'A43': ('À faire', '', '', 'Tester avec VoiceOver sur iPhone.'),
+ 'A44': ('Fait', '« Réduire les animations » : jeu jouable, 0 erreur (T096).', '', ''),
+ 'A45': ('Fait', '60 images/s ; 56 images/s avec processeur ralenti ×6.', '', ''),
+ 'A46': ('Fait', 'Mémoire stable (10 à 15 Mo) sur une partie et sur 15 parties d’affilée.', '', ''),
+ 'A47': ('Fait', '120 parties aléatoires + 20 parties avec rechargements : 0 blocage, 0 erreur.', '', ''),
+ 'A48': ('À faire', '', '', 'Couper le réseau en fin de partie sur téléphone.'),
+ 'A49': ('Fait', 'Premier affichage 0,1 s (0,55 s processeur ralenti ×6).', '', ''),
+ 'A50': ('À faire', '', '', 'Une partie sur Safari iOS, Firefox, Edge.'),
+ 'A51': ('Fait', 'Captures 320 à 1280 px : seul défaut, le nom de phase tronqué (A35).', '', ''),
+ 'A52': ('À faire', '', '', ''),
+ 'A53': ('Fait', 'Aucune constante d’équilibrage inutilisée.', '', ''),
+ 'A54': ('Fait', 'Valeurs regroupées en tête du code et commentées.', '', ''),
+ 'A55': ('Fait', '0 erreur console sur l’ensemble des tests.', '', ''),
+ 'A56': ('Fait', 'Suite entièrement verte après mise à jour (b.workchoc, plafond).', '', ''),
+ 'A57': ('À faire', '', '', 'Vérifier la version servie après la prochaine mise en ligne.'),
+ 'A58': ('Fait', 'Procédure suivie lors des derniers changements (SQL compatible avant, jeu après).', '', ''),
+ 'A59': ('Anomalie', "Stockés : pseudo, identifiant joueur aléatoire, scores, records, succès. Aucune mention dans le jeu.", 'Mineur', 'Ajouter une ligne « Données » dans les règles.'),
+ 'A60': ('À faire', '', '', 'Vérifier dans Supabase quelles sauvegardes existent pour ce plan, sinon exporter régulièrement la table des scores.'),
+}
+wb = openpyxl.load_workbook(P); ws = wb['Contrôles']
+for row in ws.iter_rows(min_row=2):
+    i = row[0].value
+    if i in R:
+        s, c, g, a = R[i]
+        row[10].value, row[11].value, row[12].value, row[13].value = s, c or None, g or None, a or None
+wb.save(P)
+print(len(R), 'contrôles reportés')
