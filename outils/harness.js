@@ -23,6 +23,8 @@ async function open(opts = {}) {
     const u = r.request().url();
     if (u.includes('react-dom.production')) return r.fulfill({ path: D + 'react-dom/umd/react-dom.production.min.js', contentType: 'application/javascript' });
     if (u.includes('react.production')) return r.fulfill({ path: D + 'react/umd/react.production.min.js', contentType: 'application/javascript' });
+    // Polices hébergées avec le jeu (dossier polices/ à la racine du dépôt)
+    if (u.startsWith('http://bpe.test/') && /\/polices\/[^/]+\.woff2$/.test(u)) return r.fulfill({ path: path.join(__dirname, '..', 'polices', u.split('/polices/')[1]), contentType: 'font/woff2' });
     if (u.startsWith('https://fonts.googleapis.com/css')) return r.fulfill({ body: fontCss(), contentType: 'text/css' });
     if (u.startsWith('https://fonts.gstatic.com/local/')) return r.fulfill({ path: D + '@fontsource/' + u.split('/local/')[1], contentType: 'font/woff2' });
     if (u.includes('supabase.co')) return opts.supabase ? opts.supabase(r) : r.fulfill({ status: 200, body: '[]', contentType: 'application/json' });
