@@ -13809,8 +13809,6 @@ if (!window.React || !window.ReactDOM) {
         cFiche = (0, a.useRef)(null),
         cDroite = (0, a.useRef)(null),
         cBas = (0, a.useRef)(null),
-        // Grand écran : décalage du haut du classement pour l'aligner sur le haut de la tête du héros affiché
-        [cHaut, setCHaut] = (0, a.useState)(0),
         // Grand écran : espace entre les colonnes et les boutons, égal à celui entre le cadre du titre et le classement
         [cEsp, setCEsp] = (0, a.useState)(0),
         cTit = (0, a.useRef)(null);
@@ -13850,19 +13848,14 @@ if (!window.React || !window.ReactDOM) {
         cSc > maxS ? setCSc(maxS) : used > dispo && cSc > minS ? setCSc(cSc - 1) : used + pas <= dispo && cSc < maxS && setCSc(cSc + 1);
       }, [cSc, cTick]);
       (0, a.useLayoutEffect)(() => {
-        let dr = cDroite.current;
-        if (!dr) return void (cHaut && setCHaut(0));
-        let h = dr.querySelector('button[tabindex="-1"]'),
-          // haut du portrait animé, plus les lignes vides au-dessus de la tête (Gabriel : 4 pixels, Samuel : 3)
-          sp = h && (h.querySelector(".jde-anim") || h.firstElementChild);
-        if (!sp) return;
-        let z = cZoom(window.innerWidth, window.innerHeight),
-          v = Math.max(0, Math.round((sp.getBoundingClientRect().top - dr.getBoundingClientRect().top) / z + (sp.classList.contains("jde-anim") ? (({ gabriel: 4, samuel: 3 })[Ca[cIdx].id] || 0) * cSc : 0)));
-        Math.abs(v - cHaut) > 1 && setCHaut(v);
-        let ti = cTit.current && cTit.current.firstElementChild,
-          bas = cBas.current;
-        if (ti && bas) {
-          let haut = (sp.getBoundingClientRect().top - ti.getBoundingClientRect().bottom) / z,
+        let dr = cDroite.current,
+          ga = dr && dr.nextElementSibling,
+          ti = cTit.current && cTit.current.firstElementChild,
+          bas = cBas.current,
+          z = cZoom(window.innerWidth, window.innerHeight);
+        if (ga && ti && bas) {
+          // écart fixe entre le cadre du titre et le haut du classement, reproduit au-dessus des boutons
+          let haut = (ga.getBoundingClientRect().top - ti.getBoundingClientRect().bottom) / z,
             nat = (bas.getBoundingClientRect().top - dr.getBoundingClientRect().bottom) / z - cEsp,
             e2 = Math.max(0, Math.round(haut - nat));
           Math.abs(e2 - cEsp) > 1 && setCEsp(e2);
@@ -13990,7 +13983,46 @@ if (!window.React || !window.ReactDOM) {
           // Grand écran en paysage : classement à gauche, choix du héros et boutons à droite ;
           // boutons Succès · Commencer · Boutique sur une seule ligne dès que la largeur le permet
           ...(() => {
-            let CAR = a.default.createElement(
+            // Fiche du héros : sous le carrousel, ou sous le classement sur grand écran
+            let FICHE = a.default.createElement(
+              "div",
+              {
+                className: "jde-fiche mx-auto border-[3px] bg-[#0F2236] px-2.5 py-1.5 text-center text-white sm:border-4 sm:px-3 sm:py-2",
+                ref: cFiche,
+                // Même largeur que la rangée du carrousel, bord à bord avec les flèches jaunes
+                style: { borderColor: W, boxShadow: `5px 5px 0 ${W}`, width: cDeux ? "100%" : `calc(${cLarg} - ${2 * cMarge}px)` },
+              },
+              a.default.createElement(
+                "div",
+                { className: "flex flex-wrap items-center justify-center gap-x-2 gap-y-1" },
+                a.default.createElement(
+                  "span",
+                  { className: "border-2 bg-[#FACC15] px-1.5 text-sm font-bold text-[#1B1B2F]", style: { borderColor: W } },
+                  "Atout \xB7 ",
+                  B.atout,
+                ),
+                a.default.createElement(
+                  "span",
+                  { className: "text-[13px] text-[#BAE6FD] sm:text-sm", style: { fontFamily: Yr } },
+                  cRec
+                    ? [
+                        "Record : ",
+                        et(cRec.score),
+                        " pts",
+                        cMed ? " \xB7 " : "",
+                        cMed ? a.default.createElement("span", { key: "m", className: "font-bold", style: { color: cMedC[cMed.id] } }, cMed.id) : null,
+                      ]
+                    : "Pas encore de record",
+                ),
+              ),
+              a.default.createElement("div", { className: "mt-1 text-[15px] font-semibold text-[#FDE68A] sm:text-lg" }, B.atoutTxt),
+              a.default.createElement(
+                "div",
+                { className: "text-[14px] leading-tight text-[#E0F2FE] sm:text-[16px]", style: { fontFamily: Yr } },
+                B.pitch,
+              ),
+            ),
+              CAR = a.default.createElement(
             "div",
             { className: "flex w-full flex-col items-center gap-2 sm:gap-3", "aria-roledescription": "carrousel", "aria-label": "Choix du membre de l'\xE9quipe BPE" },
             a.default.createElement(
@@ -14082,44 +14114,7 @@ if (!window.React || !window.ReactDOM) {
                 }),
               ),
             ),
-            a.default.createElement(
-              "div",
-              {
-                className: "jde-fiche mx-auto border-[3px] bg-[#0F2236] px-2.5 py-1.5 text-center text-white sm:border-4 sm:px-3 sm:py-2",
-                ref: cFiche,
-                // Même largeur que la rangée du carrousel, bord à bord avec les flèches jaunes
-                style: { borderColor: W, boxShadow: `5px 5px 0 ${W}`, width: `calc(${cLarg} - ${2 * cMarge}px)` },
-              },
-              a.default.createElement(
-                "div",
-                { className: "flex flex-wrap items-center justify-center gap-x-2 gap-y-1" },
-                a.default.createElement(
-                  "span",
-                  { className: "border-2 bg-[#FACC15] px-1.5 text-sm font-bold text-[#1B1B2F]", style: { borderColor: W } },
-                  "Atout \xB7 ",
-                  B.atout,
-                ),
-                a.default.createElement(
-                  "span",
-                  { className: "text-[13px] text-[#BAE6FD] sm:text-sm", style: { fontFamily: Yr } },
-                  cRec
-                    ? [
-                        "Record : ",
-                        et(cRec.score),
-                        " pts",
-                        cMed ? " \xB7 " : "",
-                        cMed ? a.default.createElement("span", { key: "m", className: "font-bold", style: { color: cMedC[cMed.id] } }, cMed.id) : null,
-                      ]
-                    : "Pas encore de record",
-                ),
-              ),
-              a.default.createElement("div", { className: "mt-1 text-[15px] font-semibold text-[#FDE68A] sm:text-lg" }, B.atoutTxt),
-              a.default.createElement(
-                "div",
-                { className: "text-[14px] leading-tight text-[#E0F2FE] sm:text-[16px]", style: { fontFamily: Yr } },
-                B.pitch,
-              ),
-            ),
+            !cDeux && FICHE,
           ),
               R1 = a.default.createElement(
               "div",
@@ -14194,13 +14189,18 @@ if (!window.React || !window.ReactDOM) {
               ? [
                   a.default.createElement(
                     "div",
-                    // Classement du héros à gauche, étiré sur toute la hauteur du carrousel et de sa fiche
+                    // Carrousel à gauche ; à droite, la fiche du héros puis son classement, étiré jusqu'en bas du carrousel
                     { className: "flex w-full items-stretch justify-center", style: { gap: 32 } },
-                    a.default.createElement("div", { className: "accueil-gauche", style: { flex: "0 1 380px", minWidth: 320, position: "relative", marginTop: cHaut } }, LBD),
                     a.default.createElement(
                       "div",
                       { className: "flex flex-col items-center gap-2.5 sm:gap-3", ref: cDroite, style: { flex: "1 1 0", minWidth: 0 } },
                       CAR,
+                    ),
+                    a.default.createElement(
+                      "div",
+                      { className: "accueil-classement flex flex-col", style: { flex: "0 1 380px", minWidth: 320, marginTop: 14, gap: 18 } },
+                      FICHE,
+                      a.default.createElement("div", { style: { flex: "1 1 0", minHeight: 5 * 32 + 40, position: "relative" } }, LBD),
                     ),
                   ),
                   // Boutons centrés sous les deux colonnes
