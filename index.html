@@ -11991,9 +11991,9 @@ if (!window.React || !window.ReactDOM) {
           v
         );
       },
-      sbTop = async (nb = 10) => {
+      sbTop = async (nb = 10, hero = null) => {
         let r = await fetch(
-          sbBase() + "/rest/v1/classement?select=pseudo,hero,score,created_at&order=score.desc,created_at.asc&limit=" + nb,
+          sbBase() + "/rest/v1/classement?select=pseudo,hero,score,created_at&order=score.desc,created_at.asc&limit=" + nb + (hero ? "&hero=eq." + encodeURIComponent(hero) : ""),
           { headers: sbH(), cache: "no-store" },
         );
         if (!r.ok) throw new Error("http " + r.status);
@@ -12424,13 +12424,17 @@ if (!window.React || !window.ReactDOM) {
           return "";
         }
       };
-    function Lbd({ records: i, pseudo: ps, plein: pl }) {
-      let [e, c] = (0, a.useState)({ etat: "chargement", rows: [], moi: null }),
+    // Classement en ligne : par défaut celui du héros affiché dans le carrousel (meilleur score de chaque joueur avec ce héros),
+    // « Tous » bascule sur le classement général. Les 4 classements et le général sont chargés d'un coup : le défilement est instantané.
+    function Lbd({ records: i, pseudo: ps, plein: pl, hero: hId }) {
+      let [e, c] = (0, a.useState)({ etat: "chargement", par: {}, moi: null }),
+        [tous, setTous] = (0, a.useState)(!1),
         // Mode « plein » (accueil en deux colonnes) : le tableau prend toute la hauteur de sa colonne,
         // on affiche autant de lignes qu'il en tient et on répartit la hauteur restante entre elles
         lbZone = (0, a.useRef)(null),
         [lbH, setLbH] = (0, a.useState)(0),
-        lbNb = pl ? 30 : 10;
+        lbNb = pl ? 30 : 10,
+        cles = ["tous", ...Ca.map((f) => f.id)];
       (0, a.useLayoutEffect)(() => {
         let z = lbZone.current;
         if (!pl || !z) return;
@@ -12444,32 +12448,30 @@ if (!window.React || !window.ReactDOM) {
           M = null,
           j = setTimeout(() => {
             g || c((T) => (T.etat === "chargement" ? { ...T, etat: "lent" } : T));
-          }, 1e4);
+          }, 1e4),
+          ligneSb = (G, U) => {
+            let J = Ca.find((X) => X.id === G.hero);
+            return {
+              id: "s" + U,
+              heroId: J ? J.id : "",
+              pseudo: psNettoie(G.pseudo) || "Anonyme",
+              hero: J ? J.nom : "",
+              look: J ? J.look : null,
+              score: Math.max(0, Math.round(Number(G.score) || 0)),
+              date: clDate(G.created_at),
+              moi: !!ps && psNettoie(G.pseudo).toLowerCase() === psNettoie(ps).toLowerCase(),
+            };
+          };
         if (sbOk())
           return (
-            sbTop(lbNb)
-              .then((T) => {
+            Promise.all(cles.map((k) => sbTop(lbNb, k === "tous" ? null : k)))
+              .then((L) => {
                 g ||
                   (clearTimeout(j),
-                  c({
-                    etat: "ok",
-                    rows: T.map((G, U) => {
-                      let J = Ca.find((X) => X.id === G.hero);
-                      return {
-                        id: "s" + U,
-                        pseudo: psNettoie(G.pseudo) || "Anonyme",
-                        hero: J ? J.nom : "",
-                        look: J ? J.look : null,
-                        score: Math.max(0, Math.round(Number(G.score) || 0)),
-                        date: clDate(G.created_at),
-                        moi: !!ps && psNettoie(G.pseudo).toLowerCase() === psNettoie(ps).toLowerCase(),
-                      };
-                    }),
-                    moi: null,
-                  }));
+                  c({ etat: "ok", par: Object.fromEntries(cles.map((k, n) => [k, L[n].map((G, U) => ({ ...ligneSb(G, U), id: k + U }))])), moi: null }));
               })
               .catch(() => {
-                g || (clearTimeout(j), c({ etat: "local", rows: [], moi: null }));
+                g || (clearTimeout(j), c({ etat: "local", par: {}, moi: null }));
               }),
             () => {
               ((g = !0), clearTimeout(j));
@@ -12479,39 +12481,38 @@ if (!window.React || !window.ReactDOM) {
           clInit().then((T) => {
             if (!g) {
               if (!T) {
-                (clearTimeout(j), c({ etat: "local", rows: [], moi: null }));
+                (clearTimeout(j), c({ etat: "local", par: {}, moi: null }));
                 return;
               }
               try {
                 M = T.db
                   .collection("scores")
                   .orderBy("score", "desc")
-                  .limit(lbNb)
+                  .limit(100)
                   .onSnapshot(
                     (G) => {
+                      let L = G.docs.map((U) => {
+                        let J = U.data() || {},
+                          h = Ca.find((X) => X.nom === J.heroNom) || {};
+                        return {
+                          id: U.id,
+                          heroId: h.id || "",
+                          pseudo: psNettoie(J.pseudo) || "Anonyme",
+                          hero: String(J.heroNom || "").slice(0, 20),
+                          look: h.look || null,
+                          score: Math.max(0, Math.round(Number(J.score) || 0)),
+                          date: clDate(J.date),
+                        };
+                      });
                       (clearTimeout(j),
-                        c({
-                          etat: "ok",
-                          rows: G.docs.map((U) => {
-                            let J = U.data() || {};
-                            return {
-                              id: U.id,
-                              pseudo: psNettoie(J.pseudo) || "Anonyme",
-                              hero: String(J.heroNom || "").slice(0, 20),
-                              look: (Ca.find((X) => X.nom === J.heroNom) || {}).look || null,
-                              score: Math.max(0, Math.round(Number(J.score) || 0)),
-                              date: clDate(J.date),
-                            };
-                          }),
-                          moi: T.id,
-                        }));
+                        c({ etat: "ok", par: Object.fromEntries(cles.map((k) => [k, (k === "tous" ? L : L.filter((x) => x.heroId === k)).slice(0, lbNb)])), moi: T.id }));
                     },
                     () => {
-                      (clearTimeout(j), c({ etat: "local", rows: [], moi: null }));
+                      (clearTimeout(j), c({ etat: "local", par: {}, moi: null }));
                     },
                   );
               } catch {
-                (clearTimeout(j), c({ etat: "local", rows: [], moi: null }));
+                (clearTimeout(j), c({ etat: "local", par: {}, moi: null }));
               }
             }
           }),
@@ -12520,12 +12521,15 @@ if (!window.React || !window.ReactDOM) {
           }
         );
       }, []);
-      // Hauteur naturelle d'une ligne : tête du héros (24 px) + marges (4 px)
-      let lbRow = 28,
-        lbVis = pl && lbH ? Math.max(1, Math.floor(lbH / lbRow)) : 10,
-        g = (e.etat === "local" ? [] : e.rows).slice(0, lbVis),
+      // Hauteur naturelle d'une ligne : médaille (28 px) + marges (4 px)
+      let parH = !tous && hId,
+        hNom = parH ? (Ca.find((f) => f.id === hId) || {}).nom || "" : "",
+        lbRow = 32,
+        lbVis = pl && lbH ? Math.max(1, Math.floor(lbH / lbRow)) : parH ? 5 : 10,
+        g = (e.etat === "local" ? [] : e.par[parH ? hId : "tous"] || []).slice(0, lbVis),
         lbHt = pl && lbH && g.length ? Math.min(lbH / g.length, lbRow * 1.5) : null,
-        M = ["#FACC15", "#CBD5E1", "#D08A4A"];
+        M = ["#FACC15", "#CBD5E1", "#D08A4A"],
+        msg = (t) => a.default.createElement("div", { className: "px-2 py-2 text-[14px] opacity-80", style: { fontFamily: Yr } }, t);
       return a.default.createElement(
         "div",
         {
@@ -12535,96 +12539,92 @@ if (!window.React || !window.ReactDOM) {
         a.default.createElement(
           "div",
           {
-            className: "relative flex items-center justify-center gap-2 border-b-[3px] bg-[#0E7490] px-2 py-1 font-bold",
+            className: "flex items-center justify-between gap-2 border-b-[3px] bg-[#0E7490] px-2 py-1 font-bold",
             style: { borderColor: W },
           },
           a.default.createElement(
             "span",
-            { className: "flex items-center gap-1.5" },
+            { className: "flex min-w-0 items-center gap-1.5" },
             a.default.createElement(Xa, { size: 16 }),
-            " Classement en ligne",
+            a.default.createElement("span", { className: "truncate" }, parH ? `Classement \xB7 ${hNom}` : "Classement g\xE9n\xE9ral"),
           ),
+          hId &&
+            a.default.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: () => setTous((x) => !x),
+                className: "shrink-0 text-[12px] font-normal underline sm:text-[13px]",
+                style: { fontFamily: Yr, background: "transparent" },
+                title: parH ? "Voir le classement de tous les h\xE9ros" : `Voir le classement de ${(Ca.find((f) => f.id === hId) || {}).nom || ""}`,
+              },
+              parH ? "Tous ▸" : `◂ ${(Ca.find((f) => f.id === hId) || {}).nom || ""}`,
+            ),
         ),
         a.default.createElement(
           "div",
           { ref: lbZone, style: pl ? { flex: "1 1 0", minHeight: 0, overflow: "hidden" } : undefined },
-        e.etat === "chargement" || e.etat === "lent"
-          ? a.default.createElement(
-              "div",
-              { className: "px-2 py-2 text-[14px] opacity-80", style: { fontFamily: Yr } },
-              e.etat === "lent" ? "Le classement met du temps \xE0 r\xE9pondre…" : "Chargement du classement…",
-            )
-          : e.etat === "local"
-            ? a.default.createElement(
-                "div",
-                { className: "px-2 py-2 text-[14px] opacity-80", style: { fontFamily: Yr } },
-                "Le classement en ligne est injoignable pour le moment.",
-              )
-            : g.length === 0
-            ? a.default.createElement(
-                "div",
-                { className: "px-2 py-2 text-[14px] opacity-80", style: { fontFamily: Yr } },
-                "Aucun score pour l'instant. \xC0 toi d'ouvrir le bal !",
-              )
-            : a.default.createElement(
-                "ol",
-                { className: "flex flex-col", style: { fontFamily: Yr } },
-                g.map((T, G) =>
-                  a.default.createElement(
-                    "li",
-                    {
-                      key: T.id,
-                      className: "grid items-center gap-x-2 px-2 py-0.5 text-[13px] sm:text-sm",
-                      style: {
-                        height: lbHt || undefined,
-                        gridTemplateColumns: "1.8em minmax(0,1fr) 16px auto auto",
-                        background:
-                          T.moi || (e.moi && T.id === e.moi)
-                            ? "rgba(250,204,21,.18)"
-                            : G % 2
-                              ? "rgba(255,255,255,.04)"
-                              : "transparent",
-                      },
-                    },
-                    a.default.createElement(
-                      "span",
-                      { className: "font-bold tabular-nums", style: { color: M[G] || "#7DD3FC" } },
-                      G + 1,
-                      ".",
-                    ),
-                    a.default.createElement(
-                      "span",
-                      { className: "flex min-w-0 items-center gap-1.5", title: T.hero ? `${T.pseudo} \xB7 ${T.hero}` : T.pseudo },
-                      // Tête du héros joué en petit, puis le pseudo (qui finit par « … » s'il est trop long)
-                      T.look &&
+          e.etat === "chargement" || e.etat === "lent"
+            ? msg(e.etat === "lent" ? "Le classement met du temps \xE0 r\xE9pondre…" : "Chargement du classement…")
+            : e.etat === "local"
+              ? msg("Le classement en ligne est injoignable pour le moment.")
+              : g.length === 0
+                ? msg(parH ? `Personne n'a encore fini avec ${hNom}. \xC0 toi d'ouvrir le bal !` : "Aucun score pour l'instant. \xC0 toi d'ouvrir le bal !")
+                : a.default.createElement(
+                    "ol",
+                    { className: "flex flex-col", style: { fontFamily: Yr } },
+                    g.map((T, G) =>
+                      a.default.createElement(
+                        "li",
+                        {
+                          key: T.id,
+                          className: "grid items-center gap-x-2 px-2 py-0.5 text-[14px] sm:text-[15px]",
+                          style: {
+                            height: lbHt || undefined,
+                            // Classement d'un héros : ni tête du héros ni date ; général : tête du héros devant le pseudo
+                            gridTemplateColumns: "2em minmax(0,1fr) 24px auto",
+                            background:
+                              T.moi || (e.moi && T.id === e.moi)
+                                ? "rgba(250,204,21,.18)"
+                                : G % 2
+                                  ? "rgba(255,255,255,.04)"
+                                  : "transparent",
+                          },
+                        },
                         a.default.createElement(
                           "span",
-                          { className: "flex shrink-0 items-center justify-center overflow-hidden border-2 bg-[#FFE8D2]", role: "img", "aria-label": T.hero, style: { borderColor: W, width: 24, height: 24 } },
-                          // Échelle entière : une réduction (0,82) sautait des lignes de pixels, dont le contour du crâne de François
-                          a.default.createElement(ta, { look: T.look, pose: { kind: "stand", mood: "neutral" }, crop: [3, 1, 20, 20], scale: 1 }),
+                          { className: "font-bold tabular-nums", style: { color: M[G] || "#7DD3FC" } },
+                          G + 1,
+                          ".",
                         ),
-                      a.default.createElement("b", { className: "truncate" }, T.pseudo),
-                    ),
-                    // Médaille correspondant au score (vide sous le bronze)
-                    a.default.createElement(
-                      "span",
-                      { className: "flex items-center justify-center", title: Si(T.score) ? Si(T.score).nom : "" },
-                      Si(T.score) && a.default.createElement(D2, { kind: Si(T.score).id, scale: 0.5 }),
-                    ),
-                    a.default.createElement(
-                      "span",
-                      { className: "font-bold tabular-nums", style: { color: "#FDE68A" } },
-                      et(T.score),
-                      " pts",
-                    ),
-                    a.default.createElement(
-                      "span",
-                      { className: "tabular-nums opacity-70" },
-                      T.date,
+                        a.default.createElement(
+                          "span",
+                          { className: "flex min-w-0 items-center gap-1.5", title: T.hero ? `${T.pseudo} \xB7 ${T.hero}` : T.pseudo },
+                          !parH &&
+                            T.look &&
+                            a.default.createElement(
+                              "span",
+                              { className: "flex shrink-0 items-center justify-center overflow-hidden border-2 bg-[#FFE8D2]", role: "img", "aria-label": T.hero, style: { borderColor: W, width: 24, height: 24 } },
+                              // Échelle entière : une réduction (0,82) sautait des lignes de pixels, dont le contour du crâne de François
+                              a.default.createElement(ta, { look: T.look, pose: { kind: "stand", mood: "neutral" }, crop: [3, 1, 20, 20], scale: 1 }),
+                            ),
+                          a.default.createElement("b", { className: "truncate" }, T.pseudo),
+                        ),
+                        // Médaille correspondant au score (vide sous le bronze)
+                        a.default.createElement(
+                          "span",
+                          { className: "flex items-center justify-center", title: Si(T.score) ? Si(T.score).nom : "" },
+                          Si(T.score) && a.default.createElement(D2, { kind: Si(T.score).id, scale: 0.875 }),
+                        ),
+                        a.default.createElement(
+                          "span",
+                          { className: "text-right font-bold tabular-nums", style: { color: "#FDE68A" } },
+                          et(T.score),
+                          " pts",
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              )
         ),
       );
     }
@@ -13804,7 +13804,8 @@ if (!window.React || !window.ReactDOM) {
         cIn = (0, a.useRef)(null),
         cDots = (0, a.useRef)(null),
         cFiche = (0, a.useRef)(null),
-        cDroite = (0, a.useRef)(null);
+        cDroite = (0, a.useRef)(null),
+        cBas = (0, a.useRef)(null);
       (0, a.useEffect)(() => {
         let f = () => {
           let H = window.innerWidth,
@@ -13828,14 +13829,14 @@ if (!window.React || !window.ReactDOM) {
         let ks = Array.from(el.children),
           pay = window.innerWidth > window.innerHeight * 1.2,
           deux = !!cDroite.current,
-          cible = deux ? cDroite.current : pay && cFiche.current ? cFiche.current : ks[ks.length - 1],
+          cible = deux ? cBas.current || cDroite.current : pay && cFiche.current ? cFiche.current : ks[ks.length - 1],
           used = cible.getBoundingClientRect().bottom - ks[0].getBoundingClientRect().top + (pay ? 16 : 28),
           dispo = out.clientHeight,
           // hauteur gagnée par cran d'échelle : boîte des portraits (51 px) + marge, mesurée à l'écran donc après le zoom des grands écrans
           pas = (51 + 3) * cZoom(window.innerWidth, window.innerHeight),
           lg = Math.min(out.clientWidth, window.innerWidth) / cZoom(window.innerWidth, window.innerHeight),
-          // en deux colonnes, la colonne des héros prend la largeur laissée par le classement (440 px au plus) et l'écart de 32 px
-          rang = deux ? lg - 24 - 32 - 440 : lg * (pay ? 0.8 : 1) - 24,
+          // en deux colonnes, la colonne des héros prend la largeur laissée par le classement (380 px au plus) et l'écart de 32 px
+          rang = deux ? lg - 24 - 32 - 380 : lg * (pay ? 0.8 : 1) - 24,
           maxS = Math.max(3, Math.min(12, Math.floor((rang - 2 * 64 - 4 * 24) / (32 * (pay ? 2.2 : 1.9))))),
           minS = Math.min(maxS, pay ? 3 : window.innerWidth >= 1024 ? 5 : 4);
         cSc > maxS ? setCSc(maxS) : used > dispo && cSc > minS ? setCSc(cSc - 1) : used + pas <= dispo && cSc < maxS && setCSc(cSc + 1);
@@ -14145,23 +14146,24 @@ if (!window.React || !window.ReactDOM) {
                     R1,
                     a.default.createElement("div", { className: "flex flex-wrap items-center justify-center gap-2.5" }, a.default.createElement(SucBtn, null), a.default.createElement(DecoBtn, null)),
                   ),
-              LBD = a.default.createElement(Lbd, { records: i, pseudo: psv, plein: cDeux });
+              LBD = a.default.createElement(Lbd, { records: i, pseudo: psv, plein: cDeux, hero: B.id });
             return cDeux
               ? [
                   a.default.createElement(
                     "div",
-                    // Classement à gauche, étiré sur toute la hauteur de la colonne des héros (bas aligné sur les boutons)
+                    // Classement du héros à gauche, étiré sur toute la hauteur du carrousel et de sa fiche
                     { className: "flex w-full items-stretch justify-center", style: { gap: 32 } },
-                    a.default.createElement("div", { className: "accueil-gauche", style: { flex: "0 1 440px", minWidth: 360, position: "relative" } }, LBD),
+                    a.default.createElement("div", { className: "accueil-gauche", style: { flex: "0 1 380px", minWidth: 320, position: "relative" } }, LBD),
                     a.default.createElement(
                       "div",
                       { className: "flex flex-col items-center gap-2.5 sm:gap-3", ref: cDroite, style: { flex: "1 1 0", minWidth: 0 } },
                       CAR,
-                      BTN,
                     ),
                   ),
+                  // Boutons centrés sous les deux colonnes
+                  a.default.createElement("div", { ref: cBas, className: "flex w-full justify-center" }, BTN),
                 ]
-              : [CAR, BTN, LBD];
+              : [CAR, LBD, BTN];
           })(),
           a.default.createElement(
             "div",
