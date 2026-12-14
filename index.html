@@ -11991,9 +11991,9 @@ if (!window.React || !window.ReactDOM) {
           v
         );
       },
-      sbTop = async () => {
+      sbTop = async (nb = 10, hero = null) => {
         let r = await fetch(
-          sbBase() + "/rest/v1/classement?select=pseudo,hero,score,created_at&order=score.desc,created_at.asc&limit=10",
+          sbBase() + "/rest/v1/classement?select=pseudo,hero,score,created_at&order=score.desc,created_at.asc&limit=" + nb + (hero ? "&hero=eq." + encodeURIComponent(hero) : ""),
           { headers: sbH(), cache: "no-store" },
         );
         if (!r.ok) throw new Error("http " + r.status);
@@ -12424,39 +12424,54 @@ if (!window.React || !window.ReactDOM) {
           return "";
         }
       };
-    function Lbd({ records: i, pseudo: ps }) {
-      let [e, c] = (0, a.useState)({ etat: "chargement", rows: [], moi: null });
+    // Classement en ligne : par défaut celui du héros affiché dans le carrousel (meilleur score de chaque joueur avec ce héros),
+    // « Tous » bascule sur le classement général. Les 4 classements et le général sont chargés d'un coup : le défilement est instantané.
+    function Lbd({ records: i, pseudo: ps, plein: pl, hero: hId }) {
+      let [e, c] = (0, a.useState)({ etat: "chargement", par: {}, moi: null }),
+        [tous, setTous] = (0, a.useState)(!1),
+        // Mode « plein » (accueil en deux colonnes) : le tableau prend toute la hauteur de sa colonne,
+        // on affiche autant de lignes qu'il en tient et on répartit la hauteur restante entre elles
+        lbZone = (0, a.useRef)(null),
+        [lbH, setLbH] = (0, a.useState)(0),
+        lbNb = pl ? 30 : 10,
+        cles = ["tous", ...Ca.map((f) => f.id)];
+      (0, a.useLayoutEffect)(() => {
+        let z = lbZone.current;
+        if (!pl || !z) return;
+        let f = () => setLbH(z.clientHeight);
+        if ((f(), typeof ResizeObserver > "u")) return;
+        let ro = new ResizeObserver(f);
+        return (ro.observe(z), () => ro.disconnect());
+      }, [pl, e.etat]);
       (0, a.useEffect)(() => {
         let g = !1,
           M = null,
           j = setTimeout(() => {
             g || c((T) => (T.etat === "chargement" ? { ...T, etat: "lent" } : T));
-          }, 1e4);
+          }, 1e4),
+          ligneSb = (G, U) => {
+            let J = Ca.find((X) => X.id === G.hero);
+            return {
+              id: "s" + U,
+              heroId: J ? J.id : "",
+              pseudo: psNettoie(G.pseudo) || "Anonyme",
+              hero: J ? J.nom : "",
+              look: J ? J.look : null,
+              score: Math.max(0, Math.round(Number(G.score) || 0)),
+              date: clDate(G.created_at),
+              moi: !!ps && psNettoie(G.pseudo).toLowerCase() === psNettoie(ps).toLowerCase(),
+            };
+          };
         if (sbOk())
           return (
-            sbTop()
-              .then((T) => {
+            Promise.all(cles.map((k) => sbTop(lbNb, k === "tous" ? null : k)))
+              .then((L) => {
                 g ||
                   (clearTimeout(j),
-                  c({
-                    etat: "ok",
-                    rows: T.map((G, U) => {
-                      let J = Ca.find((X) => X.id === G.hero);
-                      return {
-                        id: "s" + U,
-                        pseudo: psNettoie(G.pseudo) || "Anonyme",
-                        hero: J ? J.nom : "",
-                        look: J ? J.look : null,
-                        score: Math.max(0, Math.round(Number(G.score) || 0)),
-                        date: clDate(G.created_at),
-                        moi: !!ps && psNettoie(G.pseudo).toLowerCase() === psNettoie(ps).toLowerCase(),
-                      };
-                    }),
-                    moi: null,
-                  }));
+                  c({ etat: "ok", par: Object.fromEntries(cles.map((k, n) => [k, L[n].map((G, U) => ({ ...ligneSb(G, U), id: k + U }))])), moi: null }));
               })
               .catch(() => {
-                g || (clearTimeout(j), c({ etat: "local", rows: [], moi: null }));
+                g || (clearTimeout(j), c({ etat: "local", par: {}, moi: null }));
               }),
             () => {
               ((g = !0), clearTimeout(j));
@@ -12466,39 +12481,38 @@ if (!window.React || !window.ReactDOM) {
           clInit().then((T) => {
             if (!g) {
               if (!T) {
-                (clearTimeout(j), c({ etat: "local", rows: [], moi: null }));
+                (clearTimeout(j), c({ etat: "local", par: {}, moi: null }));
                 return;
               }
               try {
                 M = T.db
                   .collection("scores")
                   .orderBy("score", "desc")
-                  .limit(10)
+                  .limit(100)
                   .onSnapshot(
                     (G) => {
+                      let L = G.docs.map((U) => {
+                        let J = U.data() || {},
+                          h = Ca.find((X) => X.nom === J.heroNom) || {};
+                        return {
+                          id: U.id,
+                          heroId: h.id || "",
+                          pseudo: psNettoie(J.pseudo) || "Anonyme",
+                          hero: String(J.heroNom || "").slice(0, 20),
+                          look: h.look || null,
+                          score: Math.max(0, Math.round(Number(J.score) || 0)),
+                          date: clDate(J.date),
+                        };
+                      });
                       (clearTimeout(j),
-                        c({
-                          etat: "ok",
-                          rows: G.docs.map((U) => {
-                            let J = U.data() || {};
-                            return {
-                              id: U.id,
-                              pseudo: psNettoie(J.pseudo) || "Anonyme",
-                              hero: String(J.heroNom || "").slice(0, 20),
-                              look: (Ca.find((X) => X.nom === J.heroNom) || {}).look || null,
-                              score: Math.max(0, Math.round(Number(J.score) || 0)),
-                              date: clDate(J.date),
-                            };
-                          }),
-                          moi: T.id,
-                        }));
+                        c({ etat: "ok", par: Object.fromEntries(cles.map((k) => [k, (k === "tous" ? L : L.filter((x) => x.heroId === k)).slice(0, lbNb)])), moi: T.id }));
                     },
                     () => {
-                      (clearTimeout(j), c({ etat: "local", rows: [], moi: null }));
+                      (clearTimeout(j), c({ etat: "local", par: {}, moi: null }));
                     },
                   );
               } catch {
-                (clearTimeout(j), c({ etat: "local", rows: [], moi: null }));
+                (clearTimeout(j), c({ etat: "local", par: {}, moi: null }));
               }
             }
           }),
@@ -12507,103 +12521,111 @@ if (!window.React || !window.ReactDOM) {
           }
         );
       }, []);
-      let g = e.etat === "local" ? [] : e.rows,
-        M = ["#FACC15", "#CBD5E1", "#D08A4A"];
+      // Hauteur naturelle d'une ligne : médaille (28 px) + marges (4 px)
+      let parH = !tous && hId,
+        hNom = parH ? (Ca.find((f) => f.id === hId) || {}).nom || "" : "",
+        lbRow = 32,
+        lbVis = pl && lbH ? Math.max(1, Math.floor(lbH / lbRow)) : parH ? 5 : 10,
+        g = (e.etat === "local" ? [] : e.par[parH ? hId : "tous"] || []).slice(0, lbVis),
+        lbHt = pl && lbH && g.length ? Math.min(lbH / g.length, lbRow * 1.5) : null,
+        M = ["#FACC15", "#CBD5E1", "#D08A4A"],
+        msg = (t) => a.default.createElement("div", { className: "px-2 py-2 text-[14px] opacity-80", style: { fontFamily: Yr } }, t);
       return a.default.createElement(
         "div",
         {
-          className: "w-full border-[3px] bg-[#0F2236] text-white",
-          style: { borderColor: W, boxShadow: `5px 5px 0 ${W}`, maxWidth: 640 },
+          className: "w-full border-[3px] bg-[#0F2236] text-white" + (pl ? " flex flex-col" : ""),
+          style: pl ? { borderColor: W, boxShadow: `5px 5px 0 ${W}`, position: "absolute", inset: 0 } : { borderColor: W, boxShadow: `5px 5px 0 ${W}`, maxWidth: 640 },
         },
         a.default.createElement(
           "div",
           {
-            className: "relative flex items-center justify-center gap-2 border-b-[3px] bg-[#0E7490] px-2 py-1 font-bold",
-            style: { borderColor: W },
+            // En-tête jaune (comme les boutons et l'étiquette « Atout ») : le bleu reste réservé au cadre « BPE Simulator »
+            className: "flex items-center justify-between gap-2 border-b-[3px] bg-[#FACC15] px-2 py-1 font-bold",
+            style: { borderColor: W, color: W },
           },
           a.default.createElement(
             "span",
-            { className: "flex items-center gap-1.5" },
+            { className: "flex min-w-0 items-center gap-1.5" },
             a.default.createElement(Xa, { size: 16 }),
-            " Classement en ligne",
+            a.default.createElement("span", { className: "truncate" }, parH ? `Classement \xB7 ${hNom}` : "Classement g\xE9n\xE9ral"),
           ),
+          hId &&
+            a.default.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: () => setTous((x) => !x),
+                className: "shrink-0 text-[12px] font-normal underline sm:text-[13px]",
+                style: { fontFamily: Yr, background: "transparent", color: W },
+                title: parH ? "Voir le classement de tous les h\xE9ros" : `Voir le classement de ${(Ca.find((f) => f.id === hId) || {}).nom || ""}`,
+              },
+              parH ? "Tous ▸" : `◂ ${(Ca.find((f) => f.id === hId) || {}).nom || ""}`,
+            ),
         ),
-        e.etat === "chargement" || e.etat === "lent"
-          ? a.default.createElement(
-              "div",
-              { className: "px-2 py-2 text-[14px] opacity-80", style: { fontFamily: Yr } },
-              e.etat === "lent" ? "Le classement met du temps \xE0 r\xE9pondre…" : "Chargement du classement…",
-            )
-          : e.etat === "local"
-            ? a.default.createElement(
-                "div",
-                { className: "px-2 py-2 text-[14px] opacity-80", style: { fontFamily: Yr } },
-                "Le classement en ligne est injoignable pour le moment.",
-              )
-            : g.length === 0
-            ? a.default.createElement(
-                "div",
-                { className: "px-2 py-2 text-[14px] opacity-80", style: { fontFamily: Yr } },
-                "Aucun score pour l'instant. \xC0 toi d'ouvrir le bal !",
-              )
-            : a.default.createElement(
-                "ol",
-                { className: "flex flex-col", style: { fontFamily: Yr } },
-                g.map((T, G) =>
-                  a.default.createElement(
-                    "li",
-                    {
-                      key: T.id,
-                      className: "grid items-center gap-x-2 px-2 py-0.5 text-[13px] sm:text-sm",
-                      style: {
-                        gridTemplateColumns: "1.8em minmax(0,1fr) 16px auto auto",
-                        background:
-                          T.moi || (e.moi && T.id === e.moi)
-                            ? "rgba(250,204,21,.18)"
-                            : G % 2
-                              ? "rgba(255,255,255,.04)"
-                              : "transparent",
-                      },
-                    },
-                    a.default.createElement(
-                      "span",
-                      { className: "font-bold tabular-nums", style: { color: M[G] || "#7DD3FC" } },
-                      G + 1,
-                      ".",
-                    ),
-                    a.default.createElement(
-                      "span",
-                      { className: "flex min-w-0 items-center gap-1.5", title: T.hero ? `${T.pseudo} \xB7 ${T.hero}` : T.pseudo },
-                      // Tête du héros joué en petit, puis le pseudo (qui finit par « … » s'il est trop long)
-                      T.look &&
+        a.default.createElement(
+          "div",
+          { ref: lbZone, style: pl ? { flex: "1 1 0", minHeight: 0, overflow: "hidden" } : undefined },
+          e.etat === "chargement" || e.etat === "lent"
+            ? msg(e.etat === "lent" ? "Le classement met du temps \xE0 r\xE9pondre…" : "Chargement du classement…")
+            : e.etat === "local"
+              ? msg("Le classement en ligne est injoignable pour le moment.")
+              : g.length === 0
+                ? msg(parH ? `Personne n'a encore fini avec ${hNom}. \xC0 toi d'ouvrir le bal !` : "Aucun score pour l'instant. \xC0 toi d'ouvrir le bal !")
+                : a.default.createElement(
+                    "ol",
+                    { className: "flex flex-col", style: { fontFamily: Yr } },
+                    g.map((T, G) =>
+                      a.default.createElement(
+                        "li",
+                        {
+                          key: T.id,
+                          className: "grid items-center gap-x-2 px-2 py-0.5 text-[14px] sm:text-[15px]",
+                          style: {
+                            height: lbHt || undefined,
+                            // Tête du héros joué devant le pseudo, sans date
+                            gridTemplateColumns: "2em minmax(0,1fr) 24px auto",
+                            background:
+                              T.moi || (e.moi && T.id === e.moi)
+                                ? "rgba(250,204,21,.18)"
+                                : G % 2
+                                  ? "rgba(255,255,255,.04)"
+                                  : "transparent",
+                          },
+                        },
                         a.default.createElement(
                           "span",
-                          { className: "flex shrink-0 items-center justify-center overflow-hidden border-2 bg-[#FFE8D2]", role: "img", "aria-label": T.hero, style: { borderColor: W, width: 24, height: 24 } },
-                          // Échelle entière : une réduction (0,82) sautait des lignes de pixels, dont le contour du crâne de François
-                          a.default.createElement(ta, { look: T.look, pose: { kind: "stand", mood: "neutral" }, crop: [3, 1, 20, 20], scale: 1 }),
+                          { className: "font-bold tabular-nums", style: { color: M[G] || "#7DD3FC" } },
+                          G + 1,
+                          ".",
                         ),
-                      a.default.createElement("b", { className: "truncate" }, T.pseudo),
-                    ),
-                    // Médaille correspondant au score (vide sous le bronze)
-                    a.default.createElement(
-                      "span",
-                      { className: "flex items-center justify-center", title: Si(T.score) ? Si(T.score).nom : "" },
-                      Si(T.score) && a.default.createElement(D2, { kind: Si(T.score).id, scale: 0.5 }),
-                    ),
-                    a.default.createElement(
-                      "span",
-                      { className: "font-bold tabular-nums", style: { color: "#FDE68A" } },
-                      et(T.score),
-                      " pts",
-                    ),
-                    a.default.createElement(
-                      "span",
-                      { className: "tabular-nums opacity-70" },
-                      T.date,
+                        a.default.createElement(
+                          "span",
+                          { className: "flex min-w-0 items-center gap-1.5", title: T.hero ? `${T.pseudo} \xB7 ${T.hero}` : T.pseudo },
+                          T.look &&
+                            a.default.createElement(
+                              "span",
+                              { className: "flex shrink-0 items-center justify-center overflow-hidden border-2 bg-[#FFE8D2]", role: "img", "aria-label": T.hero, style: { borderColor: W, width: 24, height: 24 } },
+                              // Échelle entière : une réduction (0,82) sautait des lignes de pixels, dont le contour du crâne de François
+                              a.default.createElement(ta, { look: T.look, pose: { kind: "stand", mood: "neutral" }, crop: [3, 1, 20, 20], scale: 1 }),
+                            ),
+                          a.default.createElement("b", { className: "truncate" }, T.pseudo),
+                        ),
+                        // Médaille correspondant au score (vide sous le bronze)
+                        a.default.createElement(
+                          "span",
+                          { className: "flex items-center justify-center", title: Si(T.score) ? Si(T.score).nom : "" },
+                          Si(T.score) && a.default.createElement(D2, { kind: Si(T.score).id, scale: 0.875 }),
+                        ),
+                        a.default.createElement(
+                          "span",
+                          { className: "text-right font-bold tabular-nums", style: { color: "#FDE68A" } },
+                          et(T.score),
+                          " pts",
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
+        ),
       );
     }
     // Succès : icône de rareté (médaille bronze, argent, or ou platine), grisée tant que le succès n'est pas obtenu
@@ -12978,7 +13000,8 @@ if (!window.React || !window.ReactDOM) {
       );
     }
     // Accueil : bouton « Succès n/20 » qui ouvre la grille
-    function SucBtn() {
+    // « hauteur » : même taille que le bouton principal de l'accueil quand ils sont sur la même ligne
+    function SucBtn({ hauteur: hb } = {}) {
       let h = a.default.createElement,
         st = useSucces(),
         [ouv, setOuv] = (0, a.useState)(!1),
@@ -12993,10 +13016,10 @@ if (!window.React || !window.ReactDOM) {
             fg: W,
             onClick: () => setOuv(!0),
             title: att ? `Succ\xE8s : ${att} r\xE9compense${att > 1 ? "s" : ""} \xE0 r\xE9clamer` : "Voir les succ\xE8s",
-            className: "flex items-center gap-2 px-3 text-base sm:text-lg" + (att ? " jde-appel" : ""),
-            style: { height: 44 },
+            className: "flex items-center gap-2 px-3 text-base " + (hb ? "sm:px-5 sm:text-2xl" : "sm:text-lg") + (att ? " jde-appel" : ""),
+            style: { height: hb || 44 },
           },
-          h(SucIcone, { t: "or", id: "comex", taille: 24 }),
+          h(SucIcone, { t: "or", id: "comex", taille: hb ? 28 : 24 }),
           "Succ\xE8s",
         ),
         ouv && h(SucGrille, { onClose: () => setOuv(!1) }),
@@ -13231,19 +13254,19 @@ if (!window.React || !window.ReactDOM) {
     // Icône de la boutique : mini-bureau isométrique en pixel art (murs, fenêtre, tableau, sol, bureau, écran, plante)
     var ICONE_BUREAU = ["...........................", ".............O.............", "...........OOROO...........", ".........OOLLERROO.........", ".......OOLLLLERRRROO.......", ".....OOLLLLLLERRRRRROO.....", "...OOLLLLLLLLERRRRYRRROO...", ".OOLLLLBBLLLLERRRRYYYRRROO.", "OLLLLBBbBLLLLERRRRYCCYYRRRO", "OLLBBbbbBLLLLERRRRYCCCCYRRO", "OLLBbbbbBLLLKEKKRRRYYCCYRRO", "OLLBbbbLLLLlKSSKRRRRRYYYRRO", "OLLBbLLLLllFKSsKrrRRRRRYRRO", "OLLLLLLllffHKKKKHfrrRRRRRRO", "OLLLLlGFfHDDDKKDDDHFrrRRRRO", "OLLllGgffDDDDDDDDDDfffrrRRO", "OllFGgGGfddDDDDDDeeFfffFrrO", "OfffGGgGKddddDDeeeeKfFffffO", ".OOFfPPFKffdddeeeffKfffFOO.", "...OOppfKFfffdeffFfKffOO...", ".....OOFfffFfKfFfffFOO.....", ".......OOffffKffffOO.......", ".........OOFfKfFOO.........", "...........OOfOO...........", ".............O............."],
       ICONE_PAL = {"O": "#1B1B2F", "L": "#EAD9BA", "l": "#C9B48E", "R": "#D3BC94", "r": "#B39D76", "E": "#B8A88E", "f": "#4B5563", "F": "#565F6D", "B": "#F8FAFC", "b": "#7DD3FC", "Y": "#E0A82E", "C": "#0096DC", "D": "#E8B474", "d": "#A8743F", "e": "#C9894A", "K": "#111827", "S": "#38BDF8", "P": "#C2683A", "p": "#9A4E2A", "G": "#4E9E43", "g": "#8FD46F", "H": "#F3C98F", "s": "#0EA5E9"};
-    function IconeBureau() {
+    function IconeBureau({ grand: g } = {}) {
       let h = a.default.createElement,
         px = [];
       ICONE_BUREAU.forEach((row, y) => [...row].forEach((ch, x) => ch !== "." && px.push(h("rect", { key: x + "," + y, x, y, width: 1, height: 1, fill: ICONE_PAL[ch] }))));
-      return h("svg", { viewBox: "0 0 27 25", width: 32, height: 30, shapeRendering: "crispEdges", "aria-hidden": "true", className: "shrink-0" }, px);
+      return h("svg", { viewBox: "0 0 27 25", width: g ? 38 : 32, height: g ? 35 : 30, shapeRendering: "crispEdges", "aria-hidden": "true", className: "shrink-0" }, px);
     }
-    function DecoBtn() {
+    function DecoBtn({ hauteur: hb } = {}) {
       let h = a.default.createElement,
         [ouv, setOuv] = (0, a.useState)(!1);
       return h(
         a.default.Fragment,
         null,
-        h(mt, { bg: "#BAE6FD", fg: W, onClick: () => setOuv(!0), title: "Boutique : acheter et poser des objets dans le bureau", className: "flex items-center gap-2 px-3 text-base sm:text-lg", style: { height: 44 } }, h(IconeBureau, null), "Boutique"),
+        h(mt, { bg: "#BAE6FD", fg: W, onClick: () => setOuv(!0), title: "Boutique : acheter et poser des objets dans le bureau", className: "flex items-center gap-2 px-3 text-base " + (hb ? "sm:px-5 sm:text-2xl" : "sm:text-lg"), style: { height: hb || 44 } }, h(IconeBureau, { grand: !!hb }), "Boutique"),
         ouv && h(DecoBoutique, { onClose: () => setOuv(!1) }),
       );
     }
@@ -13721,8 +13744,6 @@ if (!window.React || !window.ReactDOM) {
     // Facteur d'agrandissement de l'écran d'accueil : 1 jusqu'à 800 px de haut, puis proportionnel à la hauteur
     var cZoom = (w, h) => (w >= 640 ? Math.max(1, Math.min(h / 800, w / 900)) : 1);
     function r1({ onStart: t, save: r, records: i }) {
-      // « Nouvelle partie » efface la partie sauvegardée : un second appui confirme
-      let [nvConf, setNvConf] = (0, a.useState)(!1);
       let [psv, setPsv] = (0, a.useState)(Ps),
         [psOuvert, setPsOuvert] = (0, a.useState)(() => !Ps()),
         [o, n] = (0, a.useState)(!1),
@@ -13754,6 +13775,8 @@ if (!window.React || !window.ReactDOM) {
           return () => ((fini = !0), window.removeEventListener("bpe-pseudo", maj));
         }, []),
         [u, p] = (0, a.useState)(() => (r && Ca.some((f) => f.id === r.heroId) ? r.heroId : Ca[0].id)),
+        // « Nouvelle partie » alors qu'une partie est en cours avec un autre héros : un second appui confirme
+        [nvConf, setNvConf] = (0, a.useState)(!1),
         [h, s] = (0, a.useState)(null),
         _mm = (0, a.useEffect)(() => {
           let fait = !1,
@@ -13783,7 +13806,14 @@ if (!window.React || !window.ReactDOM) {
         cOut = (0, a.useRef)(null),
         cIn = (0, a.useRef)(null),
         cDots = (0, a.useRef)(null),
-        cFiche = (0, a.useRef)(null);
+        cFiche = (0, a.useRef)(null),
+        cDroite = (0, a.useRef)(null),
+        cBas = (0, a.useRef)(null),
+        // Grand écran : décalage du haut du classement pour l'aligner sur le haut de la tête du héros affiché
+        [cHaut, setCHaut] = (0, a.useState)(0),
+        // Grand écran : espace entre les colonnes et les boutons, égal à celui entre le cadre du titre et le classement
+        [cEsp, setCEsp] = (0, a.useState)(0),
+        cTit = (0, a.useRef)(null);
       (0, a.useEffect)(() => {
         let f = () => {
           let H = window.innerWidth,
@@ -13806,32 +13836,57 @@ if (!window.React || !window.ReactDOM) {
         if (!out || !el || !el.children.length) return;
         let ks = Array.from(el.children),
           pay = window.innerWidth > window.innerHeight * 1.2,
-          cible = pay && cFiche.current ? cFiche.current : ks[ks.length - 1],
+          deux = !!cDroite.current,
+          cible = deux ? cBas.current || cDroite.current : pay && cFiche.current ? cFiche.current : ks[ks.length - 1],
           used = cible.getBoundingClientRect().bottom - ks[0].getBoundingClientRect().top + (pay ? 16 : 28),
           dispo = out.clientHeight,
           // hauteur gagnée par cran d'échelle : boîte des portraits (51 px) + marge, mesurée à l'écran donc après le zoom des grands écrans
           pas = (51 + 3) * cZoom(window.innerWidth, window.innerHeight),
           lg = Math.min(out.clientWidth, window.innerWidth) / cZoom(window.innerWidth, window.innerHeight),
-          rang = lg * (pay ? 0.8 : 1) - 24,
+          // en deux colonnes, la colonne des héros prend la largeur laissée par le classement (380 px au plus) et l'écart de 32 px
+          rang = deux ? lg - 24 - 32 - 380 : lg * (pay ? 0.8 : 1) - 24,
           maxS = Math.max(3, Math.min(12, Math.floor((rang - 2 * 64 - 4 * 24) / (32 * (pay ? 2.2 : 1.9))))),
           minS = Math.min(maxS, pay ? 3 : window.innerWidth >= 1024 ? 5 : 4);
         cSc > maxS ? setCSc(maxS) : used > dispo && cSc > minS ? setCSc(cSc - 1) : used + pas <= dispo && cSc < maxS && setCSc(cSc + 1);
       }, [cSc, cTick]);
+      (0, a.useLayoutEffect)(() => {
+        let dr = cDroite.current;
+        if (!dr) return void (cHaut && setCHaut(0));
+        let h = dr.querySelector('button[tabindex="-1"]'),
+          // haut du portrait animé, plus les lignes vides au-dessus de la tête (Gabriel : 4 pixels, Samuel : 3)
+          sp = h && (h.querySelector(".jde-anim") || h.firstElementChild);
+        if (!sp) return;
+        let z = cZoom(window.innerWidth, window.innerHeight),
+          v = Math.max(0, Math.round((sp.getBoundingClientRect().top - dr.getBoundingClientRect().top) / z + (sp.classList.contains("jde-anim") ? (({ gabriel: 4, samuel: 3 })[Ca[cIdx].id] || 0) * cSc : 0)));
+        Math.abs(v - cHaut) > 1 && setCHaut(v);
+        let ti = cTit.current && cTit.current.firstElementChild,
+          bas = cBas.current;
+        if (ti && bas) {
+          let haut = (sp.getBoundingClientRect().top - ti.getBoundingClientRect().bottom) / z,
+            nat = (bas.getBoundingClientRect().top - dr.getBoundingClientRect().bottom) / z - cEsp,
+            e2 = Math.max(0, Math.round(haut - nat));
+          Math.abs(e2 - cEsp) > 1 && setCEsp(e2);
+        }
+      });
       let cVw = typeof window < "u" ? window.innerWidth : 1024,
         cVh = typeof window < "u" ? window.innerHeight : 768,
         // Mise à l'échelle uniforme de tout l'écran d'accueil sur les grands écrans (plein écran compris) :
         // la page est mise en page comme sur un écran de 800 px de haut, puis agrandie d'un même facteur
         cZ = cZoom(cVw, cVh),
         cPay = cVw > cVh * 1.2,
-        // Hauteur commune des boutons Reprendre / Nouvelle partie
+        // Hauteur commune des boutons Reprendre / Commencer le projet
         cBtnH = cVw >= 640 ? 60 : 48,
-        cLarg = cPay ? "80%" : "100%",
+        // Deux colonnes (classement | héros) quand l'écran, ramené à l'échelle de l'accueil, est assez large
+        cDeux = cPay && cVw / cZ >= 1100,
+        // Succès · Commencer · Boutique sur une seule ligne
+        cLigne = cVw / cZ >= 600,
+        cLarg = cPay && !cDeux ? "80%" : "100%",
         cMarge = 8,
         cTitre = Math.round(Math.max(24, Math.min((cVw / cZ) * 0.055, (cVh / cZ) * (cPay ? 0.065 : 0.09), 88))),
         cIdx = Math.max(0, Ca.findIndex((f) => f.id === u)),
         cAller = (dl) => {
           let n2 = (((cIdx + dl) % Ca.length) + Ca.length) % Ca.length;
-          (vt.menu(!0), vt.choisir(n2), vt.bruitHeros(Ca[n2].id), p(Ca[n2].id));
+          (vt.menu(!0), vt.choisir(n2), vt.bruitHeros(Ca[n2].id), p(Ca[n2].id), setNvConf(!1));
         },
         cSw = (0, a.useRef)(null);
       (0, a.useEffect)(() => {
@@ -13851,7 +13906,30 @@ if (!window.React || !window.ReactDOM) {
           return m.length ? m.reduce((a2, x) => (x.score > a2.score ? x : a2)) : null;
         })(),
         cMed = cRec ? Si(cRec.score) : null,
-        cMedC = { platine: "#9FD8EA", or: "#FACC15", argent: "#CBD5E1", bronze: "#FDBA74" };
+        cMedC = { platine: "#9FD8EA", or: "#FACC15", argent: "#CBD5E1", bronze: "#FDBA74" },
+        // Cadre « BPE Simulator » : sur grand écran, il monte dans la rangée du pseudo et des boutons du haut (haut aligné sur eux)
+        cTitreEl = () =>
+          a.default.createElement(
+            "div",
+            { className: "text-center", ref: cTit },
+            a.default.createElement(
+              "div",
+              {
+                className:
+                  "inline-flex items-center gap-3 border-4 bg-[#0E7490] px-3 py-1 text-white sm:px-5",
+                style: { borderColor: W, boxShadow: `5px 5px 0 ${W}`, paddingLeft: Math.round(cTitre * 0.4), paddingRight: Math.round(cTitre * 0.4) },
+              },
+              a.default.createElement(
+                "h1",
+                {
+                  className: "font-bold leading-tight",
+                  style: { fontFamily: Lr, textWrap: "balance", fontSize: cTitre },
+                },
+                "BPE Simulator",
+              ),
+              a.default.createElement(Xi, { h: Math.max(22, Math.round(cTitre * 0.55)) }),
+            ),
+          );
       return a.default.createElement(
         "div",
         { className: "h-full w-full overflow-y-auto", ref: cOut },
@@ -13879,7 +13957,12 @@ if (!window.React || !window.ReactDOM) {
           },
           a.default.createElement(
             "div",
-            { className: "flex w-full items-center justify-between gap-2" },
+            cDeux
+              ? { className: "grid w-full items-start gap-2", style: { gridTemplateColumns: "1fr auto 1fr" } }
+              : { className: "flex w-full items-center justify-between gap-2" },
+            a.default.createElement(
+              "div",
+              { className: "flex min-w-0 items-center gap-2" },
             a.default.createElement(
               "button",
               {
@@ -13894,36 +13977,20 @@ if (!window.React || !window.ReactDOM) {
               a.default.createElement("span", { className: "shrink-0", "aria-hidden": "true" }, "\u270E"),
             ),
             a.default.createElement(SoldeBadge, null),
-            a.default.createElement("div", { className: "flex-1" }),
+            ),
+            cDeux ? cTitreEl() : a.default.createElement("div", { className: "flex-1" }),
             a.default.createElement(
               "div",
-              { className: "flex shrink-0 items-center gap-2" },
+              { className: "flex shrink-0 items-center gap-2", style: cDeux ? { justifySelf: "end" } : undefined },
               a.default.createElement(FsBtn, { taille: 34 }),
               a.default.createElement(ParamBtn, { taille: 34, onRegles: () => d(!0) }),
             ),
           ),
-          a.default.createElement(
-            "div",
-            { className: "text-center" },
-            a.default.createElement(
-              "div",
-              {
-                className:
-                  "inline-flex items-center gap-3 border-4 bg-[#0E7490] px-3 py-1 text-white sm:px-5",
-                style: { borderColor: W, boxShadow: `5px 5px 0 ${W}`, paddingLeft: Math.round(cTitre * 0.4), paddingRight: Math.round(cTitre * 0.4) },
-              },
-              a.default.createElement(
-                "h1",
-                {
-                  className: "font-bold leading-tight",
-                  style: { fontFamily: Lr, textWrap: "balance", fontSize: cTitre },
-                },
-                "BPE Simulator",
-              ),
-              a.default.createElement(Xi, { h: Math.max(22, Math.round(cTitre * 0.55)) }),
-            ),
-          ),
-          a.default.createElement(
+          !cDeux && cTitreEl(),
+          // Grand écran en paysage : classement à gauche, choix du héros et boutons à droite ;
+          // boutons Succès · Commencer · Boutique sur une seule ligne dès que la largeur le permet
+          ...(() => {
+            let CAR = a.default.createElement(
             "div",
             { className: "flex w-full flex-col items-center gap-2 sm:gap-3", "aria-roledescription": "carrousel", "aria-label": "Choix du membre de l'\xE9quipe BPE" },
             a.default.createElement(
@@ -14054,23 +14121,22 @@ if (!window.React || !window.ReactDOM) {
               ),
             ),
           ),
-          a.default.createElement(
-            "div",
-            { className: "flex flex-col items-center gap-2" },
-            a.default.createElement(
+              R1 = a.default.createElement(
               "div",
               { className: "flex flex-wrap items-center justify-center gap-2.5 sm:gap-3" },
-              w &&
+              // Partie en cours : « Reprendre » sur le héros de la partie ; sur un autre héros, « Nouvelle partie »
+              // (un second appui confirme, car la partie en cours est alors effacée)
+              w && w.id === B.id &&
                 a.default.createElement(
                   mt,
                   {
                     bg: "#22C55E",
                     fg: W,
                     onClick: () => t(w.id, r),
-                    className: "flex items-center gap-2 px-3 text-base sm:px-4 sm:text-xl",
+                    className: "flex items-center gap-2 px-3 text-base sm:px-5 sm:text-2xl",
                     style: { height: cBtnH },
                   },
-                  a.default.createElement(_a, { size: 20, strokeWidth: 3 }),
+                  a.default.createElement(_a, { size: 22, strokeWidth: 3 }),
                   a.default.createElement(
                     "span",
                     { className: "flex flex-col items-start leading-tight" },
@@ -14085,23 +14151,66 @@ if (!window.React || !window.ReactDOM) {
                     ),
                   ),
                 ),
+              !(w && w.id === B.id) &&
               a.default.createElement(
                 mt,
                 {
-                  bg: "#F97316",
-                  fg: W,
-                  onClick: () =>
-                    w && !nvConf ? (setNvConf(!0), setTimeout(() => setNvConf(!1), 4e3)) : t(B.id, null),
+                  bg: nvConf ? "#DC2626" : "#F97316",
+                  fg: nvConf ? "#FFFFFF" : W,
+                  onClick: () => (w && !nvConf ? (setNvConf(!0), setTimeout(() => setNvConf(!1), 4e3)) : t(B.id, null)),
                   className: "flex items-center gap-2 px-3 text-base sm:px-5 sm:text-2xl",
                   style: { height: cBtnH },
                 },
-                a.default.createElement(ka, { size: 22, strokeWidth: 3 }),
-                " ",
-                w ? (nvConf ? "Effacer la partie en cours ?" : "Nouvelle partie") : "Commencer le projet",
+                w && nvConf
+                  ? // Confirmation : flèche et « Confirmer » centrés au-dessus de l'avertissement
+                    a.default.createElement(
+                      "span",
+                      { className: "flex flex-col items-center leading-tight" },
+                      a.default.createElement("span", { className: "flex items-center gap-2" }, a.default.createElement(ka, { size: 22, strokeWidth: 3 }), "Confirmer"),
+                      a.default.createElement("span", { className: "text-xs font-normal sm:text-sm" }, "La partie en cours sera \xE9cras\xE9e"),
+                    )
+                  : [a.default.createElement(ka, { key: "i", size: 22, strokeWidth: 3 }), " ", w ? "Nouvelle partie" : "Commencer le projet"],
               ),
             ),
-            a.default.createElement("div", { className: "flex flex-wrap items-center justify-center gap-2.5" }, a.default.createElement(SucBtn, null), a.default.createElement(DecoBtn, null)),
-            a.default.createElement(Lbd, { records: i, pseudo: psv }),
+              BTN = cLigne
+                ? a.default.createElement(
+                    "div",
+                    { className: "flex items-center justify-center gap-2.5 sm:gap-3" },
+                    a.default.createElement(SucBtn, { hauteur: cBtnH }),
+                    ((mil) =>
+                      mil.length > 1
+                        ? a.default.createElement("div", { className: "flex flex-col items-stretch gap-2" }, ...mil)
+                        : mil[0])([].concat(R1.props.children).filter(Boolean)),
+                    a.default.createElement(DecoBtn, { hauteur: cBtnH }),
+                  )
+                : a.default.createElement(
+                    "div",
+                    { className: "flex flex-col items-center gap-2" },
+                    R1,
+                    a.default.createElement("div", { className: "flex flex-wrap items-center justify-center gap-2.5" }, a.default.createElement(SucBtn, null), a.default.createElement(DecoBtn, null)),
+                  ),
+              LBD = a.default.createElement(Lbd, { records: i, pseudo: psv, plein: cDeux, hero: B.id });
+            return cDeux
+              ? [
+                  a.default.createElement(
+                    "div",
+                    // Classement du héros à gauche, étiré sur toute la hauteur du carrousel et de sa fiche
+                    { className: "flex w-full items-stretch justify-center", style: { gap: 32 } },
+                    a.default.createElement("div", { className: "accueil-gauche", style: { flex: "0 1 380px", minWidth: 320, position: "relative", marginTop: cHaut } }, LBD),
+                    a.default.createElement(
+                      "div",
+                      { className: "flex flex-col items-center gap-2.5 sm:gap-3", ref: cDroite, style: { flex: "1 1 0", minWidth: 0 } },
+                      CAR,
+                    ),
+                  ),
+                  // Boutons centrés sous les deux colonnes
+                  a.default.createElement("div", { ref: cBas, className: "flex w-full justify-center", style: { marginTop: cEsp } }, BTN),
+                ]
+              : [CAR, LBD, BTN];
+          })(),
+          a.default.createElement(
+            "div",
+            { className: "flex flex-col items-center gap-2" },
             a.default.createElement(
               "p",
               {
