@@ -49,6 +49,7 @@ const check = (p) => p.evaluate(() => {
     await p.evaluate(() => window.__api.un()); await adv(p, 20);
     await p.evaluate(() => { const g = window.__api.n.current; g.gonogo = 'go'; g.quality = 85; g.pu = 1e5; g.puMax = 1e5; g.nextMilestone = 100; window.__api.ln(); }); await shot('13_golive');
     await adv(p, 40); await p.waitForTimeout(4000); await shot('14_rapport');
+    { const v = p.getByRole('button', { name: /Voir le rapport Comex/ }); if (await v.count()) { await v.first().click(); await p.waitForTimeout(2500); await p.evaluate(() => { const e = [...document.querySelectorAll('section')].find((x) => /Score Comex/.test(x.innerText)); e && e.scrollIntoView({ block: 'center' }); }); await shot('15_rapport_comex'); report[sz + ' ordre'] = await p.evaluate(() => [...document.querySelectorAll('[aria-label="Rapport Comex"] section')].map((x) => (/Score Comex/.test(x.innerText.split('\n')[0]) ? 'score' : /Appréciation/.test(x.innerText) ? 'appréciation' : null)).filter(Boolean).join(' > ')); } }
     report[sz + ' errs'] = errs;
     await ctx.close();
   }
