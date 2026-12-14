@@ -12539,8 +12539,9 @@ if (!window.React || !window.ReactDOM) {
         a.default.createElement(
           "div",
           {
-            className: "flex items-center justify-between gap-2 border-b-[3px] bg-[#0E7490] px-2 py-1 font-bold",
-            style: { borderColor: W },
+            // En-tête jaune (comme les boutons et l'étiquette « Atout ») : le bleu reste réservé au cadre « BPE Simulator »
+            className: "flex items-center justify-between gap-2 border-b-[3px] bg-[#FACC15] px-2 py-1 font-bold",
+            style: { borderColor: W, color: W },
           },
           a.default.createElement(
             "span",
@@ -12555,7 +12556,7 @@ if (!window.React || !window.ReactDOM) {
                 type: "button",
                 onClick: () => setTous((x) => !x),
                 className: "shrink-0 text-[12px] font-normal underline sm:text-[13px]",
-                style: { fontFamily: Yr, background: "transparent" },
+                style: { fontFamily: Yr, background: "transparent", color: W },
                 title: parH ? "Voir le classement de tous les h\xE9ros" : `Voir le classement de ${(Ca.find((f) => f.id === hId) || {}).nom || ""}`,
               },
               parH ? "Tous ▸" : `◂ ${(Ca.find((f) => f.id === hId) || {}).nom || ""}`,
@@ -12581,7 +12582,7 @@ if (!window.React || !window.ReactDOM) {
                           className: "grid items-center gap-x-2 px-2 py-0.5 text-[14px] sm:text-[15px]",
                           style: {
                             height: lbHt || undefined,
-                            // Classement d'un héros : ni tête du héros ni date ; général : tête du héros devant le pseudo
+                            // Tête du héros joué devant le pseudo, sans date
                             gridTemplateColumns: "2em minmax(0,1fr) 24px auto",
                             background:
                               T.moi || (e.moi && T.id === e.moi)
@@ -12600,8 +12601,7 @@ if (!window.React || !window.ReactDOM) {
                         a.default.createElement(
                           "span",
                           { className: "flex min-w-0 items-center gap-1.5", title: T.hero ? `${T.pseudo} \xB7 ${T.hero}` : T.pseudo },
-                          !parH &&
-                            T.look &&
+                          T.look &&
                             a.default.createElement(
                               "span",
                               { className: "flex shrink-0 items-center justify-center overflow-hidden border-2 bg-[#FFE8D2]", role: "img", "aria-label": T.hero, style: { borderColor: W, width: 24, height: 24 } },
@@ -13774,6 +13774,8 @@ if (!window.React || !window.ReactDOM) {
           return () => ((fini = !0), window.removeEventListener("bpe-pseudo", maj));
         }, []),
         [u, p] = (0, a.useState)(() => (r && Ca.some((f) => f.id === r.heroId) ? r.heroId : Ca[0].id)),
+        // « Nouvelle partie » alors qu'une partie est en cours avec un autre héros : un second appui confirme
+        [nvConf, setNvConf] = (0, a.useState)(!1),
         [h, s] = (0, a.useState)(null),
         _mm = (0, a.useEffect)(() => {
           let fait = !1,
@@ -13859,7 +13861,7 @@ if (!window.React || !window.ReactDOM) {
         cIdx = Math.max(0, Ca.findIndex((f) => f.id === u)),
         cAller = (dl) => {
           let n2 = (((cIdx + dl) % Ca.length) + Ca.length) % Ca.length;
-          (vt.menu(!0), vt.choisir(n2), vt.bruitHeros(Ca[n2].id), p(Ca[n2].id));
+          (vt.menu(!0), vt.choisir(n2), vt.bruitHeros(Ca[n2].id), p(Ca[n2].id), setNvConf(!1));
         },
         cSw = (0, a.useRef)(null);
       (0, a.useEffect)(() => {
@@ -13879,7 +13881,30 @@ if (!window.React || !window.ReactDOM) {
           return m.length ? m.reduce((a2, x) => (x.score > a2.score ? x : a2)) : null;
         })(),
         cMed = cRec ? Si(cRec.score) : null,
-        cMedC = { platine: "#9FD8EA", or: "#FACC15", argent: "#CBD5E1", bronze: "#FDBA74" };
+        cMedC = { platine: "#9FD8EA", or: "#FACC15", argent: "#CBD5E1", bronze: "#FDBA74" },
+        // Cadre « BPE Simulator » : sur grand écran, il monte dans la rangée du pseudo et des boutons du haut (haut aligné sur eux)
+        cTitreEl = () =>
+          a.default.createElement(
+            "div",
+            { className: "text-center" },
+            a.default.createElement(
+              "div",
+              {
+                className:
+                  "inline-flex items-center gap-3 border-4 bg-[#0E7490] px-3 py-1 text-white sm:px-5",
+                style: { borderColor: W, boxShadow: `5px 5px 0 ${W}`, paddingLeft: Math.round(cTitre * 0.4), paddingRight: Math.round(cTitre * 0.4) },
+              },
+              a.default.createElement(
+                "h1",
+                {
+                  className: "font-bold leading-tight",
+                  style: { fontFamily: Lr, textWrap: "balance", fontSize: cTitre },
+                },
+                "BPE Simulator",
+              ),
+              a.default.createElement(Xi, { h: Math.max(22, Math.round(cTitre * 0.55)) }),
+            ),
+          );
       return a.default.createElement(
         "div",
         { className: "h-full w-full overflow-y-auto", ref: cOut },
@@ -13907,7 +13932,12 @@ if (!window.React || !window.ReactDOM) {
           },
           a.default.createElement(
             "div",
-            { className: "flex w-full items-center justify-between gap-2" },
+            cDeux
+              ? { className: "grid w-full items-start gap-2", style: { gridTemplateColumns: "1fr auto 1fr" } }
+              : { className: "flex w-full items-center justify-between gap-2" },
+            a.default.createElement(
+              "div",
+              { className: "flex min-w-0 items-center gap-2" },
             a.default.createElement(
               "button",
               {
@@ -13922,35 +13952,16 @@ if (!window.React || !window.ReactDOM) {
               a.default.createElement("span", { className: "shrink-0", "aria-hidden": "true" }, "\u270E"),
             ),
             a.default.createElement(SoldeBadge, null),
-            a.default.createElement("div", { className: "flex-1" }),
+            ),
+            cDeux ? cTitreEl() : a.default.createElement("div", { className: "flex-1" }),
             a.default.createElement(
               "div",
-              { className: "flex shrink-0 items-center gap-2" },
+              { className: "flex shrink-0 items-center gap-2", style: cDeux ? { justifySelf: "end" } : undefined },
               a.default.createElement(FsBtn, { taille: 34 }),
               a.default.createElement(ParamBtn, { taille: 34, onRegles: () => d(!0) }),
             ),
           ),
-          a.default.createElement(
-            "div",
-            { className: "text-center" },
-            a.default.createElement(
-              "div",
-              {
-                className:
-                  "inline-flex items-center gap-3 border-4 bg-[#0E7490] px-3 py-1 text-white sm:px-5",
-                style: { borderColor: W, boxShadow: `5px 5px 0 ${W}`, paddingLeft: Math.round(cTitre * 0.4), paddingRight: Math.round(cTitre * 0.4) },
-              },
-              a.default.createElement(
-                "h1",
-                {
-                  className: "font-bold leading-tight",
-                  style: { fontFamily: Lr, textWrap: "balance", fontSize: cTitre },
-                },
-                "BPE Simulator",
-              ),
-              a.default.createElement(Xi, { h: Math.max(22, Math.round(cTitre * 0.55)) }),
-            ),
-          ),
+          !cDeux && cTitreEl(),
           // Grand écran en paysage : classement à gauche, choix du héros et boutons à droite ;
           // boutons Succès · Commencer · Boutique sur une seule ligne dès que la largeur le permet
           ...(() => {
@@ -14088,7 +14099,9 @@ if (!window.React || !window.ReactDOM) {
               R1 = a.default.createElement(
               "div",
               { className: "flex flex-wrap items-center justify-center gap-2.5 sm:gap-3" },
-              w &&
+              // Partie en cours : « Reprendre » sur le héros de la partie ; sur un autre héros, « Nouvelle partie »
+              // (un second appui confirme, car la partie en cours est alors effacée)
+              w && w.id === B.id &&
                 a.default.createElement(
                   mt,
                   {
@@ -14113,20 +14126,33 @@ if (!window.React || !window.ReactDOM) {
                     ),
                   ),
                 ),
-              // Partie en cours : seul « Reprendre » est proposé (pour repartir de zéro, Pause › Abandonner la partie)
-              !w &&
+              !(w && w.id === B.id) &&
               a.default.createElement(
                 mt,
                 {
-                  bg: "#F97316",
-                  fg: W,
-                  onClick: () => t(B.id, null),
+                  bg: nvConf ? "#DC2626" : "#F97316",
+                  fg: nvConf ? "#FFFFFF" : W,
+                  onClick: () => (w && !nvConf ? (setNvConf(!0), setTimeout(() => setNvConf(!1), 4e3)) : t(B.id, null)),
                   className: "flex items-center gap-2 px-3 text-base sm:px-5 sm:text-2xl",
                   style: { height: cBtnH },
                 },
                 a.default.createElement(ka, { size: 22, strokeWidth: 3 }),
                 " ",
-                "Commencer le projet",
+                !w
+                  ? "Commencer le projet"
+                  : nvConf
+                    ? a.default.createElement(
+                        "span",
+                        { className: "flex flex-col items-start leading-tight" },
+                        a.default.createElement("span", null, "Confirmer"),
+                        a.default.createElement("span", { className: "text-xs font-normal sm:text-sm" }, `La partie avec ${w.nom} sera effac\xE9e`),
+                      )
+                    : a.default.createElement(
+                        "span",
+                        { className: "flex flex-col items-start leading-tight" },
+                        a.default.createElement("span", null, "Nouvelle partie"),
+                        a.default.createElement("span", { className: "text-xs font-normal sm:text-sm" }, `avec ${B.nom}`),
+                      ),
               ),
             ),
               BTN = cLigne
