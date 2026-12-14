@@ -13630,8 +13630,20 @@ if (!window.React || !window.ReactDOM) {
           ),
       );
     }
-    function ParamBtn({ taille: t = 36, onRegles: oR }) {
+    // Crédits du jeu (paramètres de l'accueil)
+    var CREDITS = [
+      ["Conception et d\xE9veloppement", "Gabriel Gu\xE9rinet"],
+      ["Personnages", "L'\xE9quipe BPE : Fran\xE7ois, Gabriel, Hugues et Samuel"],
+      ["Graphismes", "Pixel art dessin\xE9 pour le jeu"],
+      ["Musique et sons", "\xAB Pause caf\xE9 \xBB et \xAB Ticket urgent \xBB, compos\xE9s pour le jeu et jou\xE9s en direct par ton navigateur"],
+      ["Aide au d\xE9veloppement", "Claude (Anthropic)"],
+      ["Polices", "Pixelify Sans (The Pixelify Sans Project Authors) et Space Mono (The Space Mono Project Authors), licence SIL Open Font License 1.1"],
+      ["Biblioth\xE8que", "React (Meta Platforms, Inc.), licence MIT"],
+      ["H\xE9bergement", "GitHub Pages ; classement en ligne : Supabase"],
+    ];
+    function ParamBtn({ taille: t = 36 }) {
       let [ouvert, setOuvert] = (0, a.useState)(!1),
+        [credits, setCredits] = (0, a.useState)(!1),
         [vols, setVols] = (0, a.useState)(() => ({ ...vt.volumes })),
         h = a.default.createElement,
         regler = (e) => {
@@ -13671,7 +13683,7 @@ if (!window.React || !window.ReactDOM) {
             title: "Param\xE8tres",
             onPointerDown: (o) => o.stopPropagation(),
             onClick: (o) => {
-              (o.stopPropagation(), setVols({ ...vt.volumes }), setOuvert(!0));
+              (o.stopPropagation(), setVols({ ...vt.volumes }), setCredits(!1), setOuvert(!0));
             },
             className:
               "jde-btn jde-cmd flex shrink-0 items-center justify-center border-[3px] bg-[#E0F2FE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FACC15]",
@@ -13710,31 +13722,36 @@ if (!window.React || !window.ReactDOM) {
                 className: "jde-pause jde-pop my-auto w-full max-w-sm border-4 bg-[#FFFBEB] p-4",
                 role: "dialog",
                 "aria-modal": "true",
-                "aria-label": "Param\xE8tres",
+                "aria-label": credits ? "Cr\xE9dits" : "Param\xE8tres",
                 style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W },
               },
               h(
                 "div",
                 { className: "text-center text-3xl font-bold", style: { fontFamily: Lr } },
-                "Param\xE8tres",
+                credits ? "Cr\xE9dits" : "Param\xE8tres",
               ),
-              h(SonCurseurs, { vols, onSet: regler, toucheM: !0 }),
-              sbOk() && h(CodeJoueur, null),
+              credits
+                ? h(
+                    "div",
+                    { className: "mt-3 flex flex-col gap-2 text-[13px] sm:text-sm", style: { fontFamily: Yr, lineHeight: 1.4 } },
+                    ...CREDITS.map(([t2, x], k) =>
+                      h("p", { key: k, className: "m-0" }, h("b", { className: "block" }, t2), x),
+                    ),
+                  )
+                : [h(SonCurseurs, { key: "s", vols, onSet: regler, toucheM: !0 }), sbOk() && h(CodeJoueur, { key: "c" })],
               h(
                 "div",
                 { className: "mt-3 flex flex-col gap-2.5" },
-                oR &&
-                  h(
-                    mt,
-                    {
-                      bg: "#BAE6FD",
-                      fg: W,
-                      onClick: () => (setOuvert(!1), oR()),
-                      className: "flex items-center justify-center gap-2 px-3 py-2 text-lg",
-                    },
-                    h(Ro, { size: 20, strokeWidth: 2.5 }),
-                    " R\xE8gles d\xE9taill\xE9es",
-                  ),
+                h(
+                  mt,
+                  {
+                    bg: "#BAE6FD",
+                    fg: W,
+                    onClick: () => setCredits((x) => !x),
+                    className: "flex items-center justify-center gap-2 px-3 py-2 text-lg",
+                  },
+                  credits ? "\u25C2 Param\xE8tres" : "Cr\xE9dits",
+                ),
                 h(
                   mt,
                   {
@@ -14036,7 +14053,7 @@ if (!window.React || !window.ReactDOM) {
             a.default.createElement(
               "div",
               { className: "flex shrink-0 items-center gap-2", style: cDeux ? { justifySelf: "end" } : undefined },
-              // Règles du jeu, accessibles directement (elles sont aussi dans les paramètres)
+              // Règles du jeu, accessibles directement
               a.default.createElement(
                 "button",
                 {
@@ -14050,7 +14067,7 @@ if (!window.React || !window.ReactDOM) {
                 "?",
               ),
               a.default.createElement(FsBtn, { taille: 34 }),
-              a.default.createElement(ParamBtn, { taille: 34, onRegles: () => d(!0) }),
+              a.default.createElement(ParamBtn, { taille: 34 }),
             ),
           ),
           !cDeux && cTitreEl(),
