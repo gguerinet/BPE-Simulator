@@ -2347,9 +2347,9 @@ if (!window.React || !window.ReactDOM) {
         ["Logistique", "Suivi par num\xE9ro de s\xE9rie"],
         ["Logistique", "Inventaire tournant"],
         ["Achats", "Import des tarifs fournisseurs"],
-        ["Achats", "Workflow de validation des demandes d'achat"],
-        ["Qualit\xE9", "Certificats d'analyse automatiques"],
-        ["Qualit\xE9", "Alertes de p\xE9remption"],
+        ["Supply Chain", "Transport"],
+        ["Supply Chain", "Pr\xE9f\xE9rences magasins"],
+        ["Qualit\xE9", "Cr\xE9ation de tests qualit\xE9"],
         ["Qualit\xE9", "Gestion des non-conformit\xE9s"],
         ["Production", "Ordres de fabrication de remplissage"],
         ["Production", "Gestion de la sous-traitance"],
@@ -2503,14 +2503,14 @@ if (!window.React || !window.ReactDOM) {
         [
           "Transport",
           "Il faut pouvoir faire du multi-commande sur un chargement.",
-          "Un camion, douze exp\xE9ditions, douze chargements. Je vais devoir recruter un ETP pour faire \xE7a.",
+          "Un camion, mais douze exp\xE9ditions et douze chargements. Je vais devoir recruter un ETP pour faire \xE7a.",
           "reel",
           "L",
         ],
         [
           "Logistique",
           "Il manque la synth\xE8se des retours remorque Ariane.",
-          "Les remorques reviennent, mais o\xF9, quand et avec quoi ? Ariane le sait, nous non.",
+          "Ariane est peut-\xEAtre dans l'espace mais nous on est sur terre, et on a besoin d'avoir une synth\xE8se.",
           "reel",
           "M",
         ],
@@ -2545,7 +2545,7 @@ if (!window.React || !window.ReactDOM) {
         [
           "ADV",
           "Nous voulons refacturer les frais de port sur les commandes.",
-          "Le bouton existant ne me suffit pas, je veux que ce soit comme je veux.",
+          "Le bouton existant ne me suffit pas, je veux que ce soit tout automatique.",
           "reel",
           "M",
         ],
@@ -2559,7 +2559,7 @@ if (!window.React || !window.ReactDOM) {
         [
           "Logistique",
           "Il faut bloquer la confirmation du chargement si toutes les lignes ne sont pas au dernier statut.",
-          "On peut exp\xE9dier et facturer ce qu'on n'a m\xEAme pas encore fabriqu\xE9.",
+          "On peut exp\xE9dier et facturer ce qu'on n'a m\xEAme pas encore fabriqu\xE9\u2026",
           "reel",
           "S",
         ],
@@ -2572,15 +2572,15 @@ if (!window.React || !window.ReactDOM) {
         ],
         [
           "Commerce",
-          "Nous avons besoin d'un module pour le suivi des contrats d'abonnement avec commentaires.",
-          "Nos contrats sont dans un classeur rouge. Le classeur rouge est introuvable.",
+          "Nous avons besoin d'un module pour le suivi des contrats d'abonnement.",
+          "On va pas tout g\xE9rer sur Excel quand m\xEAme.",
           "reel",
           "M",
         ],
         [
           "Production",
           "Il faudrait cr\xE9er une E1 Page pour l'ing\xE9nierie.",
-          "L'ing\xE9nierie veut sa page d'accueil. Avec des tuiles, des graphiques, et si possible la m\xE9t\xE9o.",
+          "Il nous faut notre page pour g\xE9rer les projets ! Avec si possible des sch\xE9mas techniques, c'est joli.",
           "reel",
           "M",
         ],
@@ -9013,7 +9013,7 @@ if (!window.React || !window.ReactDOM) {
               let b = bwQ();
               (M && ((M.mood = "happy"), (M.react = { sym: "happy", until: j + 1200 })),
                 Mt("Ticket r\xE9solu", "ok", "", 3e3, { ligne: !0, fx: [{ t: "e", v: -rt }, { t: "q", v: Tt.ticketQ(t) + b }, ...bwFx(b)] }),
-                dire(M, jt(["Merci, \xE7a marche nickel !", "D\xE9j\xE0 ? La TMA m'aurait dit trois semaines.", "Je vous dois un caf\xE9. Au moins."])),
+                dire(M, jt(["Merci, \xE7a marche nickel !", "D\xE9j\xE0 ? C'est beau\u2026", "Je vous dois un caf\xE9. Au moins."])),
                 c.energy <= 0 && (La(c), (c.holding = !1), (c.burnoutPending = !0)));
             } else if (e === "B") {
               (c.nTicketsTMA++,
