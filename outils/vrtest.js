@@ -9,7 +9,9 @@ const ancien = (c) => get(require('child_process').execSync('git show ' + c + ':
   listes = { 38: ancien('53edf30'), 31: ancien('ea0607c'), 30: ancien('8303dfa'), 27: cur };
 const sh = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // Correspondance attendue (titre, ou service + réplique pour le besoin renommé)
-const attendu = (o) => { let k = cur.findIndex((x) => norm(x[1]) === norm(o[1])); if (k < 0) k = cur.findIndex((x) => x[0] === o[0] && norm(x[2]) === norm(o[2])); return k; };
+// Liste d'avant la retouche des textes du 14 décembre (mêmes positions) : pour les besoins dont titre et réplique ont changé
+const avantTextes = ancien('d60df35');
+const attendu = (o) => { let k = cur.findIndex((x) => norm(x[1]) === norm(o[1])); if (k < 0) k = cur.findIndex((x) => x[0] === o[0] && norm(x[2]) === norm(o[2])); if (k < 0) k = avantTextes.findIndex((x) => norm(x[1]) === norm(o[1])); return k; };
 function fabrique(L) {
   const r = sh(L.map((x, i) => i).filter((i) => L[i][3] === 'reel')), p = sh(L.map((x, i) => i).filter((i) => L[i][3] === 'piege'));
   const deck = Array.from({ length: r.length + p.length }, () => ((Math.random() < 0.2 && p.length) || !r.length ? p.shift() : r.shift()));
