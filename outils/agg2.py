@@ -6,7 +6,7 @@ print('parties', len(L), '· anomalies', len(bad), bad[:3])
 L = [x for x in L if 'score' in x]
 H = ['francois', 'gabriel', 'hugues', 'samuel']
 S = list(dict.fromkeys(x['s'] for x in L))
-med = lambda s: 'platine' if s >= 9000 else 'or' if s >= 8000 else 'argent' if s >= 7000 else 'bronze' if s >= 5000 else 'aucune'
+med = lambda s: 'platine' if s >= 9000 else 'or' if s >= 8500 else 'argent' if s >= 7500 else 'bronze' if s >= 6000 else 'aucune'
 q = lambda v, p: sorted(v)[min(len(v) - 1, int(p * len(v)))]
 
 print('\n== Score moyen par stratégie et héros (écart max entre héros) ==')

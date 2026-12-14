@@ -91,7 +91,7 @@ T.T054 = async () => { const { p, ctx } = await jeu('gabriel', () => { const g =
 T.T067 = T.T068 = async () => {
   const C2 = (t) => { const r = (i) => Math.max(0, Math.min(100, i)); return { q: r(((t.qualite - 30) / 60) * 100), b: [100, 95, 85, 65, 25][Math.round((t.cout || 0) / 5e3)] ?? 0, d: r(((170 - Math.max(90, Math.floor(t.total))) / 80) * 100) }; };
   const w2 = (t) => { const r = C2(t); const b = Math.round(1e4 * Math.cbrt((r.q / 100) * (r.b / 100) * (r.d / 100))); return b > 0 ? Math.max(0, b + (t.bonusGo || 0)) : 0; };
-  const med = (s) => (s >= 9000 ? 'platine' : s >= 8000 ? 'or' : s >= 7000 ? 'argent' : s >= 5000 ? 'bronze' : null);
+  const med = (s) => (s >= 9000 ? 'platine' : s >= 8500 ? 'or' : s >= 7500 ? 'argent' : s >= 6000 ? 'bronze' : null);
   let bad = [], n = 0, medOk = true, golive = true;
   for (const [j, q, cout] of [[90.9, 90, 0], [93, 85, 0], [99.95, 71.5, 5000], [120, 60, 10000], [150, 45, 20000], [169, 90, 0], [100, 40, 0], [95, 95, 25000]]) {
     const { p, ctx } = await jeu('hugues', (a) => 0); await p.evaluate(([j, q, cout]) => { const A = window.__api, g = A.n.current; g.days = Math.floor(j); g.dayClick = Math.round((j % 1) * 28); g.quality = q; g.bwSpent = cout; g.pu = g.puMax = 1e5; g.nextMilestone = 100; g.gonogo = 'nogo'; window.__fin = null; window.__end = (f) => (window.__fin = f); A.ln(); }, [j, q, cout]); await adv(p, 40);
@@ -104,7 +104,7 @@ T.T067 = T.T068 = async () => {
     if (!vis) golive = false;
   }
   ok('T067', !bad.filter((x) => !/médaille/.test(x)).length, bad.length ? bad.join(' ; ') : `${n} scores conformes à la formule (délai en jours entiers, qualité 30→90 %, coût 100/95/85/65/25/0)`);
-  ok('T068', medOk, medOk ? 'médailles conformes aux seuils 5 000 / 7 000 / 8 000 / 9 000' : bad.join(' ; '));
+  ok('T068', medOk, medOk ? 'médailles conformes aux seuils 6 000 / 7 500 / 8 500 / 9 000' : bad.join(' ; '));
 };
 
 const recharge = async (p) => { await adv(p, 4); await p.evaluate(() => { window.__api.n.current.dirty = true; }); await adv(p, 4); const save = await p.evaluate(() => JSON.parse(localStorage.getItem('bpe-simulator-partie-v18'))); await p.reload(); await adv(p, 2); await p.evaluate((s) => window.__start(s.heroId, s), save); await adv(p, 6); return save; };
