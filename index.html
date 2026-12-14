@@ -13807,7 +13807,9 @@ if (!window.React || !window.ReactDOM) {
         cDots = (0, a.useRef)(null),
         cFiche = (0, a.useRef)(null),
         cDroite = (0, a.useRef)(null),
-        cBas = (0, a.useRef)(null);
+        cBas = (0, a.useRef)(null),
+        // Grand écran : décalage du haut du classement pour l'aligner sur le haut de la tête du héros affiché
+        [cHaut, setCHaut] = (0, a.useState)(0);
       (0, a.useEffect)(() => {
         let f = () => {
           let H = window.innerWidth,
@@ -13843,6 +13845,17 @@ if (!window.React || !window.ReactDOM) {
           minS = Math.min(maxS, pay ? 3 : window.innerWidth >= 1024 ? 5 : 4);
         cSc > maxS ? setCSc(maxS) : used > dispo && cSc > minS ? setCSc(cSc - 1) : used + pas <= dispo && cSc < maxS && setCSc(cSc + 1);
       }, [cSc, cTick]);
+      (0, a.useLayoutEffect)(() => {
+        let dr = cDroite.current;
+        if (!dr) return void (cHaut && setCHaut(0));
+        let h = dr.querySelector('button[tabindex="-1"]'),
+          // haut du portrait animé, plus les lignes vides au-dessus de la tête (Gabriel : 4 pixels, Samuel : 3)
+          sp = h && (h.querySelector(".jde-anim") || h.firstElementChild);
+        if (!sp) return;
+        let z = cZoom(window.innerWidth, window.innerHeight),
+          v = Math.max(0, Math.round((sp.getBoundingClientRect().top - dr.getBoundingClientRect().top) / z + (sp.classList.contains("jde-anim") ? (({ gabriel: 4, samuel: 3 })[Ca[cIdx].id] || 0) * cSc : 0)));
+        Math.abs(v - cHaut) > 1 && setCHaut(v);
+      });
       let cVw = typeof window < "u" ? window.innerWidth : 1024,
         cVh = typeof window < "u" ? window.innerHeight : 768,
         // Mise à l'échelle uniforme de tout l'écran d'accueil sur les grands écrans (plein écran compris) :
@@ -14145,14 +14158,9 @@ if (!window.React || !window.ReactDOM) {
                         "span",
                         { className: "flex flex-col items-start leading-tight" },
                         a.default.createElement("span", null, "Confirmer"),
-                        a.default.createElement("span", { className: "text-xs font-normal sm:text-sm" }, `La partie avec ${w.nom} sera effac\xE9e`),
+                        a.default.createElement("span", { className: "text-xs font-normal sm:text-sm" }, "La partie en cours sera \xE9cras\xE9e"),
                       )
-                    : a.default.createElement(
-                        "span",
-                        { className: "flex flex-col items-start leading-tight" },
-                        a.default.createElement("span", null, "Nouvelle partie"),
-                        a.default.createElement("span", { className: "text-xs font-normal sm:text-sm" }, `avec ${B.nom}`),
-                      ),
+                    : "Nouvelle partie",
               ),
             ),
               BTN = cLigne
@@ -14179,7 +14187,7 @@ if (!window.React || !window.ReactDOM) {
                     "div",
                     // Classement du héros à gauche, étiré sur toute la hauteur du carrousel et de sa fiche
                     { className: "flex w-full items-stretch justify-center", style: { gap: 32 } },
-                    a.default.createElement("div", { className: "accueil-gauche", style: { flex: "0 1 380px", minWidth: 320, position: "relative" } }, LBD),
+                    a.default.createElement("div", { className: "accueil-gauche", style: { flex: "0 1 380px", minWidth: 320, position: "relative", marginTop: cHaut } }, LBD),
                     a.default.createElement(
                       "div",
                       { className: "flex flex-col items-center gap-2.5 sm:gap-3", ref: cDroite, style: { flex: "1 1 0", minWidth: 0 } },
