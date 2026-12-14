@@ -13809,8 +13809,6 @@ if (!window.React || !window.ReactDOM) {
         cFiche = (0, a.useRef)(null),
         cDroite = (0, a.useRef)(null),
         cBas = (0, a.useRef)(null),
-        // Grand écran : décalage du haut du classement pour l'aligner sur le haut de la tête du héros affiché
-        [cHaut, setCHaut] = (0, a.useState)(0),
         // Grand écran : espace entre les colonnes et les boutons, égal à celui entre le cadre du titre et le classement
         [cEsp, setCEsp] = (0, a.useState)(0),
         cTit = (0, a.useRef)(null);
@@ -13850,19 +13848,14 @@ if (!window.React || !window.ReactDOM) {
         cSc > maxS ? setCSc(maxS) : used > dispo && cSc > minS ? setCSc(cSc - 1) : used + pas <= dispo && cSc < maxS && setCSc(cSc + 1);
       }, [cSc, cTick]);
       (0, a.useLayoutEffect)(() => {
-        let dr = cDroite.current;
-        if (!dr) return void (cHaut && setCHaut(0));
-        let h = dr.querySelector('button[tabindex="-1"]'),
-          // haut du portrait animé, plus les lignes vides au-dessus de la tête (Gabriel : 4 pixels, Samuel : 3)
-          sp = h && (h.querySelector(".jde-anim") || h.firstElementChild);
-        if (!sp) return;
-        let z = cZoom(window.innerWidth, window.innerHeight),
-          v = Math.max(0, Math.round((sp.getBoundingClientRect().top - dr.getBoundingClientRect().top) / z + (sp.classList.contains("jde-anim") ? (({ gabriel: 4, samuel: 3 })[Ca[cIdx].id] || 0) * cSc : 0)));
-        Math.abs(v - cHaut) > 1 && setCHaut(v);
-        let ti = cTit.current && cTit.current.firstElementChild,
-          bas = cBas.current;
-        if (ti && bas) {
-          let haut = (sp.getBoundingClientRect().top - ti.getBoundingClientRect().bottom) / z,
+        let dr = cDroite.current,
+          ga = dr && dr.previousElementSibling,
+          ti = cTit.current && cTit.current.firstElementChild,
+          bas = cBas.current,
+          z = cZoom(window.innerWidth, window.innerHeight);
+        if (ga && ti && bas) {
+          // écart fixe entre le cadre du titre et le haut du classement, reproduit au-dessus des boutons
+          let haut = (ga.getBoundingClientRect().top - ti.getBoundingClientRect().bottom) / z,
             nat = (bas.getBoundingClientRect().top - dr.getBoundingClientRect().bottom) / z - cEsp,
             e2 = Math.max(0, Math.round(haut - nat));
           Math.abs(e2 - cEsp) > 1 && setCEsp(e2);
@@ -14200,7 +14193,7 @@ if (!window.React || !window.ReactDOM) {
                     { className: "flex w-full items-stretch justify-center", style: { gap: 32 } },
                     a.default.createElement(
                       "div",
-                      { className: "accueil-gauche flex flex-col", style: { flex: "0 1 380px", minWidth: 320, marginTop: cHaut, gap: 18 } },
+                      { className: "accueil-gauche flex flex-col", style: { flex: "0 1 380px", minWidth: 320, marginTop: 14, gap: 18 } },
                       a.default.createElement("div", { style: { flex: "1 1 0", minHeight: 5 * 32 + 40, position: "relative" } }, LBD),
                       FICHE,
                     ),
