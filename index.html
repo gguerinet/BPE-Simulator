@@ -13849,7 +13849,7 @@ if (!window.React || !window.ReactDOM) {
       }, [cSc, cTick]);
       (0, a.useLayoutEffect)(() => {
         let dr = cDroite.current,
-          ga = dr && dr.previousElementSibling,
+          ga = dr && dr.nextElementSibling,
           ti = cTit.current && cTit.current.firstElementChild,
           bas = cBas.current,
           z = cZoom(window.innerWidth, window.innerHeight);
@@ -14189,18 +14189,18 @@ if (!window.React || !window.ReactDOM) {
               ? [
                   a.default.createElement(
                     "div",
-                    // Classement du héros à gauche, étiré sur toute la hauteur du carrousel et de sa fiche
+                    // Carrousel à gauche ; à droite, la fiche du héros puis son classement, étiré jusqu'en bas du carrousel
                     { className: "flex w-full items-stretch justify-center", style: { gap: 32 } },
-                    a.default.createElement(
-                      "div",
-                      { className: "accueil-gauche flex flex-col", style: { flex: "0 1 380px", minWidth: 320, marginTop: 14, gap: 18 } },
-                      a.default.createElement("div", { style: { flex: "1 1 0", minHeight: 5 * 32 + 40, position: "relative" } }, LBD),
-                      FICHE,
-                    ),
                     a.default.createElement(
                       "div",
                       { className: "flex flex-col items-center gap-2.5 sm:gap-3", ref: cDroite, style: { flex: "1 1 0", minWidth: 0 } },
                       CAR,
+                    ),
+                    a.default.createElement(
+                      "div",
+                      { className: "accueil-classement flex flex-col", style: { flex: "0 1 380px", minWidth: 320, marginTop: 14, gap: 18 } },
+                      FICHE,
+                      a.default.createElement("div", { style: { flex: "1 1 0", minHeight: 5 * 32 + 40, position: "relative" } }, LBD),
                     ),
                   ),
                   // Boutons centrés sous les deux colonnes
