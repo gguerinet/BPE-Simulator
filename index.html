@@ -12444,13 +12444,14 @@ if (!window.React || !window.ReactDOM) {
     function Lbd({ records: i, pseudo: ps, plein: pl, hero: hId }) {
       let [e, c] = (0, a.useState)({ etat: "chargement", par: {}, moi: null }),
         [tous, setTous] = (0, a.useState)(!1),
-        // Ta place dans chaque classement quand tu n'es pas dans les 30 premiers (demandée à part)
+        // Ta place dans chaque classement quand tu n'es pas dans les 50 premiers (demandée à part)
         [place, setPlace] = (0, a.useState)({}),
         // Mode « plein » (accueil en deux colonnes) : le tableau prend toute la hauteur de sa colonne,
         // on affiche autant de lignes qu'il en tient et on répartit la hauteur restante entre elles
         lbZone = (0, a.useRef)(null),
         [lbH, setLbH] = (0, a.useState)(0),
-        lbNb = pl ? 30 : 10,
+        // Jusqu'aux 50 premiers scores, dans une liste qui défile
+        lbNb = 50,
         cles = ["tous", ...Ca.map((f) => f.id)];
       (0, a.useLayoutEffect)(() => {
         // place disponible = hauteur de la colonne moins l'en-tête (le tableau peut être plus court que sa colonne)
@@ -12569,10 +12570,15 @@ if (!window.React || !window.ReactDOM) {
         moiL = (T) => T.moi || (e.moi && T.id === e.moi),
         // Ta place, si elle n'est pas dans les lignes visibles : épinglée en bas du tableau
         iMoi = tout.findIndex(moiL),
-        pinL = !tout.length ? null : iMoi >= lbVis ? { ...tout[iMoi], rang: iMoi + 1 } : iMoi < 0 && place[cle] ? place[cle] : null,
-        g = tout.slice(0, pinL ? Math.max(0, lbVis - 1) : lbVis),
+        pinL = !tout.length ? null : iMoi >= lbVis - 1 && tout.length > lbVis ? { ...tout[iMoi], rang: iMoi + 1 } : iMoi < 0 && place[cle] ? place[cle] : null,
+        g = tout,
+        // Lignes visibles sans défiler (ta place épinglée en prend une)
+        lbCap = Math.max(1, lbVis - (pinL ? 1 : 0)),
+        defile = g.length > lbCap,
         nL = g.length + (pinL ? 1 : 0),
-        lbHt = pl && lbH && nL ? Math.min(lbH / nL, lbRow * 1.2) : null,
+        // Peu de lignes : elles se partagent la hauteur ; liste qui défile : hauteur naturelle
+        lbHt = pl && lbH && nL && !defile ? Math.min(lbH / nL, lbRow * 1.2) : defile ? lbRow : null,
+        olMax = defile ? (pl && lbH ? lbH - (pinL ? lbRow : 0) : lbCap * lbRow) : undefined,
         M = ["#FACC15", "#CBD5E1", "#D08A4A"],
         msg = (t) => a.default.createElement("div", { className: "px-2 py-2 text-[14px] opacity-80", style: { fontFamily: Yr } }, t),
         ligne = (T, G, rg, pin) =>
@@ -12583,6 +12589,7 @@ if (!window.React || !window.ReactDOM) {
                           className: "grid items-center gap-x-2 px-2 py-0.5 text-[14px] sm:text-[15px]",
                           style: {
                             height: lbHt || undefined,
+                            flexShrink: 0,
                             // Tête du héros joué devant le pseudo, sans date
                             gridTemplateColumns: "2em minmax(0,1fr) 24px auto",
                             // Tes lignes : fond bleu clair et liseré à gauche (le jaune est pris par l'en-tête et le podium) ;
@@ -12657,19 +12664,27 @@ if (!window.React || !window.ReactDOM) {
         ),
         a.default.createElement(
           "div",
-          { ref: lbZone, style: pl ? { minHeight: 0, overflow: "hidden" } : undefined },
+          { ref: lbZone, className: "flex flex-col", style: pl ? { minHeight: 0, overflow: "hidden" } : undefined },
           e.etat === "chargement" || e.etat === "lent"
             ? msg(e.etat === "lent" ? "Le classement met du temps \xE0 r\xE9pondre…" : "Chargement du classement…")
             : e.etat === "local"
               ? msg("Le classement en ligne est injoignable pour le moment.")
               : g.length === 0
                 ? msg(parH ? `Personne n'a encore fini avec ${hNom}. \xC0 toi d'ouvrir le bal !` : "Aucun score pour l'instant. \xC0 toi d'ouvrir le bal !")
-                : a.default.createElement(
-                    "ol",
-                    { className: "flex flex-col", style: { fontFamily: Yr } },
-                    g.map((T, G) => ligne(T, G, G + 1, !1)),
-                    pinL && ligne(pinL, g.length, pinL.rang, !0),
-                  ),
+                : [
+                    a.default.createElement(
+                      "ol",
+                      {
+                        key: "l",
+                        className: "flex flex-col",
+                        tabIndex: defile ? 0 : undefined,
+                        "aria-label": defile ? `${g.length} premiers scores, faire d\xE9filer pour voir la suite` : undefined,
+                        style: { fontFamily: Yr, maxHeight: olMax, overflowY: defile ? "auto" : undefined, scrollbarWidth: "thin", scrollbarColor: "#FACC15 rgba(255,255,255,.08)" },
+                      },
+                      g.map((T, G) => ligne(T, G, G + 1, !1)),
+                    ),
+                    pinL && a.default.createElement("ul", { key: "p", style: { fontFamily: Yr } }, ligne(pinL, g.length, pinL.rang, !0)),
+                  ],
         ),
       );
     }
