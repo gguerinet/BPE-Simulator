@@ -11991,9 +11991,9 @@ if (!window.React || !window.ReactDOM) {
           v
         );
       },
-      sbTop = async () => {
+      sbTop = async (nb = 10) => {
         let r = await fetch(
-          sbBase() + "/rest/v1/classement?select=pseudo,hero,score,created_at&order=score.desc,created_at.asc&limit=10",
+          sbBase() + "/rest/v1/classement?select=pseudo,hero,score,created_at&order=score.desc,created_at.asc&limit=" + nb,
           { headers: sbH(), cache: "no-store" },
         );
         if (!r.ok) throw new Error("http " + r.status);
@@ -12424,8 +12424,21 @@ if (!window.React || !window.ReactDOM) {
           return "";
         }
       };
-    function Lbd({ records: i, pseudo: ps }) {
-      let [e, c] = (0, a.useState)({ etat: "chargement", rows: [], moi: null });
+    function Lbd({ records: i, pseudo: ps, plein: pl }) {
+      let [e, c] = (0, a.useState)({ etat: "chargement", rows: [], moi: null }),
+        // Mode « plein » (accueil en deux colonnes) : le tableau prend toute la hauteur de sa colonne,
+        // on affiche autant de lignes qu'il en tient et on répartit la hauteur restante entre elles
+        lbZone = (0, a.useRef)(null),
+        [lbH, setLbH] = (0, a.useState)(0),
+        lbNb = pl ? 30 : 10;
+      (0, a.useLayoutEffect)(() => {
+        let z = lbZone.current;
+        if (!pl || !z) return;
+        let f = () => setLbH(z.clientHeight);
+        if ((f(), typeof ResizeObserver > "u")) return;
+        let ro = new ResizeObserver(f);
+        return (ro.observe(z), () => ro.disconnect());
+      }, [pl, e.etat]);
       (0, a.useEffect)(() => {
         let g = !1,
           M = null,
@@ -12434,7 +12447,7 @@ if (!window.React || !window.ReactDOM) {
           }, 1e4);
         if (sbOk())
           return (
-            sbTop()
+            sbTop(lbNb)
               .then((T) => {
                 g ||
                   (clearTimeout(j),
@@ -12473,7 +12486,7 @@ if (!window.React || !window.ReactDOM) {
                 M = T.db
                   .collection("scores")
                   .orderBy("score", "desc")
-                  .limit(10)
+                  .limit(lbNb)
                   .onSnapshot(
                     (G) => {
                       (clearTimeout(j),
@@ -12507,13 +12520,17 @@ if (!window.React || !window.ReactDOM) {
           }
         );
       }, []);
-      let g = e.etat === "local" ? [] : e.rows,
+      // Hauteur naturelle d'une ligne : tête du héros (24 px) + marges (4 px)
+      let lbRow = 28,
+        lbVis = pl && lbH ? Math.max(1, Math.floor(lbH / lbRow)) : 10,
+        g = (e.etat === "local" ? [] : e.rows).slice(0, lbVis),
+        lbHt = pl && lbH && g.length ? Math.min(lbH / g.length, lbRow * 1.5) : null,
         M = ["#FACC15", "#CBD5E1", "#D08A4A"];
       return a.default.createElement(
         "div",
         {
-          className: "w-full border-[3px] bg-[#0F2236] text-white",
-          style: { borderColor: W, boxShadow: `5px 5px 0 ${W}`, maxWidth: 640 },
+          className: "w-full border-[3px] bg-[#0F2236] text-white" + (pl ? " flex flex-col" : ""),
+          style: pl ? { borderColor: W, boxShadow: `5px 5px 0 ${W}`, position: "absolute", inset: 0 } : { borderColor: W, boxShadow: `5px 5px 0 ${W}`, maxWidth: 640 },
         },
         a.default.createElement(
           "div",
@@ -12528,6 +12545,9 @@ if (!window.React || !window.ReactDOM) {
             " Classement en ligne",
           ),
         ),
+        a.default.createElement(
+          "div",
+          { ref: lbZone, style: pl ? { flex: "1 1 0", minHeight: 0, overflow: "hidden" } : undefined },
         e.etat === "chargement" || e.etat === "lent"
           ? a.default.createElement(
               "div",
@@ -12556,6 +12576,7 @@ if (!window.React || !window.ReactDOM) {
                       key: T.id,
                       className: "grid items-center gap-x-2 px-2 py-0.5 text-[13px] sm:text-sm",
                       style: {
+                        height: lbHt || undefined,
                         gridTemplateColumns: "1.8em minmax(0,1fr) 16px auto auto",
                         background:
                           T.moi || (e.moi && T.id === e.moi)
@@ -12603,7 +12624,8 @@ if (!window.React || !window.ReactDOM) {
                     ),
                   ),
                 ),
-              ),
+              )
+        ),
       );
     }
     // Succès : icône de rareté (médaille bronze, argent, or ou platine), grisée tant que le succès n'est pas obtenu
@@ -13721,8 +13743,6 @@ if (!window.React || !window.ReactDOM) {
     // Facteur d'agrandissement de l'écran d'accueil : 1 jusqu'à 800 px de haut, puis proportionnel à la hauteur
     var cZoom = (w, h) => (w >= 640 ? Math.max(1, Math.min(h / 800, w / 900)) : 1);
     function r1({ onStart: t, save: r, records: i }) {
-      // « Nouvelle partie » efface la partie sauvegardée : un second appui confirme
-      let [nvConf, setNvConf] = (0, a.useState)(!1);
       let [psv, setPsv] = (0, a.useState)(Ps),
         [psOuvert, setPsOuvert] = (0, a.useState)(() => !Ps()),
         [o, n] = (0, a.useState)(!1),
@@ -13814,8 +13834,8 @@ if (!window.React || !window.ReactDOM) {
           // hauteur gagnée par cran d'échelle : boîte des portraits (51 px) + marge, mesurée à l'écran donc après le zoom des grands écrans
           pas = (51 + 3) * cZoom(window.innerWidth, window.innerHeight),
           lg = Math.min(out.clientWidth, window.innerWidth) / cZoom(window.innerWidth, window.innerHeight),
-          // en deux colonnes, la colonne des héros prend 1,25 part sur 2,25 de la largeur (moins l'écart de 28 px)
-          rang = deux ? ((lg - 24 - 28) * 1.25) / 2.25 : lg * (pay ? 0.8 : 1) - 24,
+          // en deux colonnes, la colonne des héros prend la largeur laissée par le classement (440 px au plus) et l'écart de 32 px
+          rang = deux ? lg - 24 - 32 - 440 : lg * (pay ? 0.8 : 1) - 24,
           maxS = Math.max(3, Math.min(12, Math.floor((rang - 2 * 64 - 4 * 24) / (32 * (pay ? 2.2 : 1.9))))),
           minS = Math.min(maxS, pay ? 3 : window.innerWidth >= 1024 ? 5 : 4);
         cSc > maxS ? setCSc(maxS) : used > dispo && cSc > minS ? setCSc(cSc - 1) : used + pas <= dispo && cSc < maxS && setCSc(cSc + 1);
@@ -13826,7 +13846,7 @@ if (!window.React || !window.ReactDOM) {
         // la page est mise en page comme sur un écran de 800 px de haut, puis agrandie d'un même facteur
         cZ = cZoom(cVw, cVh),
         cPay = cVw > cVh * 1.2,
-        // Hauteur commune des boutons Reprendre / Nouvelle partie
+        // Hauteur commune des boutons Reprendre / Commencer le projet
         cBtnH = cVw >= 640 ? 60 : 48,
         // Deux colonnes (classement | héros) quand l'écran, ramené à l'échelle de l'accueil, est assez large
         cDeux = cPay && cVw / cZ >= 1100,
@@ -14074,10 +14094,10 @@ if (!window.React || !window.ReactDOM) {
                     bg: "#22C55E",
                     fg: W,
                     onClick: () => t(w.id, r),
-                    className: "flex items-center gap-2 px-3 text-base sm:px-4 sm:text-xl",
+                    className: "flex items-center gap-2 px-3 text-base sm:px-5 sm:text-2xl",
                     style: { height: cBtnH },
                   },
-                  a.default.createElement(_a, { size: 20, strokeWidth: 3 }),
+                  a.default.createElement(_a, { size: 22, strokeWidth: 3 }),
                   a.default.createElement(
                     "span",
                     { className: "flex flex-col items-start leading-tight" },
@@ -14092,19 +14112,20 @@ if (!window.React || !window.ReactDOM) {
                     ),
                   ),
                 ),
+              // Partie en cours : seul « Reprendre » est proposé (pour repartir de zéro, Pause › Abandonner la partie)
+              !w &&
               a.default.createElement(
                 mt,
                 {
                   bg: "#F97316",
                   fg: W,
-                  onClick: () =>
-                    w && !nvConf ? (setNvConf(!0), setTimeout(() => setNvConf(!1), 4e3)) : t(B.id, null),
+                  onClick: () => t(B.id, null),
                   className: "flex items-center gap-2 px-3 text-base sm:px-5 sm:text-2xl",
                   style: { height: cBtnH },
                 },
                 a.default.createElement(ka, { size: 22, strokeWidth: 3 }),
                 " ",
-                w ? (nvConf ? "Effacer la partie en cours ?" : "Nouvelle partie") : "Commencer le projet",
+                "Commencer le projet",
               ),
             ),
               BTN = cLigne
@@ -14124,16 +14145,17 @@ if (!window.React || !window.ReactDOM) {
                     R1,
                     a.default.createElement("div", { className: "flex flex-wrap items-center justify-center gap-2.5" }, a.default.createElement(SucBtn, null), a.default.createElement(DecoBtn, null)),
                   ),
-              LBD = a.default.createElement(Lbd, { records: i, pseudo: psv });
+              LBD = a.default.createElement(Lbd, { records: i, pseudo: psv, plein: cDeux });
             return cDeux
               ? [
                   a.default.createElement(
                     "div",
-                    { className: "flex w-full items-start justify-center", style: { gap: 28 } },
-                    a.default.createElement("div", { className: "accueil-gauche", style: { flex: "1 1 0", minWidth: 0 } }, LBD),
+                    // Classement à gauche, étiré sur toute la hauteur de la colonne des héros (bas aligné sur les boutons)
+                    { className: "flex w-full items-stretch justify-center", style: { gap: 32 } },
+                    a.default.createElement("div", { className: "accueil-gauche", style: { flex: "0 1 440px", minWidth: 360, position: "relative" } }, LBD),
                     a.default.createElement(
                       "div",
-                      { className: "flex flex-col items-center gap-2.5 sm:gap-3", ref: cDroite, style: { flex: "1.25 1 0", minWidth: 0 } },
+                      { className: "flex flex-col items-center gap-2.5 sm:gap-3", ref: cDroite, style: { flex: "1 1 0", minWidth: 0 } },
                       CAR,
                       BTN,
                     ),
