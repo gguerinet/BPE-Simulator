@@ -13000,7 +13000,8 @@ if (!window.React || !window.ReactDOM) {
       );
     }
     // Accueil : bouton « Succès n/20 » qui ouvre la grille
-    function SucBtn() {
+    // « hauteur » : même taille que le bouton principal de l'accueil quand ils sont sur la même ligne
+    function SucBtn({ hauteur: hb } = {}) {
       let h = a.default.createElement,
         st = useSucces(),
         [ouv, setOuv] = (0, a.useState)(!1),
@@ -13015,10 +13016,10 @@ if (!window.React || !window.ReactDOM) {
             fg: W,
             onClick: () => setOuv(!0),
             title: att ? `Succ\xE8s : ${att} r\xE9compense${att > 1 ? "s" : ""} \xE0 r\xE9clamer` : "Voir les succ\xE8s",
-            className: "flex items-center gap-2 px-3 text-base sm:text-lg" + (att ? " jde-appel" : ""),
-            style: { height: 44 },
+            className: "flex items-center gap-2 px-3 text-base " + (hb ? "sm:px-5 sm:text-2xl" : "sm:text-lg") + (att ? " jde-appel" : ""),
+            style: { height: hb || 44 },
           },
-          h(SucIcone, { t: "or", id: "comex", taille: 24 }),
+          h(SucIcone, { t: "or", id: "comex", taille: hb ? 28 : 24 }),
           "Succ\xE8s",
         ),
         ouv && h(SucGrille, { onClose: () => setOuv(!1) }),
@@ -13253,19 +13254,19 @@ if (!window.React || !window.ReactDOM) {
     // Icône de la boutique : mini-bureau isométrique en pixel art (murs, fenêtre, tableau, sol, bureau, écran, plante)
     var ICONE_BUREAU = ["...........................", ".............O.............", "...........OOROO...........", ".........OOLLERROO.........", ".......OOLLLLERRRROO.......", ".....OOLLLLLLERRRRRROO.....", "...OOLLLLLLLLERRRRYRRROO...", ".OOLLLLBBLLLLERRRRYYYRRROO.", "OLLLLBBbBLLLLERRRRYCCYYRRRO", "OLLBBbbbBLLLLERRRRYCCCCYRRO", "OLLBbbbbBLLLKEKKRRRYYCCYRRO", "OLLBbbbLLLLlKSSKRRRRRYYYRRO", "OLLBbLLLLllFKSsKrrRRRRRYRRO", "OLLLLLLllffHKKKKHfrrRRRRRRO", "OLLLLlGFfHDDDKKDDDHFrrRRRRO", "OLLllGgffDDDDDDDDDDfffrrRRO", "OllFGgGGfddDDDDDDeeFfffFrrO", "OfffGGgGKddddDDeeeeKfFffffO", ".OOFfPPFKffdddeeeffKfffFOO.", "...OOppfKFfffdeffFfKffOO...", ".....OOFfffFfKfFfffFOO.....", ".......OOffffKffffOO.......", ".........OOFfKfFOO.........", "...........OOfOO...........", ".............O............."],
       ICONE_PAL = {"O": "#1B1B2F", "L": "#EAD9BA", "l": "#C9B48E", "R": "#D3BC94", "r": "#B39D76", "E": "#B8A88E", "f": "#4B5563", "F": "#565F6D", "B": "#F8FAFC", "b": "#7DD3FC", "Y": "#E0A82E", "C": "#0096DC", "D": "#E8B474", "d": "#A8743F", "e": "#C9894A", "K": "#111827", "S": "#38BDF8", "P": "#C2683A", "p": "#9A4E2A", "G": "#4E9E43", "g": "#8FD46F", "H": "#F3C98F", "s": "#0EA5E9"};
-    function IconeBureau() {
+    function IconeBureau({ grand: g } = {}) {
       let h = a.default.createElement,
         px = [];
       ICONE_BUREAU.forEach((row, y) => [...row].forEach((ch, x) => ch !== "." && px.push(h("rect", { key: x + "," + y, x, y, width: 1, height: 1, fill: ICONE_PAL[ch] }))));
-      return h("svg", { viewBox: "0 0 27 25", width: 32, height: 30, shapeRendering: "crispEdges", "aria-hidden": "true", className: "shrink-0" }, px);
+      return h("svg", { viewBox: "0 0 27 25", width: g ? 38 : 32, height: g ? 35 : 30, shapeRendering: "crispEdges", "aria-hidden": "true", className: "shrink-0" }, px);
     }
-    function DecoBtn() {
+    function DecoBtn({ hauteur: hb } = {}) {
       let h = a.default.createElement,
         [ouv, setOuv] = (0, a.useState)(!1);
       return h(
         a.default.Fragment,
         null,
-        h(mt, { bg: "#BAE6FD", fg: W, onClick: () => setOuv(!0), title: "Boutique : acheter et poser des objets dans le bureau", className: "flex items-center gap-2 px-3 text-base sm:text-lg", style: { height: 44 } }, h(IconeBureau, null), "Boutique"),
+        h(mt, { bg: "#BAE6FD", fg: W, onClick: () => setOuv(!0), title: "Boutique : acheter et poser des objets dans le bureau", className: "flex items-center gap-2 px-3 text-base " + (hb ? "sm:px-5 sm:text-2xl" : "sm:text-lg"), style: { height: hb || 44 } }, h(IconeBureau, { grand: !!hb }), "Boutique"),
         ouv && h(DecoBoutique, { onClose: () => setOuv(!1) }),
       );
     }
@@ -13809,7 +13810,10 @@ if (!window.React || !window.ReactDOM) {
         cDroite = (0, a.useRef)(null),
         cBas = (0, a.useRef)(null),
         // Grand écran : décalage du haut du classement pour l'aligner sur le haut de la tête du héros affiché
-        [cHaut, setCHaut] = (0, a.useState)(0);
+        [cHaut, setCHaut] = (0, a.useState)(0),
+        // Grand écran : espace entre les colonnes et les boutons, égal à celui entre le cadre du titre et le classement
+        [cEsp, setCEsp] = (0, a.useState)(0),
+        cTit = (0, a.useRef)(null);
       (0, a.useEffect)(() => {
         let f = () => {
           let H = window.innerWidth,
@@ -13855,6 +13859,14 @@ if (!window.React || !window.ReactDOM) {
         let z = cZoom(window.innerWidth, window.innerHeight),
           v = Math.max(0, Math.round((sp.getBoundingClientRect().top - dr.getBoundingClientRect().top) / z + (sp.classList.contains("jde-anim") ? (({ gabriel: 4, samuel: 3 })[Ca[cIdx].id] || 0) * cSc : 0)));
         Math.abs(v - cHaut) > 1 && setCHaut(v);
+        let ti = cTit.current && cTit.current.firstElementChild,
+          bas = cBas.current;
+        if (ti && bas) {
+          let haut = (sp.getBoundingClientRect().top - ti.getBoundingClientRect().bottom) / z,
+            nat = (bas.getBoundingClientRect().top - dr.getBoundingClientRect().bottom) / z - cEsp,
+            e2 = Math.max(0, Math.round(haut - nat));
+          Math.abs(e2 - cEsp) > 1 && setCEsp(e2);
+        }
       });
       let cVw = typeof window < "u" ? window.innerWidth : 1024,
         cVh = typeof window < "u" ? window.innerHeight : 768,
@@ -13899,7 +13911,7 @@ if (!window.React || !window.ReactDOM) {
         cTitreEl = () =>
           a.default.createElement(
             "div",
-            { className: "text-center" },
+            { className: "text-center", ref: cTit },
             a.default.createElement(
               "div",
               {
@@ -14149,30 +14161,27 @@ if (!window.React || !window.ReactDOM) {
                   className: "flex items-center gap-2 px-3 text-base sm:px-5 sm:text-2xl",
                   style: { height: cBtnH },
                 },
-                a.default.createElement(ka, { size: 22, strokeWidth: 3 }),
-                " ",
-                !w
-                  ? "Commencer le projet"
-                  : nvConf
-                    ? a.default.createElement(
-                        "span",
-                        { className: "flex flex-col items-start leading-tight" },
-                        a.default.createElement("span", null, "Confirmer"),
-                        a.default.createElement("span", { className: "text-xs font-normal sm:text-sm" }, "La partie en cours sera \xE9cras\xE9e"),
-                      )
-                    : "Nouvelle partie",
+                w && nvConf
+                  ? // Confirmation : flèche et « Confirmer » centrés au-dessus de l'avertissement
+                    a.default.createElement(
+                      "span",
+                      { className: "flex flex-col items-center leading-tight" },
+                      a.default.createElement("span", { className: "flex items-center gap-2" }, a.default.createElement(ka, { size: 22, strokeWidth: 3 }), "Confirmer"),
+                      a.default.createElement("span", { className: "text-xs font-normal sm:text-sm" }, "La partie en cours sera \xE9cras\xE9e"),
+                    )
+                  : [a.default.createElement(ka, { key: "i", size: 22, strokeWidth: 3 }), " ", w ? "Nouvelle partie" : "Commencer le projet"],
               ),
             ),
               BTN = cLigne
                 ? a.default.createElement(
                     "div",
                     { className: "flex items-center justify-center gap-2.5 sm:gap-3" },
-                    a.default.createElement(SucBtn, null),
+                    a.default.createElement(SucBtn, { hauteur: cBtnH }),
                     ((mil) =>
                       mil.length > 1
                         ? a.default.createElement("div", { className: "flex flex-col items-stretch gap-2" }, ...mil)
                         : mil[0])([].concat(R1.props.children).filter(Boolean)),
-                    a.default.createElement(DecoBtn, null),
+                    a.default.createElement(DecoBtn, { hauteur: cBtnH }),
                   )
                 : a.default.createElement(
                     "div",
@@ -14195,7 +14204,7 @@ if (!window.React || !window.ReactDOM) {
                     ),
                   ),
                   // Boutons centrés sous les deux colonnes
-                  a.default.createElement("div", { ref: cBas, className: "flex w-full justify-center" }, BTN),
+                  a.default.createElement("div", { ref: cBas, className: "flex w-full justify-center", style: { marginTop: cEsp } }, BTN),
                 ]
               : [CAR, LBD, BTN];
           })(),
