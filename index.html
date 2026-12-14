@@ -2274,9 +2274,9 @@ if (!window.React || !window.ReactDOM) {
       d2 = 2,
       fe = [
         { id: "platine", nom: "M\xE9daille de platine", score: 9e3 },
-        { id: "or", nom: "M\xE9daille d'or", score: 8e3 },
-        { id: "argent", nom: "M\xE9daille d'argent", score: 7e3 },
-        { id: "bronze", nom: "M\xE9daille de bronze", score: 5e3 },
+        { id: "or", nom: "M\xE9daille d'or", score: 8500 },
+        { id: "argent", nom: "M\xE9daille d'argent", score: 7500 },
+        { id: "bronze", nom: "M\xE9daille de bronze", score: 6e3 },
       ],
       Lt = 340,
       Ct = 244,
@@ -11585,9 +11585,9 @@ if (!window.React || !window.ReactDOM) {
             ["Qualité", "parfaite dès 90 %, nulle à 30 % ou moins."],
             ["Coût", `chaque mission b.workchoc (${et(In)} €) fait baisser la note : −5 pour la 1re, −10 pour la 2e, −20 pour la 3e, −40 pour la 4e ; nulle dès la 5e. Zéro consultant, note parfaite.`],
             ["Go/no-go", `+${goPts} points pour un GO réussi, −${goPts} pour un GO raté, rien pour un NO-GO. Le GO réussit selon la qualité au go-live : 20 % de chances jusqu'à 40 % de qualité, puis 10 points de plus par tranche de 10 %, jusqu'à 80 % dès 90 % de qualité.`],
-            ["5 000 points", "médaille de bronze et une bise du patron."],
-            ["7 000 points", "médaille d'argent et 15 secondes de gloire dans l'intranet."],
-            ["8 000 points", "médaille d'or et ton visage gravé sur les murs de l'usine jusqu'à la fin des temps."],
+            ["6 000 points", "médaille de bronze et une bise du patron."],
+            ["7 500 points", "médaille d'argent et 15 secondes de gloire dans l'intranet."],
+            ["8 500 points", "médaille d'or et ton visage gravé sur les murs de l'usine jusqu'à la fin des temps."],
             ["9 000 points", "médaille de platine et une statue à ton effigie dans le hall de Divalife."],
           ],
         ],
@@ -12192,13 +12192,13 @@ if (!window.React || !window.ReactDOM) {
         { id: "ateliers", desc: "Accepter les ateliers PMO propos\xE9s en partie.", ic: "formateur", nom: "Ateliers PMO suivis", p: [10, 50, 100, 250], val: (f) => f.nAteliers || 0 },
         { id: "tickets", desc: "Traiter les tickets toi-m\xEAme au lieu de les passer \xE0 la TMA.", ic: "cambouis", nom: "Tickets trait\xE9s toi-m\xEAme", p: [25, 100, 250, 500], val: (f) => Math.max(0, (f.nTickets || 0) - (f.nTicketsTMA || 0)) },
         { id: "nuits", desc: "Travailler la nuit au lieu de dormir.", ic: "noctambule", nom: "Nuits travaill\xE9es", p: [50, 250, 1e3, 2500], val: (f) => Math.max(0, f.nightsWorked || 0) },
-        { id: "ors", desc: "Finir une partie avec au moins 8\u00A0000 points.", ic: "comex", nom: "M\xE9dailles d'or", p: [1, 5, 10, 25], val: (f, s) => (s >= 8e3 ? 1 : 0) },
+        { id: "ors", desc: "Finir une partie avec au moins 8\u00A0500 points.", ic: "comex", nom: "M\xE9dailles d'or", p: [1, 5, 10, 25], val: (f, s) => (s >= 8500 ? 1 : 0) },
         { id: "points", desc: "Cumuler des points de partie en partie.", ic: "legende", nom: "Points cumul\xE9s", p: [5e4, 25e4, 1e6, 25e5], val: (f, s) => Math.max(0, s || 0) },
       ],
       // Pièces : gagnées une fois par succès ou palier (selon sa rareté), et à chaque partie finie (selon la médaille)
       SUC_GAIN = { bronze: 50, argent: 150, or: 400, platine: 1e3 },
       // Pièces de fin de partie : de quoi remplir la boutique (64 500 pièces) en une centaine de parties régulières
-      SUC_PARTIE = (s) => (s >= 9e3 ? 400 : s >= 8e3 ? 300 : s >= 7e3 ? 200 : s >= 5e3 ? 100 : 50),
+      SUC_PARTIE = (s) => (s >= 9e3 ? 400 : s >= 8500 ? 300 : s >= 7500 ? 200 : s >= 6e3 ? 100 : 50),
       SUC_RECORD = 100,
 
       sucPalId = (c, n) => `c-${c.id}-${n + 1}`,
@@ -12320,7 +12320,7 @@ if (!window.React || !window.ReactDOM) {
             nv = [],
             av = sucPieces(st),
             now = new Date().toISOString();
-          hid && (st.heros[hid] = { f: 1, o: (st.heros[hid] && st.heros[hid].o) || sc >= 8e3 ? 1 : 0 });
+          hid && (st.heros[hid] = { f: 1, o: (st.heros[hid] && st.heros[hid].o) || sc >= 8500 ? 1 : 0 });
           for (let d of SUC)
             if (!st.ok[d.id])
               try {
@@ -14452,7 +14452,7 @@ if (!window.React || !window.ReactDOM) {
       let h = a.default.createElement,
         r = C2(t),
         k = 5e3 / 150,
-        P = [["Score", t.score, t.score >= 9e3 ? "#9FD8EA" : t.score >= 8e3 ? "#FACC15" : t.score >= 7e3 ? "#CBD5E1" : t.score >= 5e3 ? "#FDBA74" : "#94A3B8"]],
+        P = [["Score", t.score, t.score >= 9e3 ? "#9FD8EA" : t.score >= 8500 ? "#FACC15" : t.score >= 7500 ? "#CBD5E1" : t.score >= 6e3 ? "#FDBA74" : "#94A3B8"]],
         cv = (() => {
           let m = new Map();
           for (let V of t.curve || [])
@@ -14692,15 +14692,15 @@ if (!window.React || !window.ReactDOM) {
         w = t.score;
       (w >= 9e3
         ? (b = `Du jamais vu ! Le Comex se l\xE8ve pour applaudir : ${F} entre dans la l\xE9gende de Divalife.`)
-        : w >= 8e3
+        : w >= 8500
           ? (b = `Lancement parfait ! ${F} est promu Directeur ERP chez Divalife !`)
-          : w >= 7500
+          : w >= 8e3
             ? (b = `Tr\xE8s beau go-live : le Comex f\xE9licite ${F} et lui accorde une prime.`)
-            : w >= 7e3
+            : w >= 7500
               ? (b = `Projet solide, le Comex est satisfait. ${F} garde la main pour le prochain lot.`)
-              : w >= 5e3
+              : w >= 6e3
                 ? (b = "JDE est d\xE9ploy\xE9 de justesse, le Comex h\xE9site encore\u2026")
-                : w >= 2500
+                : w >= 3e3
                   ? (b = `Le Comex est d\xE9\xE7u : ${F} est convoqu\xE9 pour un \xAB point de recadrage \xBB.`)
                   : (b = `JDE tourne, mais le Comex range gentiment ${F} dans un placard.`),
         t.cout >= 5 * In && (b += " Et la facture b.workchoc a fait bondir le DAF."),
