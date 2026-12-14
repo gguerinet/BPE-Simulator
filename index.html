@@ -5737,6 +5737,7 @@ if (!window.React || !window.ReactDOM) {
 /* Encarts héros, date, coût et qualité (téléphone) : pseudo et valeurs centrés entre l'icône et le bord droit */
 /* Écrans très étroits : l'icône du bouton b.workchoc (moins de 340 px) et la batterie de l'énergie (moins de 300 px)
    laissent la place au texte, qui sinon sortait de son encart (« b.workchoc », « 100% ») */
+@media (max-width:419px){.jde-avc-mot{display:none!important;}}
 @media (max-width:339px){.jde-bw-ico{display:none!important;}}
 @media (max-width:299px){.jde-batterie{display:none!important;}}
 @media (max-width:639px){[data-tuto=date]>span.font-bold,[data-tuto=cout]>span.font-bold,[data-tuto=qualite]>span.font-bold{flex:1 1 auto;text-align:center;}[data-tuto=hero]>span{flex:1 1 auto;align-items:center;text-align:center;}}
@@ -10236,8 +10237,8 @@ if (!window.React || !window.ReactDOM) {
               a.default.createElement(
                 "span",
                 { className: "min-w-0 truncate" },
-                a.default.createElement("span", { className: "text-[#FACC15]" }, "Avancement"),
-                " \xB7 ",
+                // Sur petit écran, seul le nom de la phase reste (il était coupé derrière « Avancement · »)
+                a.default.createElement("span", { className: "jde-avc-mot" }, a.default.createElement("span", { className: "text-[#FACC15]" }, "Avancement"), " \xB7 "),
                 v2(Z.puMax / 1e3),
               ),
               a.default.createElement(
