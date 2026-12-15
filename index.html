@@ -13921,7 +13921,7 @@ if (!window.React || !window.ReactDOM) {
           rang = deux ? lg - 24 - 96 - 380 : lg * (pay ? 0.8 : 1) - 24,
           maxS = Math.max(3, Math.min(12, Math.floor(deux ? rang / 96 : (rang - 2 * 64 - 4 * 24) / (32 * (pay ? 2.2 : 1.9))))),
           minS = Math.min(maxS, pay ? 3 : window.innerWidth >= 1024 ? 5 : 4);
-        // en deux colonnes, le carrousel peut grandir sans rien pousser tant qu'il reste moins haut que la fiche + le classement
+        // en deux colonnes, le carrousel (flèches comprises) ne dépasse pas la hauteur de la fiche + du classement
         let dr = deux && cDroite.current,
           libre = dr && dr.nextElementSibling ? dr.nextElementSibling.getBoundingClientRect().height + 14 * cZoom(window.innerWidth, window.innerHeight) - (dr.firstElementChild || dr).getBoundingClientRect().height : 0;
         let cle = window.innerWidth + "x" + window.innerHeight,
@@ -13937,7 +13937,7 @@ if (!window.React || !window.ReactDOM) {
             ? maxS
             : used > dispo && cSc > minS && (!dr || libre < 0)
               ? cSc - 1
-              : (used + pas <= dispo || (pas <= libre && used <= dispo)) && cSc < maxS && cSc + 1 <= bl.s
+              : (dr ? pas <= libre : used + pas <= dispo) && cSc < maxS && cSc + 1 <= bl.s
                 ? cSc + 1
                 : cSc;
         nv !== cSc && cPeut() && (nv < cSc && (bl.s = nv), setCSc(nv));
@@ -14351,7 +14351,8 @@ if (!window.React || !window.ReactDOM) {
                     { className: "mx-auto flex w-full items-stretch justify-center", style: { gap: 96 } },
                     a.default.createElement(
                       "div",
-                      { className: "flex flex-col items-center justify-center gap-2.5 sm:gap-3", ref: cDroite, style: { flex: "0 1 auto", minWidth: 0 } },
+                      // carrousel calé en bas : le bas des flèches jaunes est aligné sur le bas du classement
+                      { className: "flex flex-col items-center justify-end gap-2.5 sm:gap-3", ref: cDroite, style: { flex: "0 1 auto", minWidth: 0 } },
                       CAR,
                     ),
                     a.default.createElement(
