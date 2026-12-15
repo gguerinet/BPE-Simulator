@@ -5683,8 +5683,10 @@ if (!window.React || !window.ReactDOM) {
   .jde-rapport-pied .jde-btn{padding-top:2px!important;padding-bottom:2px!important;font-size:15px!important;}
 }
 @media (orientation: landscape) and (max-height: 520px){
-  /* actions en colonne à droite, alignées sur le panneau de l'avancement : trois boutons de même hauteur, plus larges */
-  .jde-barre{left:auto!important;right:12px!important;width:clamp(160px,21vw,210px);top:calc(var(--jde-ht,0px) + 8px)!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(3,minmax(0,1fr));align-content:stretch;gap:10px!important;padding:0 4px 4px 0!important;overflow:hidden;}
+  /* actions en colonne à droite, alignées sur le panneau de l'avancement : trois boutons de même hauteur répartis à égale distance sur toute la hauteur, plus larges */
+  /* l'avancement s'arrête avant la colonne des actions, qui démarre ainsi juste sous la barre du haut */
+  .jde-avc-wrap{padding-right:calc(clamp(160px,21vw,210px) + 24px)!important;}
+  .jde-barre{left:auto!important;right:12px!important;width:clamp(160px,21vw,210px);top:calc(var(--jde-hud,0px) + 8px)!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(3,minmax(0,50px));align-content:space-between;gap:10px!important;padding:0 4px 4px 0!important;overflow:hidden;}
   .jde-barre .jde-btn{min-width:0!important;min-height:0!important;height:100%;padding:4px 6px!important;gap:1px!important;overflow:hidden;}
   .jde-barre .jde-btn span{font-size:12px!important;line-height:1.2!important;}
   .jde-barre .jde-btn>span:first-child,.jde-barre .jde-btn>span:first-child span{font-size:15px!important;white-space:normal!important;text-align:center;justify-content:center;}
@@ -5705,6 +5707,17 @@ if (!window.React || !window.ReactDOM) {
   .jde-2col>*{grid-column:1;}
   .jde-2col>.jde-droite{grid-column:2;grid-row:1 / -1;margin-top:0!important;}
   .jde-2col>.jde-droite>:first-child{margin-top:0!important;}
+}
+/* Téléphone couché dans Safari (barres d'onglets affichées, ~310 px utiles) : Pause et Paramètres encore plus serrés */
+@media (orientation: landscape) and (max-height: 360px){
+  .jde-pause{padding:6px 10px!important;}
+  .jde-pause .text-3xl{font-size:18px!important;}
+  .jde-pause .jde-btn{padding-top:2px!important;padding-bottom:2px!important;min-height:0!important;font-size:14px!important;line-height:1.15!important;}
+  .jde-pause .jde-btn svg{width:16px!important;height:16px!important;}
+  .jde-pause .gap-2.5{gap:5px!important;}
+  .jde-pause .mt-3{margin-top:4px!important;}
+  .fixed.inset-0[class*="bg-[#0B1B2B]"],.fixed.inset-0[class*="bg-black/"],.jde-voile{padding-top:max(6px,env(safe-area-inset-top,0px))!important;padding-bottom:max(6px,env(safe-area-inset-bottom,0px))!important;}
+  .jde-pause{max-height:calc(100dvh - max(6px,env(safe-area-inset-top,0px)) - max(6px,env(safe-area-inset-bottom,0px)))!important;}
 }
 /* Rapport Comex : 3 colonnes dès 1024 px, le graphique des indicateurs reste dans sa colonne de droite */
 @media (width >= 64rem){.jde-rapport{grid-template-columns:1.15fr 1fr 1fr}}
@@ -8267,6 +8280,9 @@ if (!window.React || !window.ReactDOM) {
                 H0 = Hh.current ? Hh.current.offsetHeight : 0,
                 j = e.clientWidth - (pays && Pr.current ? Pr.current.offsetWidth : 0);
               document.documentElement.style.setProperty("--jde-ht", H0 + "px");
+              // bas de la seule barre du haut (sans l'avancement) : en paysage peu haut, les actions démarrent juste dessous
+              let hud = Hh.current && Hh.current.querySelector(".jde-hud");
+              document.documentElement.style.setProperty("--jde-hud", (hud ? hud.offsetTop + hud.offsetHeight : H0) + "px");
               let
                 T = Math.max(40, e.clientHeight - M - H0),
                 G = window.devicePixelRatio || 1,
