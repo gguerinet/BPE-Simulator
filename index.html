@@ -13927,7 +13927,14 @@ if (!window.React || !window.ReactDOM) {
         // en deux colonnes, le carrousel peut grandir sans rien pousser tant qu'il reste moins haut que la fiche + le classement
         let dr = deux && cDroite.current,
           libre = dr && dr.nextElementSibling ? dr.nextElementSibling.getBoundingClientRect().height + 14 * cZoom(window.innerWidth, window.innerHeight) - (dr.firstElementChild || dr).getBoundingClientRect().height : 0;
-        cSc > maxS ? setCSc(maxS) : used > dispo && cSc > minS && (!dr || libre < 0) ? setCSc(cSc - 1) : (used + pas <= dispo || (pas <= libre && used <= dispo)) && cSc < maxS && setCSc(cSc + 1);
+        let cle = window.innerWidth + "x" + window.innerHeight,
+          bl = cBloque.current;
+        bl.k !== cle && ((bl.k = cle), (bl.s = 99));
+        cSc > maxS
+          ? setCSc(maxS)
+          : used > dispo && cSc > minS && (!dr || libre < 0)
+            ? ((bl.s = cSc - 1), setCSc(cSc - 1))
+            : (used + pas <= dispo || (pas <= libre && used <= dispo)) && cSc < maxS && cSc + 1 <= bl.s && setCSc(cSc + 1);
       }, [cSc, cTick]);
       (0, a.useLayoutEffect)(() => {
         let dr = cDroite.current,
@@ -13964,7 +13971,9 @@ if (!window.React || !window.ReactDOM) {
           let n2 = (((cIdx + dl) % Ca.length) + Ca.length) % Ca.length;
           (vt.menu(!0), vt.choisir(n2), vt.bruitHeros(Ca[n2].id), p(Ca[n2].id), setNvConf(!1));
         },
-        cSw = (0, a.useRef)(null);
+        cSw = (0, a.useRef)(null),
+        // Anti-oscillation : après un rétrécissement, pas de regrossissement tant que la taille de l'écran ne change pas
+        cBloque = (0, a.useRef)({ k: "", s: 99 });
       (0, a.useEffect)(() => {
         let kd = (e) => {
           if (o || psOuvert || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -15503,7 +15512,35 @@ if (!window.React || !window.ReactDOM) {
           }),
       );
     }
-    (0, Ri.createRoot)(document.getElementById("root")).render(Ji.default.createElement(Ae));
+    // Filet de sécurité : en cas d'erreur d'affichage, un message et un bouton pour recharger au lieu d'un écran vide
+    class Filet extends Ji.default.Component {
+      constructor(pr) {
+        (super(pr), (this.state = { err: null }));
+      }
+      static getDerivedStateFromError(err) {
+        return { err };
+      }
+      componentDidCatch(err) {
+        try {
+          console.error("BPE Simulator :", err);
+        } catch {}
+      }
+      render() {
+        let e = this.state.err,
+          h = Ji.default.createElement;
+        return e
+          ? h(
+              "div",
+              { role: "alert", style: { minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: 24, color: "#fff", textAlign: "center", fontFamily: "'Space Mono', monospace" } },
+              h("div", { style: { fontSize: 22, fontWeight: 700 } }, "Oups, l'affichage a plant\xE9."),
+              h("div", { style: { fontSize: 14, opacity: 0.85 } }, "Ta partie et tes records sont conserv\xE9s."),
+              h("button", { type: "button", onClick: () => location.reload(), style: { background: "#FACC15", color: "#1B1B2F", border: "3px solid #1B1B2F", padding: "8px 18px", fontWeight: 700, cursor: "pointer" } }, "Recharger"),
+              h("code", { style: { fontSize: 11, opacity: 0.6, maxWidth: 600, wordBreak: "break-word" } }, String((e && e.message) || e).slice(0, 300)),
+            )
+          : this.props.children;
+      }
+    }
+    (0, Ri.createRoot)(document.getElementById("root")).render(Ji.default.createElement(Filet, null, Ji.default.createElement(Ae)));
   })();
 }
 </script>
