@@ -12666,27 +12666,41 @@ if (!window.React || !window.ReactDOM) {
           "div",
           {
             // En-tête jaune (comme les boutons et l'étiquette « Atout ») : le bleu reste réservé au cadre « BPE Simulator »
-            className: "flex items-center justify-between gap-2 border-b-[3px] bg-[#FACC15] px-2 py-1 font-bold",
+            className: "flex items-stretch justify-between border-b-[3px] bg-[#FACC15] font-bold",
             style: { borderColor: W, color: W },
+            role: hId ? "group" : void 0,
+            "aria-label": hId ? "Classement" : void 0,
           },
-          a.default.createElement(
-            "span",
-            { className: "flex min-w-0 items-center gap-1.5" },
-            a.default.createElement(Xa, { size: 16 }),
-            a.default.createElement("span", { className: "truncate" }, parH ? `Classement \xB7 ${hNom}` : "Classement g\xE9n\xE9ral"),
-          ),
-          hId &&
+          !hId &&
             a.default.createElement(
-              "button",
-              {
-                type: "button",
-                onClick: () => setTous((x) => !x),
-                className: "shrink-0 text-[12px] font-normal underline sm:text-[13px]",
-                style: { fontFamily: Yr, background: "transparent", color: W },
-                title: parH ? "Voir le classement de tous les h\xE9ros" : `Voir le classement de ${(Ca.find((f) => f.id === hId) || {}).nom || ""}`,
-              },
-              parH ? (gen ? "◂ Général" : "Tous ▸") : gen ? `${(Ca.find((f) => f.id === hId) || {}).nom || ""} ▸` : `◂ ${(Ca.find((f) => f.id === hId) || {}).nom || ""}`,
+              "span",
+              { className: "flex min-w-0 items-center gap-1.5 px-2 py-1" },
+              a.default.createElement(Xa, { size: 16 }),
+              a.default.createElement("span", { className: "truncate" }, "Classement g\xE9n\xE9ral"),
             ),
+          // Deux onglets : classement général | classement du héros affiché (cibles de 44 px)
+          hId && a.default.createElement("span", { className: "flex shrink-0 items-center px-2", "aria-hidden": "true" }, a.default.createElement(Xa, { size: 16 })),
+          ...(hId
+            ? [
+                [!parH, "Classement g\xE9n\xE9ral", "G\xE9n\xE9ral", () => setTous(!0)],
+                [parH, `Classement de ${(Ca.find((f) => f.id === hId) || {}).nom || ""}`, (Ca.find((f) => f.id === hId) || {}).nom || "", () => setTous(!1)],
+              ].map(([act, tit, txt, fn], n2) =>
+                a.default.createElement(
+                  "button",
+                  {
+                    key: n2,
+                    type: "button",
+                    onClick: fn,
+                    "aria-pressed": act ? "true" : "false",
+                    title: tit,
+                    // onglet affiché : jaune (dans la continuité de l'en-tête) ; l'autre : éteint
+                    className: "jde-btn flex min-w-0 flex-1 items-center justify-center px-2 text-[14px] sm:text-[15px] " + (act ? "font-bold" : "font-normal"),
+                    style: { minHeight: 44, borderLeft: `3px solid ${W}`, background: act ? "#FACC15" : "#334155", color: act ? W : "#CBD5E1", boxShadow: "none" },
+                  },
+                  a.default.createElement("span", { className: "truncate" }, txt),
+                ),
+              )
+            : []),
         ),
         a.default.createElement(
           "div",
@@ -13072,19 +13086,30 @@ if (!window.React || !window.ReactDOM) {
       );
     }
     // Accueil : solde de pièces, affiché en haut à côté du pseudo (c'est un avoir du joueur, pas du bouton Succès)
-    function SoldeBadge() {
+    // « boutique » : le compteur, libellé, ouvre la Boutique (où les pièces se dépensent)
+    function SoldeBadge({ boutique: bq, libelle: lb } = {}) {
       let st = useSucces(),
-        n = sucSolde(st);
+        n = sucSolde(st),
+        [ouv, setOuv] = (0, a.useState)(!1),
+        lib = `pi\xE8ce${n > 1 ? "s" : ""}`;
       return a.default.createElement(
-        "span",
-        {
-          className: "flex shrink-0 items-center gap-1 px-1 py-1 text-lg font-bold",
-          style: { color: "#FACC15", fontFamily: Yr, textShadow: `2px 2px 0 ${W}` },
-          title: "Pi\xE8ces gagn\xE9es",
-          "aria-label": `${n} pi\xE8ce${n > 1 ? "s" : ""}`,
-        },
-        a.default.createElement(Piece, { taille: 18 }),
-        et(n),
+        a.default.Fragment,
+        null,
+        a.default.createElement(
+          bq ? "button" : "span",
+          {
+            type: bq ? "button" : void 0,
+            onClick: bq ? () => setOuv(!0) : void 0,
+            className: "flex shrink-0 items-center gap-1 px-1 py-1 text-lg font-bold" + (bq ? " jde-solde" : ""),
+            style: { color: "#FACC15", fontFamily: Yr, textShadow: `2px 2px 0 ${W}`, background: "transparent", minHeight: bq ? 34 : void 0 },
+            title: bq ? "Pi\xE8ces gagn\xE9es avec les succ\xE8s : ouvrir la Boutique" : "Pi\xE8ces gagn\xE9es",
+            "aria-label": bq ? `${n} ${lib}. Ouvrir la Boutique` : `${n} ${lib}`,
+          },
+          a.default.createElement(Piece, { taille: 18 }),
+          et(n),
+          bq && lb && a.default.createElement("span", { className: "text-[13px] font-normal", style: { textShadow: "none", color: "#FDE68A" } }, lib),
+        ),
+        ouv && a.default.createElement(DecoBoutique, { onClose: () => setOuv(!1) }),
       );
     }
     // Accueil : bouton « Succès n/20 » qui ouvre la grille
@@ -14130,13 +14155,19 @@ if (!window.React || !window.ReactDOM) {
                 onClick: () => setPsOuvert(!0),
                 title: "Modifier le pseudo",
                 "aria-label": `Pseudo : ${psv || "aucun"}. Modifier le pseudo`,
-                className: "jde-btn flex min-w-0 items-center gap-1.5 border-[3px] bg-[#FACC15] px-2 py-1 font-bold",
+                className: "jde-btn flex min-w-0 items-center gap-1.5 border-[3px] bg-[#FACC15] py-1 pl-1 pr-2 font-bold",
                 style: { borderColor: W, color: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr, maxWidth: "100%" },
               },
+              // tête du héros choisi : le bouton se lit comme « toi », pas comme une étiquette
+              a.default.createElement(
+                "span",
+                { className: "flex shrink-0 items-center justify-center overflow-hidden border-2 bg-[#FFE8D2]", "aria-hidden": "true", style: { borderColor: W, width: cVw < 360 ? 20 : 24, height: cVw < 360 ? 20 : 24 } },
+                a.default.createElement(ta, { look: B.look, pose: { kind: "stand", mood: "neutral" }, crop: [3, 1, 20, 20], scale: 1 }),
+              ),
               a.default.createElement("span", { className: "truncate" }, psv || "—"),
-              a.default.createElement("span", { className: "shrink-0", "aria-hidden": "true" }, "\u270E"),
+              (cTitLigne ? cVw / cZ >= 1000 : cVw >= 360) && a.default.createElement("span", { className: "shrink-0", "aria-hidden": "true" }, "\u270E"),
             ),
-            a.default.createElement(SoldeBadge, null),
+            a.default.createElement(SoldeBadge, { boutique: !0, libelle: cTitLigne ? cVw / cZ >= 1000 : cVw >= 360 }),
             ),
             cTitLigne ? cTitreEl() : a.default.createElement("div", { className: "flex-1" }),
             a.default.createElement(

@@ -1,4 +1,4 @@
-// Captures de toutes les fenêtres de l'accueil (bienvenue, pseudo, code, règles, paramètres, succès, boutique, classement, mentions, tutoriel) sur 12 tailles d'écran
+// Captures de toutes les fenêtres de l'accueil (bienvenue, pseudo, code, règles, paramètres, succès, boutique, onglet du classement, compteur de pièces, mentions, tutoriel) sur 12 tailles d'écran
 // Usage : node ecrans.js [tailles] [fenêtres]   ex. node ecrans.js p320,land accueil,parametres
 const { chromium } = require('playwright');
 const { open } = require('./harness');
@@ -49,7 +49,8 @@ const STEPS = {
   parametres: { go: async (p) => { await p.getByRole('button', { name: 'Paramètres' }).first().click(); } },
   succes: { go: async (p) => { await p.getByRole('button', { name: 'Succès' }).last().click(); } },
   boutique: { go: async (p) => { await p.getByRole('button', { name: 'Boutique' }).last().click(); } },
-  tous: { go: async (p) => { await p.getByRole('button', { name: /Tous|▸/ }).first().click(); } },
+  tous: { go: async (p) => { await p.getByRole('group', { name: 'Classement' }).locator('button[aria-pressed="false"]').first().click(); } },
+  pieces: { go: async (p) => { await p.getByRole('button', { name: /Ouvrir la Boutique/ }).first().click(); } },
   mentions: { go: async (p) => { await p.getByText('Mentions légales').first().click(); } },
   tuto: { vierge: true, pseudo: true, go: async (p) => { await p.getByRole('button', { name: 'Commencer le projet' }).click(); } },
 };
