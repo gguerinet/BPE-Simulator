@@ -5,7 +5,7 @@ const { open } = require('./harness');
 const fs = require('fs');
 const OUT = process.env.OUT || __dirname + '/travail/ecrans';
 fs.mkdirSync(OUT, { recursive: true });
-const ALL = { p320: [320, 568], p360: [360, 640], p390s: [390, 664], p412: [412, 915], lse: [667, 375], l600: [600, 420], land: [844, 390], l800: [800, 600], l932: [932, 430], tab: [768, 1024], tabL: [1024, 768], lap: [1366, 768], mac: [1440, 900], hd: [1920, 1080], qhd: [2560, 1440] };
+const ALL = { p320: [320, 568], p360: [360, 640], p390s: [390, 664], p412: [412, 915], lse: [667, 375], l600: [600, 420], land: [844, 390], l800: [800, 600], l932: [932, 430], tab: [768, 1024], tabL: [1024, 768], lap: [1366, 768], mac: [1440, 900], hd: [1920, 1080], qhd: [2560, 1440], plein: [1858, 1045] };
 const only = (process.argv[2] || Object.keys(ALL).join(',')).split(',');
 const steps = (process.argv[3] || '').split(',').filter(Boolean);
 const PS = ['Alexia', 'Ele du Sud', 'Bob', 'Zoé la Terrible', 'Maximilien-Alexandre', 'Kiki', 'Léo', 'Nina', 'Tom', 'Paulo', 'Capture', 'Ana'];
