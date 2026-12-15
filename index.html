@@ -5720,6 +5720,8 @@ if (!window.React || !window.ReactDOM) {
 /* Fiche du héros : coupure de lignes ordinaire. Safari (iPhone) raccourcit fortement les lignes avec « pretty »,
    ce qui laissait de larges bandes vides sur les côtés */
 .jde-fiche,.jde-fiche *{text-wrap:wrap!important;}
+/* flèches du carrousel : petites à l'œil, mais zone de toucher agrandie tout autour */
+.jde-fleche::after{content:"";position:absolute;inset:-6px;}
 [role=dialog][tabindex="-1"]:focus{outline:none;}
 .jde-touche{display:none;}@media (min-width:640px){.jde-touche{display:inline-block;}}
 /* Encarts héros, date, coût et qualité (téléphone) : pseudo et valeurs centrés entre l'icône et le bord droit */
@@ -11897,7 +11899,7 @@ if (!window.React || !window.ReactDOM) {
               mt,
               // relecture des règles : même bouton vert « Fermer » que la fenêtre Paramètres
               r === "Fermer"
-                ? { bg: "#22C55E", fg: W, onClick: t, className: "flex items-center justify-center gap-2 px-3 py-2 text-lg" }
+                ? { bg: "#22C55E", fg: W, onClick: t, className: "flex w-full items-center justify-center gap-2 px-3 py-2 text-lg" }
                 : { bg: "#F97316", fg: W, onClick: t, className: "flex items-center gap-2 px-5 py-2 text-lg sm:text-2xl" },
               r !== "Fermer" && a.default.createElement(ka, { size: 22, strokeWidth: 3 }),
               r !== "Fermer" && " ",
@@ -14018,7 +14020,7 @@ if (!window.React || !window.ReactDOM) {
         cMarge = 8,
         // titre dans la barre du haut : deux colonnes, ou téléphone en paysage (gagne une ligne de hauteur)
         cTitLigne = cDeux || (cPay && cVh / cZ < 560 && cVw / cZ >= 640),
-        cFleche = (0, a.useMemo)(() => (typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches ? { width: 46, height: 44 } : { width: 40, height: 34 }), []),
+        cFleche = (0, a.useMemo)(() => (typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches ? { width: 36, height: 32 } : { width: 32, height: 28 }), []),
         cTitre = Math.round(Math.max(24, Math.min((cVw / cZ) * 0.055, (cVh / cZ) * (cPay ? 0.065 : 0.09), 88))),
         // commandes du haut (pseudo, plein écran, règles, paramètres) : 60 % de la hauteur de l'encart « BPE Simulator »
         // (titre sur une ligne : police × 1,25 + 16 px de marges et bordures), jamais moins de 34 px
@@ -14299,7 +14301,7 @@ if (!window.React || !window.ReactDOM) {
             a.default.createElement(
               "div",
               { className: "flex items-center", "data-nosnd": "1", style: { gap: 14 } },
-              a.default.createElement(mt, { bg: "#FACC15", fg: W, onClick: () => cAller(-1), title: "H\xE9ros pr\xE9c\xE9dent (\u2190)", className: "flex items-center justify-center p-0 text-xl", style: cFleche }, "\u2039"),
+              a.default.createElement(mt, { bg: "#FACC15", fg: W, onClick: () => cAller(-1), title: "H\xE9ros pr\xE9c\xE9dent (\u2190)", className: "jde-fleche relative flex items-center justify-center p-0 text-base", style: cFleche }, "\u2039"),
             // téléphone en paysage étroit : nom et rôle entre les flèches, au-dessus des carrés, pour tenir au-dessus des boutons
             ((pts) =>
               !cDeux && cTitLigne
@@ -14331,7 +14333,7 @@ if (!window.React || !window.ReactDOM) {
                 }),
               ),
             )),
-              a.default.createElement(mt, { bg: "#FACC15", fg: W, onClick: () => cAller(1), title: "H\xE9ros suivant (\u2192)", className: "flex items-center justify-center p-0 text-xl", style: cFleche }, "\u203A"),
+              a.default.createElement(mt, { bg: "#FACC15", fg: W, onClick: () => cAller(1), title: "H\xE9ros suivant (\u2192)", className: "jde-fleche relative flex items-center justify-center p-0 text-base", style: cFleche }, "\u203A"),
             ),
             !cDeux && FICHE,
           ),
