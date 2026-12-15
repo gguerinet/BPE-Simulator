@@ -2762,7 +2762,7 @@ if (!window.React || !window.ReactDOM) {
         {
           id: "gabriel",
           nom: "Gabriel",
-          role: "Le cliqueur fou",
+          role: "Fou du clic",
           pitch: "A d\xE9pass\xE9 le statut de touriste, la quantit\xE9 a fini par devenir la qualit\xE9.",
           atout: "Flash",
           atoutTxt: "Caf\xE9s plus efficaces : +8 % d\u2019\xE9nergie au lieu de +5 %",
@@ -13633,7 +13633,6 @@ if (!window.React || !window.ReactDOM) {
     // Crédits du jeu (paramètres de l'accueil)
     var CREDITS = [
       ["Conception et d\xE9veloppement", "Gabriel Gu\xE9rinet"],
-      ["Personnages", "L'\xE9quipe BPE : Fran\xE7ois, Gabriel, Hugues et Samuel"],
       ["Graphismes", "Pixel art dessin\xE9 pour le jeu"],
       ["Musique et sons", "\xAB Pause caf\xE9 \xBB et \xAB Ticket urgent \xBB, compos\xE9s pour le jeu et jou\xE9s en direct par ton navigateur"],
       ["Aide au d\xE9veloppement", "Claude (Anthropic)"],
@@ -13922,7 +13921,7 @@ if (!window.React || !window.ReactDOM) {
           pas = (51 + 3) * cZoom(window.innerWidth, window.innerHeight),
           lg = Math.min(out.clientWidth, window.innerWidth) / cZoom(window.innerWidth, window.innerHeight),
           // en deux colonnes, la colonne des héros prend la largeur laissée par le classement (380 px au plus) et l'écart de 32 px
-          rang = deux ? lg - 24 - 32 - 380 : lg * (pay ? 0.8 : 1) - 24,
+          rang = deux ? Math.min(lg - 24, 1180) - 32 - 380 : lg * (pay ? 0.8 : 1) - 24,
           maxS = Math.max(3, Math.min(12, Math.floor((rang - 2 * 64 - 4 * 24) / (32 * (pay ? 2.2 : 1.9))))),
           minS = Math.min(maxS, pay ? 3 : window.innerWidth >= 1024 ? 5 : 4);
         cSc > maxS ? setCSc(maxS) : used > dispo && cSc > minS ? setCSc(cSc - 1) : used + pas <= dispo && cSc < maxS && setCSc(cSc + 1);
@@ -14295,7 +14294,7 @@ if (!window.React || !window.ReactDOM) {
                   a.default.createElement(
                     "div",
                     // Carrousel à gauche ; à droite, la fiche du héros puis son classement, étiré jusqu'en bas du carrousel
-                    { className: "flex w-full items-stretch justify-center", style: { gap: 32 } },
+                    { className: "mx-auto flex w-full items-stretch justify-center", style: { gap: 32, maxWidth: 1180 } },
                     a.default.createElement(
                       "div",
                       { className: "flex flex-col items-center justify-center gap-2.5 sm:gap-3", ref: cDroite, style: { flex: "1 1 0", minWidth: 0 } },
@@ -14341,7 +14340,7 @@ if (!window.React || !window.ReactDOM) {
                   ["H\xE9bergement", "GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, \xC9tats-Unis) ; classement en ligne : Supabase, Inc."],
                   [
                     "Donn\xE9es",
-                    "Le classement et le code joueur conservent ton pseudo, tes scores et ta progression (records, succ\xE8s, pi\xE8ces, objets de la boutique, pr\xE9f\xE9rences), li\xE9s \xE0 un identifiant tir\xE9 au hasard. Ni nom, ni e-mail, ni cookie publicitaire, ni mesure d'audience, ni service tiers. Le reste ne quitte pas ton navigateur.",
+                    "Le classement et le code joueur conservent ton pseudo, tes scores et ta progression (records, succ\xE8s, pi\xE8ces, objets de la boutique, pr\xE9f\xE9rences), li\xE9s \xE0 un identifiant unique. Ni nom, ni e-mail, ni cookie publicitaire, ni mesure d'audience, ni service tiers. Le reste ne quitte pas ton navigateur.",
                   ],
                   ["Tes droits", "Suppression de tes donn\xE9es sur simple demande par e-mail."],
                 ].map(([t2, x], k) =>
