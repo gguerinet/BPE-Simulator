@@ -11266,7 +11266,7 @@ if (!window.React || !window.ReactDOM) {
           ),
         P &&
           Q &&
-          a.default.createElement(Gi, { onClose: () => I(!1), bouton: "Retour", detail: !0 }),
+          a.default.createElement(Gi, { onClose: () => I(!1), bouton: "Fermer", detail: !0 }),
         tuO &&
           a.default.createElement(TutoOffre, {
             onOui: (e) => (e && Tr("bpe-simulator-tuto-off", !0), tuStart()),
@@ -11957,14 +11957,12 @@ if (!window.React || !window.ReactDOM) {
             },
             a.default.createElement(
               mt,
-              {
-                bg: "#F97316",
-                fg: W,
-                onClick: t,
-                className: "flex items-center gap-2 px-5 py-2 text-lg sm:text-2xl",
-              },
-              a.default.createElement(ka, { size: 22, strokeWidth: 3 }),
-              " ",
+              // relecture des règles : même bouton vert « Fermer » que la fenêtre Paramètres
+              r === "Fermer"
+                ? { bg: "#22C55E", fg: W, onClick: t, className: "flex items-center justify-center gap-2 px-3 py-2 text-lg" }
+                : { bg: "#F97316", fg: W, onClick: t, className: "flex items-center gap-2 px-5 py-2 text-lg sm:text-2xl" },
+              r !== "Fermer" && a.default.createElement(ka, { size: 22, strokeWidth: 3 }),
+              r !== "Fermer" && " ",
               r,
             ),
           ),
@@ -13108,11 +13106,11 @@ if (!window.React || !window.ReactDOM) {
         "span",
         {
           className: "flex shrink-0 items-center gap-1 px-1 py-1 text-lg font-bold",
-          style: { color: "#FACC15", fontFamily: Yr, textShadow: `2px 2px 0 ${W}`, fontSize: tb >= 48 ? 24 : tb >= 40 ? 20 : undefined },
+          style: { color: "#FACC15", fontFamily: Yr, textShadow: `2px 2px 0 ${W}`, fontSize: tb >= 56 ? 28 : tb >= 44 ? 22 : undefined },
           title: "Pi\xE8ces gagn\xE9es",
           "aria-label": `${n} pi\xE8ce${n > 1 ? "s" : ""}`,
         },
-        a.default.createElement(Piece, { taille: tb >= 48 ? 24 : tb >= 40 ? 20 : 18 }),
+        a.default.createElement(Piece, { taille: tb >= 56 ? 28 : tb >= 44 ? 22 : 18 }),
         et(n),
       );
     }
@@ -14071,8 +14069,8 @@ if (!window.React || !window.ReactDOM) {
         // titre dans la barre du haut : deux colonnes, ou téléphone en paysage (gagne une ligne de hauteur)
         cTitLigne = cDeux || (cPay && cVh / cZ < 560 && cVw / cZ >= 640),
         // commandes du haut (pseudo, plein écran, règles, paramètres) : plus grandes sur les grands écrans ;
-        // titre sur la même ligne en dessous de 1000 px : on garde la taille normale pour ne pas tronquer le pseudo
-        cHautT = cVw / cZ >= 1000 && cVh / cZ >= 700 ? 48 : cVw / cZ >= 700 && cVh / cZ >= 600 && !cTitLigne ? 40 : 34,
+        // titre sur la même ligne : paliers plus larges pour ne pas tronquer le pseudo
+        cHautT = cVw / cZ >= (cTitLigne ? 1200 : 1000) && cVh / cZ >= 700 ? 56 : cVw / cZ >= (cTitLigne ? 1000 : 700) && cVh / cZ >= 600 ? 44 : 34,
         cFleche = (0, a.useMemo)(() => (typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches ? { width: 46, height: 44 } : { width: 40, height: 34 }), []),
         cTitre = Math.round(Math.max(24, Math.min((cVw / cZ) * 0.055, (cVh / cZ) * (cPay ? 0.065 : 0.09), 88))),
         cIdx = Math.max(0, Ca.findIndex((f) => f.id === u)),
@@ -14134,7 +14132,7 @@ if (!window.React || !window.ReactDOM) {
       return a.default.createElement(
         "div",
         { className: "h-full w-full overflow-y-auto", ref: cOut, style: { scrollbarGutter: "stable both-edges" } },
-        o && a.default.createElement(Gi, { onClose: () => d(!1), detail: !0, bouton: "Retour" }),
+        o && a.default.createElement(Gi, { onClose: () => d(!1), detail: !0, bouton: "Fermer" }),
         !o && psOuvert && bienvenue && a.default.createElement(Bienvenue, { onNouveau: () => (setBienvenue(!1), setViaBienvenue(!0)) }),
         !o && psOuvert && !bienvenue && a.default.createElement(PsModal, { initial: psv, onSave: psSave, alerte: psAlerte, onRetour: viaBienvenue ? () => (setViaBienvenue(!1), setBienvenue(!0)) : psv && !psAlerte ? () => setPsOuvert(!1) : null }),
         psInfo &&
@@ -14173,7 +14171,7 @@ if (!window.React || !window.ReactDOM) {
                 "aria-label": `Pseudo : ${psv || "aucun"}. Modifier le pseudo`,
                 // même bleu clair que les commandes en haut à droite (plein écran, règles, paramètres)
                 className: "jde-btn jde-pseudo flex min-w-0 items-center gap-1.5 border-[3px] bg-[#E0F2FE] py-1 font-bold",
-                style: { borderColor: W, color: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr, maxWidth: "100%", minHeight: cHautT, paddingInline: cHautT >= 48 ? 12 : 8, fontSize: cHautT >= 48 ? 20 : cHautT >= 40 ? 18 : undefined },
+                style: { borderColor: W, color: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr, maxWidth: "100%", minHeight: cHautT, paddingInline: cHautT >= 56 ? 14 : cHautT >= 44 ? 10 : 8, fontSize: cHautT >= 56 ? 23 : cHautT >= 44 ? 19 : undefined },
               },
               a.default.createElement("span", { className: "truncate" }, psv || "—"),
               a.default.createElement("span", { className: "shrink-0", "aria-hidden": "true" }, "\u270E"),
