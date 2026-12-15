@@ -14286,7 +14286,8 @@ if (!window.React || !window.ReactDOM) {
                 cDeux
                   ? { className: "relative mx-auto flex", style: { justifyContent: "center", alignItems: "flex-end", gap: Math.round(cSc * 18), paddingTop: 4 } }
                   : { className: "relative mx-auto flex", style: { width: cLarg, paddingLeft: cMarge, paddingRight: cMarge, justifyContent: "space-between", alignItems: "flex-end", gap: cVw < 360 ? 2 : 10, paddingTop: 4 } },
-                // Une seule colonne : les héros voisins vont jusqu'aux bords de la fiche du héros, dessous (même largeur et mêmes marges)
+                // Une seule colonne : les héros voisins s'approchent des bords de la fiche du héros, dessous, avec une petite marge
+                !cDeux && a.default.createElement("div", { "aria-hidden": "true", style: { width: Math.round(Math.min(40, Math.max(12, cVw * 0.035))), flex: "none" } }),
                 // Écran très étroit (moins de 300 px) : seul le héros choisi
                 (cVw < 300 ? [0] : [-1, 0, 1]).map((dl) => {
                   let f = Ca[(((cIdx + dl) % Ca.length) + Ca.length) % Ca.length],
@@ -14331,6 +14332,7 @@ if (!window.React || !window.ReactDOM) {
                     })(),
                   );
                 }),
+                !cDeux && a.default.createElement("div", { "aria-hidden": "true", style: { width: Math.round(Math.min(40, Math.max(12, cVw * 0.035))), flex: "none" } }),
               ),
             ),
             !cDeux && !cTitLigne && a.default.createElement(
