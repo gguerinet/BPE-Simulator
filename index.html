@@ -13921,10 +13921,13 @@ if (!window.React || !window.ReactDOM) {
           pas = (51 + 3) * cZoom(window.innerWidth, window.innerHeight),
           lg = Math.min(out.clientWidth, window.innerWidth) / cZoom(window.innerWidth, window.innerHeight),
           // en deux colonnes, la colonne des héros prend la largeur laissée par le classement (380 px au plus) et l'écart de 32 px
-          rang = deux ? lg - 24 - 56 - 380 : lg * (pay ? 0.8 : 1) - 24,
-          maxS = Math.max(3, Math.min(12, Math.floor((rang - 2 * 64 - 4 * 24) / (32 * (pay ? 2.2 : 1.9))))),
+          rang = deux ? lg - 24 - 96 - 380 : lg * (pay ? 0.8 : 1) - 24,
+          maxS = Math.max(3, Math.min(12, Math.floor(deux ? rang / 96 : (rang - 2 * 64 - 4 * 24) / (32 * (pay ? 2.2 : 1.9))))),
           minS = Math.min(maxS, pay ? 3 : window.innerWidth >= 1024 ? 5 : 4);
-        cSc > maxS ? setCSc(maxS) : used > dispo && cSc > minS ? setCSc(cSc - 1) : used + pas <= dispo && cSc < maxS && setCSc(cSc + 1);
+        // en deux colonnes, le carrousel peut grandir sans rien pousser tant qu'il reste moins haut que la fiche + le classement
+        let dr = deux && cDroite.current,
+          libre = dr && dr.nextElementSibling ? dr.nextElementSibling.getBoundingClientRect().height + 14 * cZoom(window.innerWidth, window.innerHeight) - (dr.firstElementChild || dr).getBoundingClientRect().height : 0;
+        cSc > maxS ? setCSc(maxS) : used > dispo && cSc > minS ? setCSc(cSc - 1) : (used + pas <= dispo || (pas <= libre && used <= dispo)) && cSc < maxS && setCSc(cSc + 1);
       }, [cSc, cTick]);
       (0, a.useLayoutEffect)(() => {
         let dr = cDroite.current,
@@ -14085,6 +14088,14 @@ if (!window.React || !window.ReactDOM) {
                 // Même largeur que la rangée du carrousel, bord à bord avec les flèches jaunes
                 style: { borderColor: W, boxShadow: `5px 5px 0 ${W}`, width: cDeux ? "100%" : `calc(${cLarg} - ${2 * cMarge}px)` },
               },
+              // Grand écran : le nom et le rôle du héros en tête de fiche, la place libérée sous le carrousel agrandit les héros
+              cDeux &&
+                a.default.createElement(
+                  "div",
+                  { className: "mb-1.5", "aria-live": "polite" },
+                  a.default.createElement("div", { className: "truncate text-3xl font-bold text-white", style: { fontFamily: Lr, lineHeight: 1.2 } }, B.nom),
+                  a.default.createElement("div", { className: "text-base font-semibold text-[#7DD3FC]" }, B.role),
+                ),
               a.default.createElement(
                 "div",
                 { className: "flex flex-wrap items-center justify-center gap-x-2 gap-y-1" },
@@ -14135,7 +14146,7 @@ if (!window.React || !window.ReactDOM) {
                 "div",
                 // En deux colonnes, la rangée épouse les héros (écart fixe) pour que le bloc carrousel + classement soit centré
                 cDeux
-                  ? { className: "relative mx-auto flex", style: { justifyContent: "center", alignItems: "flex-end", gap: Math.round(cSc * 14), paddingTop: 4 } }
+                  ? { className: "relative mx-auto flex", style: { justifyContent: "center", alignItems: "flex-end", gap: Math.round(cSc * 18), paddingTop: 4 } }
                   : { className: "relative mx-auto flex", style: { width: cLarg, paddingLeft: cMarge, paddingRight: cMarge, justifyContent: "space-between", alignItems: "flex-end", gap: cVw < 360 ? 2 : 10, paddingTop: 4 } },
                 // Place des anciennes flèches (désormais sous le héros) : les héros voisins restent proches du héros choisi
                 !cDeux && a.default.createElement("div", { "aria-hidden": "true", style: { width: cVw < 640 ? 40 : 53, flex: "none" } }),
@@ -14186,7 +14197,7 @@ if (!window.React || !window.ReactDOM) {
                 !cDeux && a.default.createElement("div", { "aria-hidden": "true", style: { width: cVw < 640 ? 40 : 53, flex: "none" } }),
               ),
             ),
-            a.default.createElement(
+            !cDeux && a.default.createElement(
               "div",
               { className: "flex w-full items-center justify-center gap-2" },
               a.default.createElement(
@@ -14297,7 +14308,7 @@ if (!window.React || !window.ReactDOM) {
                   a.default.createElement(
                     "div",
                     // Carrousel à gauche ; à droite, la fiche du héros puis son classement, étiré jusqu'en bas du carrousel
-                    { className: "mx-auto flex w-full items-stretch justify-center", style: { gap: 56 } },
+                    { className: "mx-auto flex w-full items-stretch justify-center", style: { gap: 96 } },
                     a.default.createElement(
                       "div",
                       { className: "flex flex-col items-center justify-center gap-2.5 sm:gap-3", ref: cDroite, style: { flex: "0 1 auto", minWidth: 0 } },
