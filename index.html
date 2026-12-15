@@ -5663,6 +5663,7 @@ if (!window.React || !window.ReactDOM) {
   .jde-avc-titre{font-size:12px!important;}
   .jde-barre{padding-top:4px!important;padding-bottom:6px!important;}
   .jde-pause{padding:8px 12px!important;max-width:30rem!important;}
+  .jde-pause.jde-param{max-width:none!important;}
   .jde-pause .text-3xl{font-size:20px!important;line-height:1.1!important;}
   .jde-pause .jde-btn{padding-top:3px!important;padding-bottom:3px!important;font-size:15px!important;}
   .jde-pause .mt-3{margin-top:6px!important;}
@@ -5680,11 +5681,6 @@ if (!window.React || !window.ReactDOM) {
   .jde-rapport-pied .jde-btn{padding-top:2px!important;padding-bottom:2px!important;font-size:15px!important;}
 }
 @media (orientation: landscape) and (max-height: 520px){
-  /* Pause et Paramètres sur deux colonnes : tout tient sans défiler */
-  .jde-pause.jde-2col{max-width:46rem!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:16px;align-items:start;}
-  .jde-2col>*{grid-column:1;}
-  .jde-2col>.jde-droite{grid-column:2;grid-row:1 / -1;margin-top:0!important;}
-  .jde-2col>.jde-droite>:first-child{margin-top:0!important;}
   .jde-barre{left:auto!important;right:0!important;width:clamp(148px,19vw,188px);top:var(--jde-ht,0px)!important;bottom:0!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(0,auto);align-content:center;gap:8px!important;padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px)) 4px!important;overflow:hidden;}
   .jde-barre .jde-btn{min-width:0!important;min-height:0!important;max-height:calc((100dvh - var(--jde-ht,0px) - 40px) / 3);padding:5px 6px!important;gap:1px!important;overflow:hidden;}
   .jde-barre .jde-btn span{font-size:12px!important;line-height:1.2!important;}
@@ -5694,6 +5690,18 @@ if (!window.React || !window.ReactDOM) {
   .jde-barre .jde-boost{top:-6px!important;left:auto!important;right:-4px!important;font-size:11px!important;line-height:1.2;padding:0 4px!important;border-width:2px!important;}
   .jde-golive{font-size:34px!important;padding:0 14px!important;}
   .jde-pause{max-height:calc(100dvh - 12px)!important;overflow-y:auto!important;}
+}
+/* Pause en jeu : deux colonnes sur téléphone couché. Paramètres de l'accueil : même largeur que la fenêtre
+   des règles, et deux colonnes dès 768 px de large pour remplir cette largeur sans défiler */
+@media (orientation: landscape) and (max-height: 520px){
+  .jde-pause.jde-2col{max-width:46rem!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:16px;align-items:start;}
+  .jde-pause.jde-param{max-width:none!important;}
+}
+@media (width >= 48rem), (orientation: landscape) and (max-height: 520px){
+  .jde-pause.jde-param{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:24px;align-items:start;}
+  .jde-2col>*{grid-column:1;}
+  .jde-2col>.jde-droite{grid-column:2;grid-row:1 / -1;margin-top:0!important;}
+  .jde-2col>.jde-droite>:first-child{margin-top:0!important;}
 }
 /* Rapport Comex : 3 colonnes dès 1024 px, le graphique des indicateurs reste dans sa colonne de droite */
 @media (width >= 64rem){.jde-rapport{grid-template-columns:1.15fr 1fr 1fr}}
@@ -13734,18 +13742,19 @@ if (!window.React || !window.ReactDOM) {
           h(
             "div",
             {
-              className: "fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#0B1B2B]/75 p-4",
+              className: "fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#0B1B2B]/80 p-3 sm:p-4",
               onPointerDown: (o) => o.stopPropagation(),
               onClick: (o) => o.target === o.currentTarget && setOuvert(!1),
             },
             h(
               "div",
               {
-                className: "jde-pause jde-2col jde-pop my-auto w-full max-w-sm border-4 bg-[#FFFBEB] p-4",
+                className: "jde-pause jde-2col jde-param jde-pop my-auto w-full max-w-4xl border-4 bg-[#FFFBEB] p-4",
                 role: "dialog",
                 "aria-modal": "true",
                 "aria-label": credits ? "Cr\xE9dits" : "Param\xE8tres",
-                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W },
+                // l'accueil est zoomé (cZoom) : on compense pour garder exactement la largeur de la fenêtre des règles (56rem)
+                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W, maxWidth: `calc(56rem / ${cZoom(window.innerWidth, window.innerHeight)})` },
               },
               h(
                 "div",
