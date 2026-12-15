@@ -5698,6 +5698,9 @@ if (!window.React || !window.ReactDOM) {
   .jde-libelle{display:none!important;}
   .jde-hud>div:last-child{margin-left:auto;}
   .jde-cmd{height:28px!important;width:28px!important;border-width:2px!important;box-shadow:2px 2px 0 ${W}!important;}
+  /* accueil : pas de bandeau à compacter, les commandes du haut restent faciles à toucher (dézoom compris) */
+  .accueil-haut .jde-cmd{height:40px!important;width:40px!important;border-width:3px!important;box-shadow:3px 3px 0 ${W}!important;}
+  .accueil-haut .jde-pseudo{min-height:40px;}
   .jde-avc-wrap{padding-top:4px!important;}
   .jde-avc{padding:1px 6px 3px!important;border-width:2px!important;}
   .jde-avc-titre{font-size:12px!important;}
@@ -14153,8 +14156,8 @@ if (!window.React || !window.ReactDOM) {
           a.default.createElement(
             "div",
             cTitLigne
-              ? { className: "grid w-full items-start gap-2", style: { gridTemplateColumns: "1fr auto 1fr" } }
-              : { className: "flex w-full items-center justify-between gap-2" },
+              ? { className: "accueil-haut grid w-full items-start gap-2", style: { gridTemplateColumns: "1fr auto 1fr" } }
+              : { className: "accueil-haut flex w-full items-center justify-between gap-2" },
             a.default.createElement(
               "div",
               { className: "flex min-w-0 items-center gap-2" },
@@ -14166,7 +14169,7 @@ if (!window.React || !window.ReactDOM) {
                 title: "Modifier le pseudo",
                 "aria-label": `Pseudo : ${psv || "aucun"}. Modifier le pseudo`,
                 // même bleu clair que les commandes en haut à droite (plein écran, règles, paramètres)
-                className: "jde-btn flex min-w-0 items-center gap-1.5 border-[3px] bg-[#E0F2FE] px-2 py-1 font-bold",
+                className: "jde-btn jde-pseudo flex min-w-0 items-center gap-1.5 border-[3px] bg-[#E0F2FE] px-2 py-1 font-bold",
                 style: { borderColor: W, color: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr, maxWidth: "100%" },
               },
               a.default.createElement("span", { className: "truncate" }, psv || "—"),
