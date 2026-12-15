@@ -5686,7 +5686,7 @@ if (!window.React || !window.ReactDOM) {
   /* actions en colonne à droite, alignées sur le panneau de l'avancement : trois boutons de même hauteur répartis à égale distance sur toute la hauteur, plus larges */
   /* l'avancement s'arrête avant la colonne des actions, qui démarre ainsi juste sous la barre du haut */
   .jde-avc-wrap{padding-right:calc(clamp(160px,21vw,210px) + 24px)!important;}
-  .jde-barre{left:auto!important;right:12px!important;width:clamp(160px,21vw,210px);top:calc(var(--jde-hud,0px) + 8px)!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(3,minmax(0,50px));align-content:space-between;gap:10px!important;padding:0 4px 4px 0!important;overflow:hidden;}
+  .jde-barre{left:auto!important;right:12px!important;width:clamp(160px,21vw,210px);top:calc(var(--jde-hud,0px) + 8px)!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(3,minmax(0,64px));align-content:space-between;gap:12px!important;padding:0 4px 4px 0!important;overflow:hidden;}
   .jde-barre .jde-btn{min-width:0!important;min-height:0!important;height:100%;padding:4px 6px!important;gap:1px!important;overflow:hidden;}
   .jde-barre .jde-btn span{font-size:12px!important;line-height:1.2!important;}
   .jde-barre .jde-btn>span:first-child,.jde-barre .jde-btn>span:first-child span{font-size:15px!important;white-space:normal!important;text-align:center;justify-content:center;}
