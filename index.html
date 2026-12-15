@@ -12755,8 +12755,6 @@ if (!window.React || !window.ReactDOM) {
       SUC_IC = {"golive": "#......#####..######.#####..#......#......#......", "comex": "########.###.#.#####...###.....#.....###...#####.", "legende": "...#......#...#######.#####...###...##.##.##...##", "heure": ".#####.#..#..##..#..##..###.#.....##.....#.#####.", "zerodefaut": "......#.....###...##.##.##...###.....#...........", "kamikaze": "....##....##....##....#####....##....##....##....", "zeroeuro": "..####..#.....#####...#.....#####...#.......####.", "famille": "...#.....###...#####.#######.#...#..#.#.#..#.#.#.", "corps": "..###....#.#..########.....####.####.....########", "sanscafe": "#.......#####..##..##.#.#.#..#..##...###.......#.", "noctambule": "..###...##....##.....##.....##......##......###..", "sage": "########.....##.###.##.....#.#...#...#.#.....#...", "rescape": "..###....###..#####################..###....###..", "mercenaire": "......#.....#.....#..#..#....##.....##....#..#...", "delegateur": "...#......##..##############...##.....#..........", "denicheur": ".###...#...#..#...#..#...#...###.......##......##", "formateur": "########.....##.##..##.....########..#.#...#...#.", "cambouis": ".##....#.....##....##.#..##....##....##....##....", "equipe": ".#...#.###.###.#...#....#....#.###.###.#...#.....", "orpartout": "#..#..###.#.#################.#.#.########......."};
     // Icônes des succès ajoutés ensuite (Infatigable remplace Rescapé)
     SUC_IC.delai = SUC_IC.heure;
-    // Bouton Boutique : caddie, dans le même cadre que les icônes des succès
-    SUC_IC.caddie = "##......######.#.#.#..######.#......#####...#..#.";
     SUC_IC.qualite = SUC_IC.legende;
     // Grand chelem : une couronne
     SUC_IC.grandchelem = "#..#..##..#..###.#.################.......#######";
@@ -13369,13 +13367,30 @@ if (!window.React || !window.ReactDOM) {
         apercu && h(BureauApercu, { pose: poseOk, onClose: () => setApercu(null) }),
       );
     }
+    // Icône du bouton Boutique : panier de supermarché en pixel art, dans le même cadre doré que les icônes des succès
+    var PANIER = ["...........", "..##...##..", ".#..#.#..#.", "###########", "#..#...#..#", "#..#...#..#", "###########", ".#..#.#..#.", ".#..#.#..#.", ".#########.", "..........."];
+    function IconeBoutique({ taille: tl = 24 }) {
+      let h = a.default.createElement,
+        [c, cl, cf] = SUC_PAL.or,
+        px = [];
+      PANIER.forEach((row, y) => [...row].forEach((ch, x) => ch === "#" && px.push(h("rect", { key: x + "," + y, x: 2 + x, y: 2 + y, width: 1, height: 1, fill: cf }))));
+      return h(
+        "svg",
+        { viewBox: "0 0 15 15", width: tl, height: tl, shapeRendering: "crispEdges", "aria-hidden": "true", className: "shrink-0" },
+        h("rect", { x: 0, y: 0, width: 15, height: 15, fill: W }),
+        h("rect", { x: 1, y: 1, width: 13, height: 13, fill: c }),
+        h("rect", { x: 1, y: 1, width: 13, height: 1, fill: cl }),
+        h("rect", { x: 1, y: 1, width: 1, height: 13, fill: cl }),
+        px,
+      );
+    }
     function DecoBtn({ hauteur: hb } = {}) {
       let h = a.default.createElement,
         [ouv, setOuv] = (0, a.useState)(!1);
       return h(
         a.default.Fragment,
         null,
-        h(mt, { bg: "#BAE6FD", fg: W, onClick: () => setOuv(!0), title: "Boutique : acheter et poser des objets dans le bureau", className: "flex items-center gap-2 px-3 text-base " + (hb ? "sm:px-5 sm:text-2xl" : "sm:text-lg"), style: { height: hb || 44 } }, h(SucIcone, { t: "or", id: "caddie", taille: hb ? 28 : 24 }), "Boutique"),
+        h(mt, { bg: "#BAE6FD", fg: W, onClick: () => setOuv(!0), title: "Boutique : acheter et poser des objets dans le bureau", className: "flex items-center gap-2 px-3 text-base " + (hb ? "sm:px-5 sm:text-2xl" : "sm:text-lg"), style: { height: hb || 44 } }, h(IconeBoutique, { taille: hb ? 28 : 24 }), "Boutique"),
         ouv && h(DecoBoutique, { onClose: () => setOuv(!1) }),
       );
     }
