@@ -12470,10 +12470,10 @@ if (!window.React || !window.ReactDOM) {
       };
     // Classement en ligne : par défaut celui du héros affiché dans le carrousel (meilleur score de chaque joueur avec ce héros),
     // « Tous » bascule sur le classement général. Les 4 classements et le général sont chargés d'un coup : le défilement est instantané.
-    function Lbd({ records: i, pseudo: ps, plein: pl, hero: hId, larg: lg, general: gen }) {
+    function Lbd({ records: i, pseudo: ps, plein: pl, hero: hId, larg: lg }) {
       let [e, c] = (0, a.useState)({ etat: "chargement", par: {}, moi: null }),
-        // accueil en portrait : classement général d'abord, raccourci vers celui du héros affiché
-        [tous, setTous] = (0, a.useState)(!!gen),
+        // classement affiché : général (« tous », par défaut) ou celui d'un héros, choisi dans la rangée de visages
+        [sel, setSel] = (0, a.useState)("tous"),
         // Ta place dans chaque classement quand tu n'es pas dans les 50 premiers (demandée à part)
         [place, setPlace] = (0, a.useState)({}),
         // Mode « plein » (accueil en deux colonnes) : hauteur réservée pour 3 lignes + ta place, constante d'un héros à l'autre
@@ -12578,12 +12578,12 @@ if (!window.React || !window.ReactDOM) {
         return () => (fini = !0);
       }, [e.etat, ps]);
       // Hauteur naturelle d'une ligne : médaille (28 px) + marges (4 px)
-      let parH = !tous && hId,
-        hNom = parH ? (Ca.find((f) => f.id === hId) || {}).nom || "" : "",
+      let parH = sel !== "tous" ? sel : null,
+        hNom = parH ? (Ca.find((f) => f.id === parH) || {}).nom || "" : "",
         lbRow = 32,
         // Les 3 premiers scores visibles sur tout écran, la suite en faisant défiler
         lbVis = 3,
-        cle = parH ? hId : "tous",
+        cle = parH || "tous",
         tout = e.etat === "local" ? [] : e.par[cle] || [],
         moiL = (T) => T.moi || (e.moi && T.id === e.moi),
         // Ta place, si elle n'est pas dans les lignes visibles : épinglée en bas du tableau
@@ -12666,28 +12666,54 @@ if (!window.React || !window.ReactDOM) {
           "div",
           {
             // En-tête jaune (comme les boutons et l'étiquette « Atout ») : le bleu reste réservé au cadre « BPE Simulator »
-            className: "flex items-center justify-between gap-2 border-b-[3px] bg-[#FACC15] px-2 py-1 font-bold",
+            className: "flex items-center gap-1.5 border-b-[3px] bg-[#FACC15] px-2 py-1 font-bold",
             style: { borderColor: W, color: W },
           },
-          a.default.createElement(
-            "span",
-            { className: "flex min-w-0 items-center gap-1.5" },
-            a.default.createElement(Xa, { size: 16 }),
-            a.default.createElement("span", { className: "truncate" }, parH ? `Classement \xB7 ${hNom}` : "Classement g\xE9n\xE9ral"),
-          ),
-          hId &&
-            a.default.createElement(
-              "button",
-              {
-                type: "button",
-                onClick: () => setTous((x) => !x),
-                className: "shrink-0 text-[12px] font-normal underline sm:text-[13px]",
-                style: { fontFamily: Yr, background: "transparent", color: W },
-                title: parH ? "Voir le classement de tous les h\xE9ros" : `Voir le classement de ${(Ca.find((f) => f.id === hId) || {}).nom || ""}`,
-              },
-              parH ? (gen ? "◂ Général" : "Tous ▸") : gen ? `${(Ca.find((f) => f.id === hId) || {}).nom || ""} ▸` : `◂ ${(Ca.find((f) => f.id === hId) || {}).nom || ""}`,
-            ),
+          a.default.createElement(Xa, { size: 16 }),
+          a.default.createElement("span", { className: "truncate" }, parH ? `Classement \xB7 ${hNom}` : "Classement g\xE9n\xE9ral"),
         ),
+        // Sélecteur : « Tous » puis le visage de chaque héros (cibles de 44 px)
+        hId &&
+          a.default.createElement(
+            "div",
+            { className: "flex items-center gap-2 overflow-x-auto px-2 py-2.5", role: "group", "aria-label": "Choisir le classement", style: { borderBottom: "2px solid #1d3550" } },
+            ["tous", ...Ca.map((f) => f.id)].map((k) => {
+              let act = sel === k,
+                hf = k === "tous" ? null : Ca.find((f) => f.id === k);
+              return a.default.createElement(
+                "button",
+                {
+                  key: k,
+                  type: "button",
+                  onClick: () => setSel(k),
+                  "aria-pressed": act ? "true" : "false",
+                  "aria-label": hf ? `Classement de ${hf.nom}` : "Classement g\xE9n\xE9ral",
+                  title: hf ? hf.nom : "Tous les h\xE9ros",
+                  className: "jde-btn flex shrink-0 items-center justify-center border-[3px] font-bold",
+                  style: {
+                    height: 44,
+                    minWidth: 44,
+                    padding: hf ? 0 : "0 12px",
+                    fontSize: 13,
+                    borderColor: W,
+                    background: act ? "#FACC15" : "#334155",
+                    color: act ? W : "#CBD5E1",
+                    opacity: act ? 1 : 0.8,
+                    boxShadow: act ? `3px 3px 0 ${W}` : "none",
+                    transform: act ? "translateY(-2px)" : "none",
+                    fontFamily: Yr,
+                  },
+                },
+                hf
+                  ? a.default.createElement(
+                      "span",
+                      { className: "flex items-center justify-center overflow-hidden bg-[#FFE8D2]", "aria-hidden": "true", style: { width: 36, height: 36 } },
+                      a.default.createElement(ta, { look: hf.look, pose: { kind: "stand", mood: "neutral" }, crop: [3, 1, 20, 20], scale: 2 }),
+                    )
+                  : "Tous",
+              );
+            }),
+          ),
         a.default.createElement(
           "div",
           { ref: lbZone, className: "flex flex-col", style: pl ? { minHeight: (lbVis + (pinRes ? 1 : 0)) * lbRow } : undefined },
@@ -14419,7 +14445,7 @@ if (!window.React || !window.ReactDOM) {
                     R1,
                     a.default.createElement("div", { className: "flex flex-wrap items-center justify-center gap-2.5" }, a.default.createElement(SucBtn, null), a.default.createElement(DecoBtn, null)),
                   ),
-              LBD = a.default.createElement(Lbd, { records: i, pseudo: psv, plein: cDeux, general: !cDeux, hero: B.id, larg: cDeux ? null : `calc(${cLarg} - ${2 * cMarge}px)` });
+              LBD = a.default.createElement(Lbd, { records: i, pseudo: psv, plein: cDeux, hero: B.id, larg: cDeux ? null : `calc(${cLarg} - ${2 * cMarge}px)` });
             return cDeux
               ? [
                   a.default.createElement(
