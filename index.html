@@ -12666,11 +12666,11 @@ if (!window.React || !window.ReactDOM) {
           "div",
           {
             // En-tête du même bleu que le cadre « BPE Simulator », texte blanc
-            className: "flex items-center gap-1.5 border-b-[3px] bg-[#0E7490] px-2 py-1 font-bold",
+            className: "flex items-center justify-center gap-1.5 border-b-[3px] bg-[#0E7490] px-2 py-1 font-bold",
             style: { borderColor: W, color: "#FFFFFF" },
           },
           a.default.createElement(Xa, { size: 16 }),
-          a.default.createElement("span", { className: "truncate" }, parH ? `Classement \xB7 ${hNom}` : "Classement g\xE9n\xE9ral"),
+          a.default.createElement("span", { className: "truncate" }, parH ? `Classement ${hNom}` : "Classement g\xE9n\xE9ral"),
         ),
         // Sélecteur : « Tous » puis le visage de chaque héros (cibles de 44 px)
         hId &&
@@ -13367,14 +13367,22 @@ if (!window.React || !window.ReactDOM) {
         apercu && h(BureauApercu, { pose: poseOk, onClose: () => setApercu(null) }),
       );
     }
-    // Icône de la boutique : mini-bureau isométrique en pixel art (murs, fenêtre, tableau, sol, bureau, écran, plante)
-    var ICONE_BUREAU = ["...........................", ".............O.............", "...........OOROO...........", ".........OOLLERROO.........", ".......OOLLLLERRRROO.......", ".....OOLLLLLLERRRRRROO.....", "...OOLLLLLLLLERRRRYRRROO...", ".OOLLLLBBLLLLERRRRYYYRRROO.", "OLLLLBBbBLLLLERRRRYCCYYRRRO", "OLLBBbbbBLLLLERRRRYCCCCYRRO", "OLLBbbbbBLLLKEKKRRRYYCCYRRO", "OLLBbbbLLLLlKSSKRRRRRYYYRRO", "OLLBbLLLLllFKSsKrrRRRRRYRRO", "OLLLLLLllffHKKKKHfrrRRRRRRO", "OLLLLlGFfHDDDKKDDDHFrrRRRRO", "OLLllGgffDDDDDDDDDDfffrrRRO", "OllFGgGGfddDDDDDDeeFfffFrrO", "OfffGGgGKddddDDeeeeKfFffffO", ".OOFfPPFKffdddeeeffKfffFOO.", "...OOppfKFfffdeffFfKffOO...", ".....OOFfffFfKfFfffFOO.....", ".......OOffffKffffOO.......", ".........OOFfKfFOO.........", "...........OOfOO...........", ".............O............."],
-      ICONE_PAL = {"O": "#1B1B2F", "L": "#EAD9BA", "l": "#C9B48E", "R": "#D3BC94", "r": "#B39D76", "E": "#B8A88E", "f": "#4B5563", "F": "#565F6D", "B": "#F8FAFC", "b": "#7DD3FC", "Y": "#E0A82E", "C": "#0096DC", "D": "#E8B474", "d": "#A8743F", "e": "#C9894A", "K": "#111827", "S": "#38BDF8", "P": "#C2683A", "p": "#9A4E2A", "G": "#4E9E43", "g": "#8FD46F", "H": "#F3C98F", "s": "#0EA5E9"};
-    function IconeBureau({ grand: g } = {}) {
+    // Icône du bouton Boutique : panier de supermarché en pixel art, dans le même cadre doré que les icônes des succès
+    var PANIER = ["...........", "..##...##..", ".#..#.#..#.", "###########", "#..#...#..#", "#..#...#..#", "###########", ".#..#.#..#.", ".#..#.#..#.", ".#########.", "..........."];
+    function IconeBoutique({ taille: tl = 24 }) {
       let h = a.default.createElement,
+        [c, cl, cf] = SUC_PAL.or,
         px = [];
-      ICONE_BUREAU.forEach((row, y) => [...row].forEach((ch, x) => ch !== "." && px.push(h("rect", { key: x + "," + y, x, y, width: 1, height: 1, fill: ICONE_PAL[ch] }))));
-      return h("svg", { viewBox: "0 0 27 25", width: g ? 38 : 32, height: g ? 35 : 30, shapeRendering: "crispEdges", "aria-hidden": "true", className: "shrink-0" }, px);
+      PANIER.forEach((row, y) => [...row].forEach((ch, x) => ch === "#" && px.push(h("rect", { key: x + "," + y, x: 2 + x, y: 2 + y, width: 1, height: 1, fill: cf }))));
+      return h(
+        "svg",
+        { viewBox: "0 0 15 15", width: tl, height: tl, shapeRendering: "crispEdges", "aria-hidden": "true", className: "shrink-0" },
+        h("rect", { x: 0, y: 0, width: 15, height: 15, fill: W }),
+        h("rect", { x: 1, y: 1, width: 13, height: 13, fill: c }),
+        h("rect", { x: 1, y: 1, width: 13, height: 1, fill: cl }),
+        h("rect", { x: 1, y: 1, width: 1, height: 13, fill: cl }),
+        px,
+      );
     }
     function DecoBtn({ hauteur: hb } = {}) {
       let h = a.default.createElement,
@@ -13382,7 +13390,7 @@ if (!window.React || !window.ReactDOM) {
       return h(
         a.default.Fragment,
         null,
-        h(mt, { bg: "#BAE6FD", fg: W, onClick: () => setOuv(!0), title: "Boutique : acheter et poser des objets dans le bureau", className: "flex items-center gap-2 px-3 text-base " + (hb ? "sm:px-5 sm:text-2xl" : "sm:text-lg"), style: { height: hb || 44 } }, h(IconeBureau, { grand: !!hb }), "Boutique"),
+        h(mt, { bg: "#BAE6FD", fg: W, onClick: () => setOuv(!0), title: "Boutique : acheter et poser des objets dans le bureau", className: "flex items-center gap-2 px-3 text-base " + (hb ? "sm:px-5 sm:text-2xl" : "sm:text-lg"), style: { height: hb || 44 } }, h(IconeBoutique, { taille: hb ? 28 : 24 }), "Boutique"),
         ouv && h(DecoBoutique, { onClose: () => setOuv(!1) }),
       );
     }
@@ -14278,8 +14286,7 @@ if (!window.React || !window.ReactDOM) {
                 cDeux
                   ? { className: "relative mx-auto flex", style: { justifyContent: "center", alignItems: "flex-end", gap: Math.round(cSc * 18), paddingTop: 4 } }
                   : { className: "relative mx-auto flex", style: { width: cLarg, paddingLeft: cMarge, paddingRight: cMarge, justifyContent: "space-between", alignItems: "flex-end", gap: cVw < 360 ? 2 : 10, paddingTop: 4 } },
-                // Place des anciennes flèches (désormais sous le héros) : les héros voisins restent proches du héros choisi
-                !cDeux && a.default.createElement("div", { "aria-hidden": "true", style: { width: cVw < 640 ? 40 : 53, flex: "none" } }),
+                // Une seule colonne : les héros voisins vont jusqu'aux bords de la fiche du héros, dessous (même largeur et mêmes marges)
                 // Écran très étroit (moins de 300 px) : seul le héros choisi
                 (cVw < 300 ? [0] : [-1, 0, 1]).map((dl) => {
                   let f = Ca[(((cIdx + dl) % Ca.length) + Ca.length) % Ca.length],
@@ -14324,7 +14331,6 @@ if (!window.React || !window.ReactDOM) {
                     })(),
                   );
                 }),
-                !cDeux && a.default.createElement("div", { "aria-hidden": "true", style: { width: cVw < 640 ? 40 : 53, flex: "none" } }),
               ),
             ),
             !cDeux && !cTitLigne && a.default.createElement(
