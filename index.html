@@ -14019,9 +14019,10 @@ if (!window.React || !window.ReactDOM) {
         // Deux colonnes (classement | héros) quand l'écran, ramené à l'échelle de l'accueil, est assez large
         // écart entre les colonnes et largeur de la colonne de droite, resserrés sur les petits écrans en paysage
         cGap = Math.round(Math.max(20, Math.min(96, (cVw / cZ - 700) / 3))),
-        cColD = cVw / cZ < 760 ? 270 : cVw / cZ < 1000 ? 300 : 380,
-        // en paysage, fiche du héros et classement à droite si la place laissée au carrousel suffit ; sinon, affichage vertical
-        cDeux = cPay && cVw / cZ - 24 - cGap - cColD >= 320,
+        cColD = cVw / cZ < 1000 ? 300 : 380,
+        // en paysage, fiche du héros et classement à droite si l'écran est assez large pour les deux colonnes
+        // (fiche lisible à 300 px, carrousel à 320 px au moins) ; sinon, affichage vertical
+        cDeux = cPay && cVw / cZ >= 760 && cVw / cZ - 24 - cGap - cColD >= 320,
         // Succès · Commencer · Boutique sur une seule ligne
         cLigne = cLigKo < 2,
         // téléphone en paysage étroit : les trois boutons sur une ligne, en plus petit, pour laisser voir le carrousel
@@ -14435,7 +14436,7 @@ if (!window.React || !window.ReactDOM) {
                     a.default.createElement(
                       "div",
                       // écran peu haut : fiche et classement plus serrés
-                      { className: "accueil-classement flex flex-col", style: { flex: `0 1 ${cColD}px`, minWidth: cColD < 380 ? 260 : 320, marginTop: 14, gap: cVh / cZ < 600 ? 10 : 18 } },
+                      { className: "accueil-classement flex flex-col", style: { flex: `0 1 ${cColD}px`, minWidth: cColD < 380 ? 280 : 320, marginTop: 14, gap: cVh / cZ < 600 ? 10 : 18 } },
                       FICHE,
                       a.default.createElement("div", null, LBD),
                     ),
