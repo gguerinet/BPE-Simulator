@@ -5710,6 +5710,14 @@ if (!window.React || !window.ReactDOM) {
   .jde-pause label{padding-top:0!important;padding-bottom:0!important;}
   .jde-pause-info{display:none!important;}
   .jde-barre .jde-btn{min-height:38px!important;padding-top:1px!important;padding-bottom:1px!important;}
+  /* Rapport Comex sur écran peu haut : en-tête, bandeau des pièces et boutons resserrés pour laisser la place au rapport */
+  .jde-rapport-tete{padding-top:2px!important;padding-bottom:2px!important;}
+  .jde-rapport-tete>div:first-child{font-size:16px!important;}
+  .jde-rapport-tete>div:last-child{font-size:13px!important;}
+  .jde-rapport-pieces{padding-top:0!important;padding-bottom:0!important;}
+  .jde-rapport-pieces>*{font-size:13px!important;}
+  .jde-rapport-pied{flex-direction:row!important;padding:4px 6px!important;border-top-width:3px!important;}
+  .jde-rapport-pied .jde-btn{padding-top:2px!important;padding-bottom:2px!important;font-size:15px!important;}
 }
 @media (orientation: landscape) and (max-height: 520px){
   .jde-barre{left:auto!important;right:0!important;width:clamp(148px,19vw,188px);top:var(--jde-ht,0px)!important;bottom:0!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(0,auto);align-content:center;gap:8px!important;padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px)) 4px!important;overflow:hidden;}
@@ -10156,7 +10164,8 @@ if (!window.React || !window.ReactDOM) {
               Array.from({ length: 10 }, (e, c) =>
                 a.default.createElement("div", {
                   key: c,
-                  className: "h-full w-[3px] sm:w-2",
+                  // très petit écran (moins de 360 px) : barres plus fines pour que « 100% » tienne dans la tuile
+                  className: "h-full sm:w-2 " + (window.innerWidth < 360 ? "w-[2px]" : "w-[3px]"),
                   style: {
                     background:
                       c < Mn ? (jr ? "#E11D48" : Z.energy < 50 ? "#F59E0B" : "#22C55E") : c >= eMx(Z) / 10 ? "#475569" : "#E2E8F0",
@@ -13501,7 +13510,7 @@ if (!window.React || !window.ReactDOM) {
         ].map(([e, c, g]) =>
           a.default.createElement(
             "label",
-            { key: e, className: "flex items-center gap-2 py-1 text-[15px] font-bold" },
+            { key: e, className: "flex items-center gap-x-2 gap-y-0.5 py-1 text-[15px] font-bold" + (window.innerWidth < 360 ? " flex-wrap" : "") }, // très petit écran : le curseur passe sous son nom au lieu d'être écrasé
             Cr[e] > 0
               ? a.default.createElement(g, { size: 18, strokeWidth: 2.5 })
               : a.default.createElement(Jo, { size: 18, strokeWidth: 2.5 }),
@@ -13520,11 +13529,11 @@ if (!window.React || !window.ReactDOM) {
               onChange: (M) => {
                 (Va({ [e]: Number(M.target.value) / 100 }), e === "effets" && vt.positif());
               },
-              className: "jde-curseur min-w-0 flex-1",
+              className: "jde-curseur flex-1 " + (window.innerWidth < 360 ? "min-w-[4.5rem]" : "min-w-0"),
             }),
             a.default.createElement(
               "span",
-              { className: "w-10 text-right tabular-nums text-[13px] font-normal" },
+              { className: "w-11 shrink-0 whitespace-nowrap text-right tabular-nums text-[13px] font-normal" },
               Math.round(Cr[e] * 100),
               " %",
             ),
@@ -13887,7 +13896,28 @@ if (!window.React || !window.ReactDOM) {
         cBas = (0, a.useRef)(null),
         // Grand écran : espace entre les colonnes et les boutons, égal à celui entre le cadre du titre et le classement
         [cEsp, setCEsp] = (0, a.useState)(0),
-        cTit = (0, a.useRef)(null);
+        cTit = (0, a.useRef)(null),
+        // L'accueil dépasse l'écran (téléphone en paysage, petit téléphone) : les boutons restent collés en bas, sur un fond
+        [cDeb, setCDeb] = (0, a.useState)(!1),
+        cBtn = (0, a.useRef)(null),
+        // fond seulement quand les boutons recouvrent la page (pas une fois défilé jusqu'en bas)
+        cMajDeb = () => {
+          let out = cOut.current;
+          if (!out) return;
+          let deb = out.scrollHeight - out.scrollTop - out.clientHeight > 4;
+          setCDeb((x) => (x === deb ? x : deb));
+        },
+        // mesures faites sans l'effet « collé en bas », pour que la taille des héros ne dépende pas du défilement
+        cSansColle = (f) => {
+          let el = cBtn.current,
+            v = el ? el.style.position : "";
+          el && (el.style.position = "static");
+          try {
+            return f();
+          } finally {
+            el && (el.style.position = v);
+          }
+        };
       (0, a.useEffect)(() => {
         let f = () => {
           let H = window.innerWidth,
@@ -13905,6 +13935,11 @@ if (!window.React || !window.ReactDOM) {
         return (Array.from(el.children).forEach((x) => ro.observe(x)), () => ro.disconnect());
       }, [o, psOuvert]);
       (0, a.useLayoutEffect)(() => {
+        let out = cOut.current;
+        if (!out) return;
+        cMajDeb();
+      });
+      (0, a.useLayoutEffect)(() => cSansColle(() => {
         let out = cOut.current,
           el = cIn.current;
         if (!out || !el || !el.children.length) return;
@@ -13941,8 +13976,8 @@ if (!window.React || !window.ReactDOM) {
                 ? cSc + 1
                 : cSc;
         nv !== cSc && cPeut() && (nv < cSc && (bl.s = nv), setCSc(nv));
-      }, [cSc, cTick]);
-      (0, a.useLayoutEffect)(() => {
+      }), [cSc, cTick]);
+      (0, a.useLayoutEffect)(() => cSansColle(() => {
         let dr = cDroite.current,
           ga = dr && dr.nextElementSibling,
           ti = cTit.current && cTit.current.firstElementChild,
@@ -13955,7 +13990,7 @@ if (!window.React || !window.ReactDOM) {
             e2 = Math.max(0, Math.round(haut - nat));
           Math.abs(e2 - cEsp) > 1 && cPeut() && setCEsp(e2);
         }
-      });
+      }));
       let cVw = typeof window < "u" ? window.innerWidth : 1024,
         cVh = typeof window < "u" ? window.innerHeight : 768,
         // Mise à l'échelle uniforme de tout l'écran d'accueil sur les grands écrans (plein écran compris) :
@@ -13967,9 +14002,10 @@ if (!window.React || !window.ReactDOM) {
         // Deux colonnes (classement | héros) quand l'écran, ramené à l'échelle de l'accueil, est assez large
         cDeux = cPay && cVw / cZ >= 1000,
         // Succès · Commencer · Boutique sur une seule ligne
-        cLigne = cVw / cZ >= 600,
+        cLigne = cVw / cZ >= 860,
         cLarg = cPay && !cDeux ? "80%" : "100%",
         cMarge = 8,
+        cColle = { position: "sticky", bottom: 0, zIndex: 6, ...(cDeb ? { background: "linear-gradient(to top, #163a56 calc(100% - 12px), rgba(22,58,86,0))", paddingTop: 14, paddingBottom: 6 } : {}) },
         cFleche = (0, a.useMemo)(() => (typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches ? { width: 46, height: 44 } : { width: 40, height: 34 }), []),
         cTitre = Math.round(Math.max(24, Math.min((cVw / cZ) * 0.055, (cVh / cZ) * (cPay ? 0.065 : 0.09), 88))),
         cIdx = Math.max(0, Ca.findIndex((f) => f.id === u)),
@@ -14030,7 +14066,7 @@ if (!window.React || !window.ReactDOM) {
           );
       return a.default.createElement(
         "div",
-        { className: "h-full w-full overflow-y-auto", ref: cOut, style: { scrollbarGutter: "stable both-edges" } },
+        { className: "h-full w-full overflow-y-auto", ref: cOut, onScroll: cMajDeb, style: { scrollbarGutter: "stable both-edges" } },
         o && a.default.createElement(Gi, { onClose: () => d(!1), detail: !0, bouton: "Retour" }),
         !o && psOuvert && bienvenue && a.default.createElement(Bienvenue, { onNouveau: () => (setBienvenue(!1), setViaBienvenue(!0)) }),
         !o && psOuvert && !bienvenue && a.default.createElement(PsModal, { initial: psv, onSave: psSave, alerte: psAlerte, onRetour: viaBienvenue ? () => (setViaBienvenue(!1), setBienvenue(!0)) : psv && !psAlerte ? () => setPsOuvert(!1) : null }),
@@ -14311,7 +14347,7 @@ if (!window.React || !window.ReactDOM) {
                   fg: nvConf ? "#FFFFFF" : W,
                   onClick: () => (w && !nvConf ? (setNvConf(!0), setTimeout(() => setNvConf(!1), 4e3)) : t(B.id, null)),
                   title: !w ? `Commencer un projet avec ${B.nom}` : nvConf ? "Appuie encore pour confirmer : la partie en cours sera \xE9cras\xE9e" : `Nouvelle partie avec ${B.nom} (la partie en cours sera \xE9cras\xE9e)`,
-                  className: "flex items-center gap-2 px-3 text-base sm:px-5 sm:text-2xl",
+                  className: "flex items-center gap-2 whitespace-nowrap px-3 text-base sm:px-5 sm:text-2xl",
                   style: { height: cBtnH },
                 },
                 w && nvConf
@@ -14364,9 +14400,9 @@ if (!window.React || !window.ReactDOM) {
                     ),
                   ),
                   // Boutons centrés sous les deux colonnes
-                  a.default.createElement("div", { ref: cBas, className: "flex w-full justify-center", style: { marginTop: cEsp } }, BTN),
+                  a.default.createElement("div", { ref: (e) => ((cBas.current = e), (cBtn.current = e)), className: "flex w-full justify-center", style: { marginTop: cEsp, ...cColle } }, BTN),
                 ]
-              : [CAR, LBD, BTN];
+              : [CAR, LBD, a.default.createElement("div", { key: "btn", ref: cBtn, className: "flex w-full justify-center", style: cColle }, BTN)];
           })(),
           a.default.createElement(
             "div",
@@ -14701,7 +14737,7 @@ if (!window.React || !window.ReactDOM) {
       }, []);
       return a.default.createElement(
         "div",
-        { className: "flex flex-col items-center border-b-4 bg-[#FEF3C7] px-3 py-1 text-center", style: { borderColor: W, color: "#92400E", fontFamily: Yr } },
+        { className: "jde-rapport-pieces flex flex-col items-center border-b-4 bg-[#FEF3C7] px-3 py-1 text-center", style: { borderColor: W, color: "#92400E", fontFamily: Yr } },
         a.default.createElement(
           "span",
           { className: "flex items-center justify-center gap-1.5 text-[14px] font-bold sm:text-base" },
@@ -14836,7 +14872,7 @@ if (!window.React || !window.ReactDOM) {
             "div",
             {
               className:
-                "flex items-center justify-between gap-2 border-b-4 bg-[#0E7490] px-3 py-1.5 text-white sm:px-4",
+                "jde-rapport-tete flex items-center justify-between gap-2 border-b-4 bg-[#0E7490] px-3 py-1.5 text-white sm:px-4",
               style: { borderColor: W },
             },
             a.default.createElement(
@@ -15318,14 +15354,14 @@ if (!window.React || !window.ReactDOM) {
           ),
           a.default.createElement(
             "div",
-            { className: "flex flex-col gap-2 border-t-4 p-2 sm:flex-row sm:p-3", style: { borderColor: W } },
+            { className: "jde-rapport-pied flex flex-col gap-2 border-t-4 p-2 sm:flex-row sm:p-3", style: { borderColor: W } },
             a.default.createElement(
               mt,
               {
                 bg: "#FDE68A",
                 fg: W,
                 onClick: h,
-                className: "flex items-center justify-center gap-2 px-4 py-2 text-lg sm:w-64",
+                className: "flex items-center justify-center gap-2 whitespace-nowrap px-4 py-2 text-lg",
               },
               a.default.createElement(Ra, { size: 18, strokeWidth: 2.5 }),
               " Partager mon score",
