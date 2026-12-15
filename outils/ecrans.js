@@ -49,7 +49,7 @@ const STEPS = {
   parametres: { go: async (p) => { await p.getByRole('button', { name: 'Paramètres' }).first().click(); } },
   succes: { go: async (p) => { await p.getByRole('button', { name: 'Succès' }).last().click(); } },
   boutique: { go: async (p) => { await p.getByRole('button', { name: 'Boutique' }).last().click(); } },
-  tous: { go: async (p) => { await p.getByRole('group', { name: 'Classement' }).locator('button[aria-pressed="false"]').first().click(); } },
+  tous: { go: async (p) => { await p.getByRole('button', { name: 'Classement de Hugues' }).click(); } },
   mentions: { go: async (p) => { await p.getByText('Mentions légales').first().click(); } },
   tuto: { vierge: true, pseudo: true, go: async (p) => { await p.getByRole('button', { name: 'Commencer le projet' }).click(); } },
 };
