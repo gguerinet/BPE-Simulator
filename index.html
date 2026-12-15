@@ -14070,9 +14070,11 @@ if (!window.React || !window.ReactDOM) {
         cTitLigne = cDeux || (cPay && cVh / cZ < 560 && cVw / cZ >= 640),
         cFleche = (0, a.useMemo)(() => (typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches ? { width: 46, height: 44 } : { width: 40, height: 34 }), []),
         cTitre = Math.round(Math.max(24, Math.min((cVw / cZ) * 0.055, (cVh / cZ) * (cPay ? 0.065 : 0.09), 88))),
-        // commandes du haut (pseudo, plein écran, règles, paramètres) : la moitié de la hauteur de l'encart « BPE Simulator »
-        // (titre sur une ligne : police × 1,25 + marges et bordures), jamais moins de 34 px
-        cHautT = Math.max(34, Math.round(cTitre * 0.625 + 8)),
+        // commandes du haut (pseudo, plein écran, règles, paramètres) : 70 % de la hauteur de l'encart « BPE Simulator »
+        // (titre sur une ligne : police × 1,25 + 16 px de marges et bordures), jamais moins de 34 px
+        cHautT = Math.max(34, Math.round((cTitre * 1.25 + 16) * 0.7)),
+        // texte du pseudo et des pièces : agrandi seulement s'il reste de la place à côté du titre
+        cHautTxt = cTitLigne && cVw / cZ < 1200 ? 34 : cHautT,
         cIdx = Math.max(0, Ca.findIndex((f) => f.id === u)),
         cAller = (dl) => {
           let n2 = (((cIdx + dl) % Ca.length) + Ca.length) % Ca.length;
@@ -14171,12 +14173,12 @@ if (!window.React || !window.ReactDOM) {
                 "aria-label": `Pseudo : ${psv || "aucun"}. Modifier le pseudo`,
                 // même bleu clair que les commandes en haut à droite (plein écran, règles, paramètres)
                 className: "jde-btn jde-pseudo flex min-w-0 items-center gap-1.5 border-[3px] bg-[#E0F2FE] py-1 font-bold",
-                style: { borderColor: W, color: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr, maxWidth: "100%", minHeight: cHautT, paddingInline: Math.max(8, Math.round(cHautT * 0.25)), fontSize: cHautT >= 40 ? Math.round(cHautT * 0.42) : undefined },
+                style: { borderColor: W, color: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr, maxWidth: "100%", minHeight: cHautT, paddingInline: Math.max(8, Math.round(cHautTxt * 0.25)), fontSize: cHautTxt >= 40 ? Math.round(cHautTxt * 0.42) : undefined },
               },
               a.default.createElement("span", { className: "truncate" }, psv || "—"),
               a.default.createElement("span", { className: "shrink-0", "aria-hidden": "true" }, "\u270E"),
             ),
-            a.default.createElement(SoldeBadge, { taille: cHautT }),
+            a.default.createElement(SoldeBadge, { taille: cHautTxt }),
             ),
             cTitLigne ? cTitreEl() : a.default.createElement("div", { className: "flex-1" }),
             a.default.createElement(
