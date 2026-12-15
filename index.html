@@ -5664,8 +5664,8 @@ if (!window.React || !window.ReactDOM) {
   .jde-avc{padding:1px 6px 3px!important;border-width:2px!important;}
   .jde-avc-titre{font-size:12px!important;}
   .jde-barre{padding-top:4px!important;padding-bottom:6px!important;}
-  .jde-pause{padding:8px 12px!important;max-width:30rem!important;}
-  .jde-pause.jde-param{max-width:none!important;}
+  .jde-pause{padding:8px 12px!important;}
+  .jde-pause:not(.jde-param){max-width:30rem!important;}
   .jde-pause .text-3xl{font-size:20px!important;line-height:1.1!important;}
   .jde-pause .jde-btn{padding-top:3px!important;padding-bottom:3px!important;font-size:15px!important;}
   .jde-pause .mt-3{margin-top:6px!important;}
@@ -5699,8 +5699,8 @@ if (!window.React || !window.ReactDOM) {
 /* Pause en jeu et Paramètres de l'accueil : même largeur que la fenêtre des règles,
    et deux colonnes dès 768 px de large (ou téléphone couché) pour remplir cette largeur sans défiler */
 @media (orientation: landscape) and (max-height: 520px){
-  .jde-pause.jde-2col{max-width:46rem!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:16px;align-items:start;}
-  .jde-pause.jde-param{max-width:none!important;}
+  .jde-pause.jde-2col:not(.jde-param){max-width:46rem!important;}
+  .jde-pause.jde-2col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:16px;align-items:start;}
 }
 @media (width >= 48rem), (orientation: landscape) and (max-height: 520px){
   .jde-pause.jde-param{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:24px;align-items:start;}
@@ -8094,6 +8094,8 @@ if (!window.React || !window.ReactDOM) {
       let H = 3,
         D = (0, a.useRef)(!1),
         zRest = (0, a.useRef)(!1),
+        // orientation au dernier calcul du décor (portrait / paysage)
+        zOri = (0, a.useRef)(null),
         Y = (e, c, g) => {
           let M = b.current;
           e = Math.min(H, Math.max(1, e));
@@ -8305,6 +8307,13 @@ if (!window.React || !window.ReactDOM) {
                   return;
                 }
               }
+              let ori = window.innerWidth > window.innerHeight ? "l" : "p";
+              if (zOri.current && zOri.current !== ori) {
+                zOri.current = ori;
+                D.current = !1;
+                C.current.z > 1 && Y(1, 0, 0);
+              }
+              zOri.current = ori;
               if (!D.current && j < 560 && T > j * 1.15) {
                 D.current = !0;
                 let br = Math.min(1.8, (j - 6) / (252 * X));
@@ -11112,11 +11121,11 @@ if (!window.React || !window.ReactDOM) {
             a.default.createElement(
               "div",
               {
-                className: "jde-pause jde-2col jde-param jde-pop my-auto w-full max-w-4xl border-4 bg-[#FFFBEB] p-4",
+                className: "jde-pause jde-2col jde-param jde-pop my-auto w-full border-4 bg-[#FFFBEB] p-4",
                 role: "dialog",
                 "aria-modal": "true",
                 "aria-label": "Pause",
-                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}` },
+                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, maxWidth: "48rem" },
               },
               a.default.createElement(
                 "div",
@@ -11812,11 +11821,12 @@ if (!window.React || !window.ReactDOM) {
         a.default.createElement(
           "div",
           {
-            className: "jde-pop flex w-full flex-col border-4 bg-[#FFFBEB] max-w-4xl",
+            className: "jde-pop flex w-full flex-col border-4 bg-[#FFFBEB]",
             role: "dialog",
             "aria-modal": "true",
             "aria-labelledby": "bpe-titre",
-            style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, maxHeight: "calc(100dvh - 24px)" },
+            // largeur commune aux règles, à la Pause et aux Paramètres : 48rem (768 px) au plus
+            style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, maxHeight: "calc(100dvh - 24px)", maxWidth: "48rem" },
           },
           a.default.createElement(
             "div",
@@ -13768,12 +13778,12 @@ if (!window.React || !window.ReactDOM) {
             h(
               "div",
               {
-                className: "jde-pause jde-2col jde-param jde-pop my-auto w-full max-w-4xl border-4 bg-[#FFFBEB] p-4",
+                className: "jde-pause jde-2col jde-param jde-pop my-auto w-full border-4 bg-[#FFFBEB] p-4",
                 role: "dialog",
                 "aria-modal": "true",
                 "aria-label": credits ? "Cr\xE9dits" : "Param\xE8tres",
-                // l'accueil est zoomé (cZoom) : on compense pour garder exactement la largeur de la fenêtre des règles (56rem)
-                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W, maxWidth: `calc(56rem / ${cZoom(window.innerWidth, window.innerHeight)})` },
+                // l'accueil est zoomé (cZoom) : on compense pour garder exactement la largeur de la fenêtre des règles (48rem)
+                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W, maxWidth: `calc(48rem / ${cZoom(window.innerWidth, window.innerHeight)})` },
               },
               h(
                 "div",
