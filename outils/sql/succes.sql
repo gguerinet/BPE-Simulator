@@ -25,8 +25,6 @@ grant execute on function public.succes_du_joueur(uuid) to anon;
 -- Enregistrement : seulement pour un code joueur déjà rattaché à un pseudo, et des succès connus
 create or replace function public.enregistrer_succes(j uuid, s jsonb)
 returns text language plpgsql volatile security definer set search_path = public as $$
-declare
-  lim_go numeric;
 begin
   if j is null or s is null or jsonb_typeof(s) <> 'object' or pg_column_size(s) > 32000
      or jsonb_typeof(coalesce(s->'ok', '{}'::jsonb)) <> 'object'
@@ -56,12 +54,6 @@ begin
   if not exists (select 1 from public.joueurs where joueur_id = j) then
     return 'inconnu';
   end if;
-  -- Plafonds (les pièces se modifient dans le navigateur) : pas plus de parties finies que de parties connues du serveur
-  -- (+ 50 pour les parties jouées hors ligne), et au plus 500 pièces par partie finie. Le classement n'est pas concerné.
-  lim_go := (select count(*) from public.scores where joueur_id = j) + (select count(*) from public.parties where joueur_id = j) + 50;
-  s := jsonb_set(s, '{cumul}', coalesce(s->'cumul', '{}'::jsonb)
-         || jsonb_build_object('golive', least(coalesce((s->'cumul'->>'golive')::numeric, 0), lim_go)));
-  s := jsonb_set(s, '{cumul,pieces}', to_jsonb(least(coalesce((s->'cumul'->>'pieces')::numeric, 0), (s->'cumul'->>'golive')::numeric * 500)));
   insert into public.succes_joueurs (joueur_id, succes, maj) values (j, s, now())
   on conflict (joueur_id) do update set succes = excluded.succes, maj = excluded.maj;
   return 'ok';
