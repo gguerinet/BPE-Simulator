@@ -13106,11 +13106,11 @@ if (!window.React || !window.ReactDOM) {
         "span",
         {
           className: "flex shrink-0 items-center gap-1 px-1 py-1 text-lg font-bold",
-          style: { color: "#FACC15", fontFamily: Yr, textShadow: `2px 2px 0 ${W}`, fontSize: tb >= 56 ? 28 : tb >= 44 ? 22 : undefined },
+          style: { color: "#FACC15", fontFamily: Yr, textShadow: `2px 2px 0 ${W}`, fontSize: tb >= 40 ? Math.round(tb * 0.5) : undefined },
           title: "Pi\xE8ces gagn\xE9es",
           "aria-label": `${n} pi\xE8ce${n > 1 ? "s" : ""}`,
         },
-        a.default.createElement(Piece, { taille: tb >= 56 ? 28 : tb >= 44 ? 22 : 18 }),
+        a.default.createElement(Piece, { taille: tb >= 40 ? Math.round(tb * 0.5) : 18 }),
         et(n),
       );
     }
@@ -14068,11 +14068,11 @@ if (!window.React || !window.ReactDOM) {
         cMarge = 8,
         // titre dans la barre du haut : deux colonnes, ou téléphone en paysage (gagne une ligne de hauteur)
         cTitLigne = cDeux || (cPay && cVh / cZ < 560 && cVw / cZ >= 640),
-        // commandes du haut (pseudo, plein écran, règles, paramètres) : plus grandes sur les grands écrans ;
-        // titre sur la même ligne : paliers plus larges pour ne pas tronquer le pseudo
-        cHautT = cVw / cZ >= (cTitLigne ? 1200 : 1000) && cVh / cZ >= 700 ? 56 : cVw / cZ >= (cTitLigne ? 1000 : 700) && cVh / cZ >= 600 ? 44 : 34,
         cFleche = (0, a.useMemo)(() => (typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches ? { width: 46, height: 44 } : { width: 40, height: 34 }), []),
         cTitre = Math.round(Math.max(24, Math.min((cVw / cZ) * 0.055, (cVh / cZ) * (cPay ? 0.065 : 0.09), 88))),
+        // commandes du haut (pseudo, plein écran, règles, paramètres) : la moitié de la hauteur de l'encart « BPE Simulator »
+        // (titre sur une ligne : police × 1,25 + marges et bordures), jamais moins de 34 px
+        cHautT = Math.max(34, Math.round(cTitre * 0.625 + 8)),
         cIdx = Math.max(0, Ca.findIndex((f) => f.id === u)),
         cAller = (dl) => {
           let n2 = (((cIdx + dl) % Ca.length) + Ca.length) % Ca.length;
@@ -14171,7 +14171,7 @@ if (!window.React || !window.ReactDOM) {
                 "aria-label": `Pseudo : ${psv || "aucun"}. Modifier le pseudo`,
                 // même bleu clair que les commandes en haut à droite (plein écran, règles, paramètres)
                 className: "jde-btn jde-pseudo flex min-w-0 items-center gap-1.5 border-[3px] bg-[#E0F2FE] py-1 font-bold",
-                style: { borderColor: W, color: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr, maxWidth: "100%", minHeight: cHautT, paddingInline: cHautT >= 56 ? 14 : cHautT >= 44 ? 10 : 8, fontSize: cHautT >= 56 ? 23 : cHautT >= 44 ? 19 : undefined },
+                style: { borderColor: W, color: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr, maxWidth: "100%", minHeight: cHautT, paddingInline: Math.max(8, Math.round(cHautT * 0.25)), fontSize: cHautT >= 40 ? Math.round(cHautT * 0.42) : undefined },
               },
               a.default.createElement("span", { className: "truncate" }, psv || "—"),
               a.default.createElement("span", { className: "shrink-0", "aria-hidden": "true" }, "\u270E"),
