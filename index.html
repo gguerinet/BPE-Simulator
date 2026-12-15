@@ -13101,18 +13101,18 @@ if (!window.React || !window.ReactDOM) {
       );
     }
     // Accueil : solde de pièces, affiché en haut à côté du pseudo (c'est un avoir du joueur, pas du bouton Succès)
-    function SoldeBadge() {
+    function SoldeBadge({ taille: tb = 34 } = {}) {
       let st = useSucces(),
         n = sucSolde(st);
       return a.default.createElement(
         "span",
         {
           className: "flex shrink-0 items-center gap-1 px-1 py-1 text-lg font-bold",
-          style: { color: "#FACC15", fontFamily: Yr, textShadow: `2px 2px 0 ${W}` },
+          style: { color: "#FACC15", fontFamily: Yr, textShadow: `2px 2px 0 ${W}`, fontSize: tb >= 48 ? 24 : tb >= 40 ? 20 : undefined },
           title: "Pi\xE8ces gagn\xE9es",
           "aria-label": `${n} pi\xE8ce${n > 1 ? "s" : ""}`,
         },
-        a.default.createElement(Piece, { taille: 18 }),
+        a.default.createElement(Piece, { taille: tb >= 48 ? 24 : tb >= 40 ? 20 : 18 }),
         et(n),
       );
     }
@@ -13760,8 +13760,8 @@ if (!window.React || !window.ReactDOM) {
             "svg",
             {
               viewBox: "0 0 24 24",
-              width: 18,
-              height: 18,
+              width: t >= 40 ? Math.round(t / 2) : 18,
+              height: t >= 40 ? Math.round(t / 2) : 18,
               fill: "none",
               stroke: "currentColor",
               strokeWidth: 2.5,
@@ -13873,8 +13873,8 @@ if (!window.React || !window.ReactDOM) {
           "svg",
           {
             viewBox: "0 0 24 24",
-            width: 18,
-            height: 18,
+            width: t >= 40 ? Math.round(t / 2) : 18,
+            height: t >= 40 ? Math.round(t / 2) : 18,
             fill: "none",
             stroke: "currentColor",
             strokeWidth: 2.5,
@@ -14070,6 +14070,9 @@ if (!window.React || !window.ReactDOM) {
         cMarge = 8,
         // titre dans la barre du haut : deux colonnes, ou téléphone en paysage (gagne une ligne de hauteur)
         cTitLigne = cDeux || (cPay && cVh / cZ < 560 && cVw / cZ >= 640),
+        // commandes du haut (pseudo, plein écran, règles, paramètres) : plus grandes sur les grands écrans ;
+        // titre sur la même ligne en dessous de 1000 px : on garde la taille normale pour ne pas tronquer le pseudo
+        cHautT = cVw / cZ >= 1000 && cVh / cZ >= 700 ? 48 : cVw / cZ >= 700 && cVh / cZ >= 600 && !cTitLigne ? 40 : 34,
         cFleche = (0, a.useMemo)(() => (typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches ? { width: 46, height: 44 } : { width: 40, height: 34 }), []),
         cTitre = Math.round(Math.max(24, Math.min((cVw / cZ) * 0.055, (cVh / cZ) * (cPay ? 0.065 : 0.09), 88))),
         cIdx = Math.max(0, Ca.findIndex((f) => f.id === u)),
@@ -14169,19 +14172,19 @@ if (!window.React || !window.ReactDOM) {
                 title: "Modifier le pseudo",
                 "aria-label": `Pseudo : ${psv || "aucun"}. Modifier le pseudo`,
                 // même bleu clair que les commandes en haut à droite (plein écran, règles, paramètres)
-                className: "jde-btn jde-pseudo flex min-w-0 items-center gap-1.5 border-[3px] bg-[#E0F2FE] px-2 py-1 font-bold",
-                style: { borderColor: W, color: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr, maxWidth: "100%" },
+                className: "jde-btn jde-pseudo flex min-w-0 items-center gap-1.5 border-[3px] bg-[#E0F2FE] py-1 font-bold",
+                style: { borderColor: W, color: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr, maxWidth: "100%", minHeight: cHautT, paddingInline: cHautT >= 48 ? 12 : 8, fontSize: cHautT >= 48 ? 20 : cHautT >= 40 ? 18 : undefined },
               },
               a.default.createElement("span", { className: "truncate" }, psv || "—"),
               a.default.createElement("span", { className: "shrink-0", "aria-hidden": "true" }, "\u270E"),
             ),
-            a.default.createElement(SoldeBadge, null),
+            a.default.createElement(SoldeBadge, { taille: cHautT }),
             ),
             cTitLigne ? cTitreEl() : a.default.createElement("div", { className: "flex-1" }),
             a.default.createElement(
               "div",
               { className: "flex shrink-0 items-center gap-2", style: cTitLigne ? { justifySelf: "end" } : undefined },
-              a.default.createElement(FsBtn, { taille: 34 }),
+              a.default.createElement(FsBtn, { taille: cHautT }),
               // Règles du jeu, accessibles directement
               a.default.createElement(
                 "button",
@@ -14191,11 +14194,11 @@ if (!window.React || !window.ReactDOM) {
                   title: "R\xE8gles du jeu",
                   onClick: () => d(!0),
                   className: "jde-btn jde-cmd flex shrink-0 items-center justify-center border-[3px] bg-[#E0F2FE] font-bold leading-none",
-                  style: { borderColor: W, boxShadow: `3px 3px 0 ${W}`, color: W, width: 34, height: 34, fontFamily: Lr, fontSize: 20 },
+                  style: { borderColor: W, boxShadow: `3px 3px 0 ${W}`, color: W, width: cHautT, height: cHautT, fontFamily: Lr, fontSize: Math.round(cHautT * 0.58) },
                 },
                 "?",
               ),
-              a.default.createElement(ParamBtn, { taille: 34 }),
+              a.default.createElement(ParamBtn, { taille: cHautT }),
             ),
           ),
           !cTitLigne && cTitreEl(),
