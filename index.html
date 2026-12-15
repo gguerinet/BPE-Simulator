@@ -14388,17 +14388,18 @@ if (!window.React || !window.ReactDOM) {
                     fg: W,
                     onClick: () => t(w.id, r),
                     title: `Reprendre ta partie avec ${w.nom} (${et(r.pu / 1e3, 1)} %)`,
-                    className: "flex items-center gap-2 px-3 text-base sm:px-5 sm:text-2xl",
+                    // deux lignes : espace franc entre « Reprendre » et la partie, et marges latérales plus larges
+                    className: "flex items-center gap-2.5 px-4 text-base sm:px-6 sm:text-2xl",
                     style: { height: cBtnH },
                   },
                   a.default.createElement(_a, { size: 22, strokeWidth: 3 }),
                   a.default.createElement(
                     "span",
-                    { className: "flex flex-col items-start leading-tight" },
-                    a.default.createElement("span", null, "Reprendre"),
+                    { className: "flex flex-col items-start gap-1 leading-none" },
+                    a.default.createElement("span", { className: "leading-none" }, "Reprendre"),
                     a.default.createElement(
                       "span",
-                      { className: "text-xs font-normal sm:text-sm" },
+                      { className: "text-xs font-normal leading-none sm:text-sm" },
                       w.nom,
                       " \xB7 ",
                       et(r.pu / 1e3, 1),
@@ -14421,9 +14422,9 @@ if (!window.React || !window.ReactDOM) {
                   ? // Confirmation : flèche et « Confirmer » centrés au-dessus de l'avertissement
                     a.default.createElement(
                       "span",
-                      { className: "flex flex-col items-center leading-tight" },
-                      a.default.createElement("span", { className: "flex items-center gap-2" }, a.default.createElement(ka, { size: 22, strokeWidth: 3 }), "Confirmer"),
-                      a.default.createElement("span", { className: "text-xs font-normal sm:text-sm" }, "La partie en cours sera \xE9cras\xE9e"),
+                      { className: "flex flex-col items-center gap-1 leading-none" },
+                      a.default.createElement("span", { className: "flex items-center gap-2 leading-none" }, a.default.createElement(ka, { size: 22, strokeWidth: 3 }), "Confirmer"),
+                      a.default.createElement("span", { className: "text-xs font-normal leading-none sm:text-sm" }, "La partie en cours sera \xE9cras\xE9e"),
                     )
                   : [a.default.createElement(ka, { key: "i", size: 22, strokeWidth: 3 }), " ", w ? "Nouvelle partie" : "Commencer le projet"],
               ),
