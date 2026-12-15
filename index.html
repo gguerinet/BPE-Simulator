@@ -14070,9 +14070,9 @@ if (!window.React || !window.ReactDOM) {
         cTitLigne = cDeux || (cPay && cVh / cZ < 560 && cVw / cZ >= 640),
         cFleche = (0, a.useMemo)(() => (typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches ? { width: 46, height: 44 } : { width: 40, height: 34 }), []),
         cTitre = Math.round(Math.max(24, Math.min((cVw / cZ) * 0.055, (cVh / cZ) * (cPay ? 0.065 : 0.09), 88))),
-        // commandes du haut (pseudo, plein écran, règles, paramètres) : 70 % de la hauteur de l'encart « BPE Simulator »
+        // commandes du haut (pseudo, plein écran, règles, paramètres) : 60 % de la hauteur de l'encart « BPE Simulator »
         // (titre sur une ligne : police × 1,25 + 16 px de marges et bordures), jamais moins de 34 px
-        cHautT = Math.max(34, Math.round((cTitre * 1.25 + 16) * 0.7)),
+        cHautT = Math.max(34, Math.round((cTitre * 1.25 + 16) * 0.6)),
         // texte du pseudo et des pièces : agrandi seulement s'il reste de la place à côté du titre
         cHautTxt = cTitLigne && cVw / cZ < 1200 ? 34 : cHautT,
         cIdx = Math.max(0, Ca.findIndex((f) => f.id === u)),
