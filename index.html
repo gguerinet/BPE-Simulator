@@ -5646,6 +5646,8 @@ if (!window.React || !window.ReactDOM) {
   background-size:16px 16px;color-scheme:dark;
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);}
 .jde-root canvas{image-rendering:pixelated;image-rendering:crisp-edges;}
+/* fenêtres (fond sombre plein écran) : la marge s'élargit pour ne jamais passer sous l'encoche ni sous la barre d'accueil */
+.fixed.inset-0[class*="bg-[#0B1B2B]"],.fixed.inset-0[class*="bg-black/"],.jde-voile{padding-top:max(12px,env(safe-area-inset-top,0px))!important;padding-right:max(12px,env(safe-area-inset-right,0px))!important;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))!important;padding-left:max(12px,env(safe-area-inset-left,0px))!important;}
 @media (max-height: 520px){
   .jde-hud{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;padding-top:4px!important;font-size:13px!important;}
   .jde-hudbloc{white-space:nowrap;padding:1px 6px!important;border-width:2px!important;box-shadow:2px 2px 0 ${W}!important;gap:4px!important;}
@@ -5681,15 +5683,16 @@ if (!window.React || !window.ReactDOM) {
   .jde-rapport-pied .jde-btn{padding-top:2px!important;padding-bottom:2px!important;font-size:15px!important;}
 }
 @media (orientation: landscape) and (max-height: 520px){
-  .jde-barre{left:auto!important;right:0!important;width:clamp(148px,19vw,188px);top:var(--jde-ht,0px)!important;bottom:0!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(0,auto);align-content:center;gap:8px!important;padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px)) 4px!important;overflow:hidden;}
-  .jde-barre .jde-btn{min-width:0!important;min-height:0!important;max-height:calc((100dvh - var(--jde-ht,0px) - 40px) / 3);padding:5px 6px!important;gap:1px!important;overflow:hidden;}
+  /* actions dans un panneau à droite, aligné sur celui de l'avancement : trois boutons de même hauteur */
+  .jde-barre{left:auto!important;right:12px!important;width:clamp(148px,19vw,188px);top:calc(var(--jde-ht,0px) + 8px)!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(3,minmax(0,1fr));align-content:stretch;gap:8px!important;padding:8px 11px 11px 8px!important;overflow:hidden;background:rgba(15,34,54,.78);border:3px solid ${W};box-shadow:3px 3px 0 ${W};}
+  .jde-barre .jde-btn{min-width:0!important;min-height:0!important;height:100%;padding:4px 6px!important;gap:1px!important;overflow:hidden;}
   .jde-barre .jde-btn span{font-size:12px!important;line-height:1.2!important;}
   .jde-barre .jde-btn>span:first-child,.jde-barre .jde-btn>span:first-child span{font-size:15px!important;white-space:normal!important;text-align:center;justify-content:center;}
   .jde-barre .jde-btn svg{width:17px!important;height:17px!important;}
   .jde-barre .jde-kbd{display:none!important;}
   .jde-barre .jde-boost{top:-6px!important;left:auto!important;right:-4px!important;font-size:11px!important;line-height:1.2;padding:0 4px!important;border-width:2px!important;}
   .jde-golive{font-size:34px!important;padding:0 14px!important;}
-  .jde-pause{max-height:calc(100dvh - 12px)!important;overflow-y:auto!important;}
+  .jde-pause{max-height:calc(100dvh - max(12px,env(safe-area-inset-top,0px)) - max(12px,env(safe-area-inset-bottom,0px)))!important;overflow-y:auto!important;}
 }
 /* Pause en jeu et Paramètres de l'accueil : même largeur que la fenêtre des règles,
    et deux colonnes dès 768 px de large (ou téléphone couché) pour remplir cette largeur sans défiler */
@@ -10663,7 +10666,7 @@ if (!window.React || !window.ReactDOM) {
                 "div",
                 {
                   className: Ut.ecran
-                    ? "pointer-events-none fixed inset-0 z-40 flex cursor-default items-center justify-center p-2"
+                    ? "jde-voile pointer-events-none fixed inset-0 z-40 flex cursor-default items-center justify-center p-2"
                     : "absolute z-30 cursor-default",
                   style: Ut.ecran
                     ? { right: barreW }
@@ -12830,7 +12833,7 @@ if (!window.React || !window.ReactDOM) {
       }, []);
       return h(
         "div",
-        { className: "fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-3", style: { background: seul ? "var(--fond, #163a56)" : "rgba(11,27,43,.85)" }, role: "dialog", "aria-modal": "true", "aria-label": "Succ\xE8s de la partie" },
+        { className: "jde-voile fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-3", style: { background: seul ? "var(--fond, #163a56)" : "rgba(11,27,43,.85)" }, role: "dialog", "aria-modal": "true", "aria-label": "Succ\xE8s de la partie" },
         h(
           "div",
           // hauteur limitée à l'écran : la liste défile, les boutons restent toujours visibles en bas
@@ -13186,7 +13189,7 @@ if (!window.React || !window.ReactDOM) {
       return h(
         "div",
         {
-          className: "fixed inset-0 flex items-center justify-center p-3",
+          className: "jde-voile fixed inset-0 flex items-center justify-center p-3",
           style: { zIndex: 60, background: "rgba(11,27,43,.8)" },
           role: "dialog",
           "aria-modal": "true",
@@ -14426,9 +14429,8 @@ if (!window.React || !window.ReactDOM) {
                     { className: "mx-auto flex w-full items-stretch justify-center", style: { gap: cGap } },
                     a.default.createElement(
                       "div",
-                      // carrousel centré sur la hauteur de la fiche du héros et du classement
-                      // (écran peu haut : sur la partie de ce bloc visible sans défiler)
-                      { className: "flex flex-col items-center justify-center gap-2.5 sm:gap-3", ref: cDroite, style: cBtnCourt ? { flex: "0 1 auto", minWidth: 0, maxHeight: Math.round(cVh / cZ - 95) } : { flex: "0 1 auto", minWidth: 0 } },
+                      // carrousel centré sur toute la hauteur de la fiche du héros et du classement
+                      { className: "flex flex-col items-center justify-center gap-2.5 sm:gap-3", ref: cDroite, style: { flex: "0 1 auto", minWidth: 0 } },
                       CAR,
                     ),
                     a.default.createElement(
