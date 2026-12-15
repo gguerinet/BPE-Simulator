@@ -13955,6 +13955,7 @@ if (!window.React || !window.ReactDOM) {
         cLigne = cVw / cZ >= 600,
         cLarg = cPay && !cDeux ? "80%" : "100%",
         cMarge = 8,
+        cFleche = (0, a.useMemo)(() => (typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches ? { width: 46, height: 44 } : { width: 40, height: 34 }), []),
         cTitre = Math.round(Math.max(24, Math.min((cVw / cZ) * 0.055, (cVh / cZ) * (cPay ? 0.065 : 0.09), 88))),
         cIdx = Math.max(0, Ca.findIndex((f) => f.id === u)),
         cAller = (dl) => {
@@ -14134,8 +14135,9 @@ if (!window.React || !window.ReactDOM) {
               a.default.createElement(
                 "div",
                 { className: "relative mx-auto flex", style: { width: cLarg, paddingLeft: cMarge, paddingRight: cMarge, justifyContent: "space-between", alignItems: "flex-end", gap: cVw < 360 ? 2 : 10, paddingTop: 4 } },
-                a.default.createElement("div", { "data-nosnd": "1", style: { alignSelf: "center" } }, a.default.createElement(mt, { bg: "#FACC15", fg: W, onClick: () => cAller(-1), title: "H\xE9ros pr\xE9c\xE9dent (\u2190)", className: "px-3 py-0.5 text-2xl sm:px-4" }, "\u2039")),
-                // Écran très étroit (moins de 300 px) : seul le héros choisi entre les flèches, sinon la flèche droite sortait de l'écran
+                // Place des anciennes flèches (désormais sous le héros) : les héros voisins restent proches du héros choisi
+                a.default.createElement("div", { "aria-hidden": "true", style: { width: cVw < 640 ? 40 : 53, flex: "none" } }),
+                // Écran très étroit (moins de 300 px) : seul le héros choisi
                 (cVw < 300 ? [0] : [-1, 0, 1]).map((dl) => {
                   let f = Ca[(((cIdx + dl) % Ca.length) + Ca.length) % Ca.length],
                     c0 = dl === 0;
@@ -14179,7 +14181,7 @@ if (!window.React || !window.ReactDOM) {
                     })(),
                   );
                 }),
-                a.default.createElement("div", { "data-nosnd": "1", style: { alignSelf: "center" } }, a.default.createElement(mt, { bg: "#FACC15", fg: W, onClick: () => cAller(1), title: "H\xE9ros suivant (\u2192)", className: "px-3 py-0.5 text-2xl sm:px-4" }, "\u203A")),
+                a.default.createElement("div", { "aria-hidden": "true", style: { width: cVw < 640 ? 40 : 53, flex: "none" } }),
               ),
             ),
             a.default.createElement(
@@ -14192,9 +14194,14 @@ if (!window.React || !window.ReactDOM) {
                 a.default.createElement("div", { className: "text-sm font-semibold text-[#7DD3FC] sm:text-lg" }, B.role),
               ),
             ),
+            // Flèches de part et d'autre des carrés de pagination (zone de toucher d'au moins 44 px sur écran tactile)
             a.default.createElement(
               "div",
-              { className: "flex gap-2", "data-nosnd": "1", ref: cDots },
+              { className: "flex items-center", "data-nosnd": "1", style: { gap: 14 } },
+              a.default.createElement(mt, { bg: "#FACC15", fg: W, onClick: () => cAller(-1), title: "H\xE9ros pr\xE9c\xE9dent (\u2190)", className: "flex items-center justify-center p-0 text-xl", style: cFleche }, "\u2039"),
+            a.default.createElement(
+              "div",
+              { className: "flex gap-2", ref: cDots },
               Ca.map((f, n2) =>
                 a.default.createElement("button", {
                   key: f.id,
@@ -14207,6 +14214,8 @@ if (!window.React || !window.ReactDOM) {
                   style: { width: 16, height: 16, padding: 0, borderColor: W, background: n2 === cIdx ? "#FACC15" : "#334155", boxShadow: n2 === cIdx ? `2px 2px 0 ${W}` : "none" },
                 }),
               ),
+            ),
+              a.default.createElement(mt, { bg: "#FACC15", fg: W, onClick: () => cAller(1), title: "H\xE9ros suivant (\u2192)", className: "flex items-center justify-center p-0 text-xl", style: cFleche }, "\u203A"),
             ),
             !cDeux && FICHE,
           ),
