@@ -12447,24 +12447,11 @@ if (!window.React || !window.ReactDOM) {
         [tous, setTous] = (0, a.useState)(!1),
         // Ta place dans chaque classement quand tu n'es pas dans les 50 premiers (demandée à part)
         [place, setPlace] = (0, a.useState)({}),
-        // Mode « plein » (accueil en deux colonnes) : le tableau prend toute la hauteur de sa colonne,
-        // on affiche autant de lignes qu'il en tient et on répartit la hauteur restante entre elles
+        // Mode « plein » (accueil en deux colonnes) : hauteur réservée pour 3 lignes + ta place, constante d'un héros à l'autre
         lbZone = (0, a.useRef)(null),
-        [lbH, setLbH] = (0, a.useState)(0),
         // Jusqu'aux 50 premiers scores, dans une liste qui défile
         lbNb = 50,
         cles = ["tous", ...Ca.map((f) => f.id)];
-      (0, a.useLayoutEffect)(() => {
-        // place disponible = hauteur de la colonne moins l'en-tête (le tableau peut être plus court que sa colonne)
-        let z = lbZone.current,
-          bx = z && z.parentElement,
-          col = bx && bx.parentElement;
-        if (!pl || !z || !col) return;
-        let f = () => setLbH(Math.max(0, col.clientHeight - bx.firstElementChild.offsetHeight - 6));
-        if ((f(), typeof ResizeObserver > "u")) return;
-        let ro = new ResizeObserver(f);
-        return (ro.observe(col), () => ro.disconnect());
-      }, [pl, e.etat]);
       (0, a.useEffect)(() => {
         let g = !1,
           M = null,
@@ -12565,21 +12552,29 @@ if (!window.React || !window.ReactDOM) {
       let parH = !tous && hId,
         hNom = parH ? (Ca.find((f) => f.id === hId) || {}).nom || "" : "",
         lbRow = 32,
-        lbVis = pl && lbH ? Math.max(1, Math.floor(lbH / lbRow)) : parH ? 5 : 10,
+        // Les 3 premiers scores visibles sur tout écran, la suite en faisant défiler
+        lbVis = 3,
         cle = parH ? hId : "tous",
         tout = e.etat === "local" ? [] : e.par[cle] || [],
         moiL = (T) => T.moi || (e.moi && T.id === e.moi),
         // Ta place, si elle n'est pas dans les lignes visibles : épinglée en bas du tableau
         iMoi = tout.findIndex(moiL),
-        pinL = !tout.length ? null : iMoi >= lbVis - 1 && tout.length > lbVis ? { ...tout[iMoi], rang: iMoi + 1 } : iMoi < 0 && place[cle] ? place[cle] : null,
+        pinL = !tout.length ? null : iMoi >= lbVis && tout.length > lbVis ? { ...tout[iMoi], rang: iMoi + 1 } : iMoi < 0 && place[cle] ? place[cle] : null,
         g = tout,
+        // Grand écran : place réservée pour ta ligne épinglée si au moins un héros en a une (hauteur constante d'un héros à l'autre)
+        pinDe = (k) => {
+          let T = e.etat === "local" ? [] : e.par[k] || [],
+            n = T.findIndex(moiL);
+          return !!T.length && ((n >= lbVis && T.length > lbVis) || (n < 0 && !!place[k]));
+        },
+        pinRes = pl && (parH ? cles.some((k) => k !== "tous" && pinDe(k)) : pinDe("tous")),
         // Lignes visibles sans défiler (ta place épinglée en prend une)
-        lbCap = Math.max(1, lbVis - (pinL ? 1 : 0)),
+        lbCap = lbVis,
         defile = g.length > lbCap,
         nL = g.length + (pinL ? 1 : 0),
         // Peu de lignes : elles se partagent la hauteur ; liste qui défile : hauteur naturelle
-        lbHt = pl && lbH && nL && !defile ? Math.min(lbH / nL, lbRow * 1.2) : defile ? lbRow : null,
-        olMax = defile ? (pl && lbH ? lbH - (pinL ? lbRow : 0) : lbCap * lbRow) : undefined,
+        lbHt = nL ? lbRow : null,
+        olMax = defile ? lbCap * lbRow : undefined,
         M = ["#FACC15", "#CBD5E1", "#D08A4A"],
         msg = (t) => a.default.createElement("div", { className: "px-2 py-2 text-[14px] opacity-80", style: { fontFamily: Yr } }, t),
         ligne = (T, G, rg, pin) =>
@@ -12616,7 +12611,7 @@ if (!window.React || !window.ReactDOM) {
                               // Échelle entière : une réduction (0,82) sautait des lignes de pixels, dont le contour du crâne de François
                               a.default.createElement(ta, { look: T.look, pose: { kind: "stand", mood: "neutral" }, crop: [3, 1, 20, 20], scale: 1 }),
                             ),
-                          a.default.createElement("b", { className: "truncate", style: moiL(T) ? { color: "#BAE6FD" } : undefined }, pin ? "Toi" : T.pseudo),
+                          a.default.createElement("b", { className: "truncate", style: moiL(T) ? { color: "#BAE6FD" } : undefined }, T.pseudo || ps || "Toi"),
                         ),
                         // Médaille correspondant au score (vide sous le bronze)
                         a.default.createElement(
@@ -12635,7 +12630,7 @@ if (!window.React || !window.ReactDOM) {
         "div",
         {
           className: "w-full border-[3px] bg-[#0F2236] text-white" + (pl ? " flex flex-col" : ""),
-          style: pl ? { borderColor: W, boxShadow: `5px 5px 0 ${W}`, position: "absolute", top: 0, left: 0, right: 0, maxHeight: "100%" } : { borderColor: W, boxShadow: `5px 5px 0 ${W}`, maxWidth: 640 },
+          style: pl ? { borderColor: W, boxShadow: `5px 5px 0 ${W}` } : { borderColor: W, boxShadow: `5px 5px 0 ${W}`, maxWidth: 640 },
         },
         a.default.createElement(
           "div",
@@ -12665,7 +12660,7 @@ if (!window.React || !window.ReactDOM) {
         ),
         a.default.createElement(
           "div",
-          { ref: lbZone, className: "flex flex-col", style: pl ? { minHeight: 0, overflow: "hidden" } : undefined },
+          { ref: lbZone, className: "flex flex-col", style: pl ? { minHeight: (lbVis + (pinRes ? 1 : 0)) * lbRow } : undefined },
           e.etat === "chargement" || e.etat === "lent"
             ? msg(e.etat === "lent" ? "Le classement met du temps \xE0 r\xE9pondre…" : "Chargement du classement…")
             : e.etat === "local"
@@ -12684,7 +12679,8 @@ if (!window.React || !window.ReactDOM) {
                       },
                       g.map((T, G) => ligne(T, G, G + 1, !1)),
                     ),
-                    pinL && a.default.createElement("ul", { key: "p", style: { fontFamily: Yr } }, ligne(pinL, g.length, pinL.rang, !0)),
+                    // même gouttière que la liste qui défile : médailles et scores alignés avec les lignes du dessus
+                    pinL && a.default.createElement("ul", { key: "p", style: { fontFamily: Yr, overflowY: defile ? "hidden" : undefined, scrollbarGutter: defile ? "stable" : undefined, scrollbarWidth: "thin" } }, ligne(pinL, g.length, pinL.rang, !0)),
                   ],
         ),
       );
@@ -13821,7 +13817,8 @@ if (!window.React || !window.ReactDOM) {
     }
     var wi = !!xr("bpe-simulator-regles-vues", !1);
     // Facteur d'agrandissement de l'écran d'accueil : 1 jusqu'à 800 px de haut, puis proportionnel à la hauteur
-    var cZoom = (w, h) => (w >= 640 ? Math.max(1, Math.min(h / 800, w / 900)) : 1);
+    // écran large mais peu haut (moins de 640 px, deux colonnes) : léger dézoom (jusqu'à 80 %) pour que tout tienne sans défiler
+    var cZoom = (w, h) => (w >= 640 ? (w > h * 1.2 && h < 640 && w / Math.max(0.8, h / 640) >= 1000 ? Math.max(0.8, h / 640) : Math.max(1, Math.min(h / 800, w / 900))) : 1);
     function r1({ onStart: t, save: r, records: i }) {
       let [psv, setPsv] = (0, a.useState)(Ps),
         [psOuvert, setPsOuvert] = (0, a.useState)(() => !Ps()),
@@ -14359,10 +14356,10 @@ if (!window.React || !window.ReactDOM) {
                     ),
                     a.default.createElement(
                       "div",
-                      // écran peu haut : fiche et classement plus serrés (2 lignes visibles, les autres en défilant)
+                      // écran peu haut : fiche et classement plus serrés
                       { className: "accueil-classement flex flex-col", style: { flex: "0 1 380px", minWidth: 320, marginTop: 14, gap: cVh / cZ < 600 ? 10 : 18 } },
                       FICHE,
-                      a.default.createElement("div", { style: { flex: "1 1 0", minHeight: (cVh / cZ < 600 ? 2 : 3) * 32 + 40, position: "relative" } }, LBD),
+                      a.default.createElement("div", null, LBD),
                     ),
                   ),
                   // Boutons centrés sous les deux colonnes
