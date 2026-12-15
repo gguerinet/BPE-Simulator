@@ -13929,7 +13929,12 @@ if (!window.React || !window.ReactDOM) {
           libre = dr && dr.nextElementSibling ? dr.nextElementSibling.getBoundingClientRect().height + 14 * cZoom(window.innerWidth, window.innerHeight) - (dr.firstElementChild || dr).getBoundingClientRect().height : 0;
         let cle = window.innerWidth + "x" + window.innerHeight,
           bl = cBloque.current;
-        bl.k !== cle && ((bl.k = cle), (bl.s = 99));
+        // nouvelle taille d'écran : le calcul repart de la taille de départ, comme au chargement (même résultat à l'aller et au retour)
+        if (bl.k !== cle) {
+          let neuf = bl.k !== "";
+          ((bl.k = cle), (bl.s = 99), (cAjust.current = []));
+          if (neuf && cSc !== 4) return void setCSc(4);
+        }
         let nv =
           cSc > maxS
             ? maxS
@@ -13978,12 +13983,12 @@ if (!window.React || !window.ReactDOM) {
         cSw = (0, a.useRef)(null),
         // Anti-oscillation : après un rétrécissement, pas de regrossissement tant que la taille de l'écran ne change pas
         cBloque = (0, a.useRef)({ k: "", s: 99 }),
-        // Coupe-circuit : au-delà de 8 ajustements en une seconde, la mise en page de l'accueil se fige (évite toute boucle sans fin)
+        // Coupe-circuit : au-delà de 30 ajustements en une seconde (nouvel essai une seconde plus tard), la mise en page de l'accueil se fige (évite toute boucle sans fin)
         cAjust = (0, a.useRef)([]),
         cPeut = () => {
           let t = Date.now(),
             l = cAjust.current.filter((x) => t - x < 1e3);
-          return ((cAjust.current = l), l.length >= 8 ? !1 : (l.push(t), !0));
+          return ((cAjust.current = l), l.length >= 30 ? (setTimeout(() => setCTick((x) => x + 1), 1100), !1) : (l.push(t), !0));
         };
       (0, a.useEffect)(() => {
         let kd = (e) => {
