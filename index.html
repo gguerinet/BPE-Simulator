@@ -5700,8 +5700,8 @@ if (!window.React || !window.ReactDOM) {
   .jde-golive{font-size:34px!important;padding:0 14px!important;}
   .jde-pause{max-height:calc(100dvh - max(12px,env(safe-area-inset-top,0px)) - max(12px,env(safe-area-inset-bottom,0px)))!important;overflow-y:auto!important;}
 }
-/* Pause et Paramètres : 500 px de large comme les règles, sur une colonne. Téléphone couché (peu de hauteur) :
-   deux colonnes, et jusqu'à 640 px de large pour qu'elles tiennent */
+/* Pause et Paramètres : 640 px de large au plus comme les règles, sur une colonne.
+   Téléphone couché (peu de hauteur) : deux colonnes pour tenir sans défiler */
 @media (orientation: landscape) and (max-height: 520px){
   .jde-pause.jde-param{max-width:calc(40rem / var(--cz,1))!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:24px;align-items:start;}
   .jde-2col>*{grid-column:1;}
@@ -11125,7 +11125,7 @@ if (!window.React || !window.ReactDOM) {
                 role: "dialog",
                 "aria-modal": "true",
                 "aria-label": "Pause",
-                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, maxWidth: 500 },
+                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, maxWidth: 640 },
               },
               a.default.createElement(
                 "div",
@@ -11825,8 +11825,8 @@ if (!window.React || !window.ReactDOM) {
             role: "dialog",
             "aria-modal": "true",
             "aria-labelledby": "bpe-titre",
-            // largeur commune aux règles, à la Pause et aux Paramètres : 500 px au plus
-            style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, maxHeight: "calc(100dvh - 24px)", maxWidth: 500 },
+            // largeur commune aux règles, à la Pause et aux Paramètres : 640 px au plus
+            style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, maxHeight: "100%", maxWidth: 640 },
           },
           a.default.createElement(
             "div",
@@ -13782,8 +13782,8 @@ if (!window.React || !window.ReactDOM) {
                 role: "dialog",
                 "aria-modal": "true",
                 "aria-label": credits ? "Cr\xE9dits" : "Param\xE8tres",
-                // l'accueil est zoomé (cZoom) : on compense pour garder exactement la largeur de la fenêtre des règles (500 px)
-                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W, maxWidth: `calc(500px / ${cZoom(window.innerWidth, window.innerHeight)})`, "--cz": cZoom(window.innerWidth, window.innerHeight) },
+                // l'accueil est zoomé (cZoom) : on compense pour garder exactement la largeur de la fenêtre des règles (640 px)
+                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W, maxWidth: `calc(640px / ${cZoom(window.innerWidth, window.innerHeight)})`, "--cz": cZoom(window.innerWidth, window.innerHeight) },
               },
               h(
                 "div",
