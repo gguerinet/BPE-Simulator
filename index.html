@@ -2902,6 +2902,11 @@ if (!window.React || !window.ReactDOM) {
           r === null ? localStorage.removeItem(t) : localStorage.setItem(t, JSON.stringify(r));
         } catch {}
       },
+      // partie sauvegardée à reprendre : ignorée (et effacée) si elle affiche 0,0 % d'avancement
+      lirePartie = () => {
+        let p = xr(fr, null);
+        return p && !(p.pu < 50) ? p : (p && Tr(fr, null), null);
+      },
       Si = (t) => fe.find((r) => t >= r.score),
       // seuil d'une médaille (source unique : le tableau fe)
       mSeuil = (id) => fe.find((r) => r.id === id).score,
@@ -7290,6 +7295,8 @@ if (!window.React || !window.ReactDOM) {
     }
     function Gr(t) {
       if (t.golive || t.abandon) return;
+      // pas de sauvegarde tant que l'avancement affiché est de 0,0 % (rien à reprendre)
+      if (t.pu < 50) return (Tr(fr, null), void (t.dirty = !1));
       let r = { heroId: t.hero.id, savedAt: Date.now() };
       for (let i of _i) r[i] = t[i];
       (t.pendingEvent && (r.queue = [t.pendingEvent, ...t.queue]), Tr(fr, r), (t.dirty = !1));
@@ -15495,7 +15502,7 @@ if (!window.React || !window.ReactDOM) {
         [n, d] = (0, a.useState)(null),
         [u, p] = (0, a.useState)(null),
         [h, s] = (0, a.useState)(0),
-        [k, L] = (0, a.useState)(() => xr(fr, null)),
+        [k, L] = (0, a.useState)(() => lirePartie()),
         [b, F] = (0, a.useState)(() => xr(le, [])),
         _rec = (0, a.useEffect)(() => {
           let f = () => F(xr(le, []));
@@ -15599,7 +15606,7 @@ if (!window.React || !window.ReactDOM) {
               (F(nt), p({ ...f, score: H, rank: kt, nbRecords: nt.length, envoi: Y.envoi, succes: sucNv.liste, pieces: sucNv.pieces, piecesDetail: sucNv.detail }), r("report"));
             },
             onMenu: () => {
-              (L(xr(fr, null)), r("select"));
+              (L(lirePartie()), r("select"));
             },
           }),
         t === "report" &&
@@ -15618,7 +15625,7 @@ if (!window.React || !window.ReactDOM) {
           a.default.createElement(o1, {
             r: u,
             onReplay: () => {
-              (L(xr(fr, null)), r("select"));
+              (L(lirePartie()), r("select"));
             },
           }),
       );
