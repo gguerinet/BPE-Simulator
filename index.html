@@ -5646,6 +5646,9 @@ if (!window.React || !window.ReactDOM) {
   background-size:16px 16px;color-scheme:dark;
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);}
 .jde-root canvas{image-rendering:pixelated;image-rendering:crisp-edges;}
+/* en partie, le décor descend jusqu'en bas de l'écran (pas de bande sous la pièce) ; seuls les boutons évitent la barre d'accueil de l'iPhone */
+.jde-root.jde-en-jeu{padding-bottom:0;}
+.jde-en-jeu .jde-barre{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));}
 /* fenêtres (fond sombre plein écran) : la marge s'élargit pour ne jamais passer sous l'encoche ni sous la barre d'accueil */
 .fixed.inset-0[class*="bg-[#0B1B2B]"],.fixed.inset-0[class*="bg-black/"],.jde-voile{padding-top:max(12px,env(safe-area-inset-top,0px))!important;padding-right:max(12px,env(safe-area-inset-right,0px))!important;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))!important;padding-left:max(12px,env(safe-area-inset-left,0px))!important;}
 @media (max-height: 520px){
@@ -5696,14 +5699,10 @@ if (!window.React || !window.ReactDOM) {
   .jde-golive{font-size:34px!important;padding:0 14px!important;}
   .jde-pause{max-height:calc(100dvh - max(12px,env(safe-area-inset-top,0px)) - max(12px,env(safe-area-inset-bottom,0px)))!important;overflow-y:auto!important;}
 }
-/* Pause en jeu et Paramètres de l'accueil : même largeur que la fenêtre des règles,
-   et deux colonnes dès 768 px de large (ou téléphone couché) pour remplir cette largeur sans défiler */
+/* Pause et Paramètres : 500 px de large comme les règles, sur une colonne. Téléphone couché (peu de hauteur) :
+   deux colonnes, et jusqu'à 640 px de large pour qu'elles tiennent */
 @media (orientation: landscape) and (max-height: 520px){
-  .jde-pause.jde-2col:not(.jde-param){max-width:46rem!important;}
-  .jde-pause.jde-2col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:16px;align-items:start;}
-}
-@media (width >= 48rem), (orientation: landscape) and (max-height: 520px){
-  .jde-pause.jde-param{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:24px;align-items:start;}
+  .jde-pause.jde-param{max-width:calc(40rem / var(--cz,1))!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:24px;align-items:start;}
   .jde-2col>*{grid-column:1;}
   .jde-2col>.jde-droite{grid-column:2;grid-row:1 / -1;margin-top:0!important;}
   .jde-2col>.jde-droite>:first-child{margin-top:0!important;}
@@ -8110,7 +8109,7 @@ if (!window.React || !window.ReactDOM) {
           try {
             M.w > 0 &&
               M.h > 0 &&
-              localStorage.setItem("bpe-simulator-zoom-v1", JSON.stringify({ z: j.z, u: j.tx / M.w, v: j.ty / M.h }));
+              localStorage.setItem("bpe-simulator-zoom-v1", JSON.stringify({ z: j.z, u: j.tx / M.w, v: j.ty / M.h, o: window.innerWidth > window.innerHeight ? "l" : "p" }));
           } catch {}
           ((C.current = j),
             (f.current = {
@@ -8302,7 +8301,7 @@ if (!window.React || !window.ReactDOM) {
               if (((b.current = Et), L(Et), !zRest.current)) {
                 zRest.current = !0;
                 let zs = xr("bpe-simulator-zoom-v1", null);
-                if (zs && typeof zs.z == "number" && zs.z > 1.02) {
+                if (zs && typeof zs.z == "number" && zs.z > 1.02 && zs.o === (window.innerWidth > window.innerHeight ? "l" : "p")) {
                   ((D.current = !0), Y(zs.z, (zs.u || 0) * Et.w, (zs.v || 0) * Et.h));
                   return;
                 }
@@ -11125,7 +11124,7 @@ if (!window.React || !window.ReactDOM) {
                 role: "dialog",
                 "aria-modal": "true",
                 "aria-label": "Pause",
-                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, maxWidth: "48rem" },
+                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, maxWidth: 500 },
               },
               a.default.createElement(
                 "div",
@@ -11825,8 +11824,8 @@ if (!window.React || !window.ReactDOM) {
             role: "dialog",
             "aria-modal": "true",
             "aria-labelledby": "bpe-titre",
-            // largeur commune aux règles, à la Pause et aux Paramètres : 48rem (768 px) au plus
-            style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, maxHeight: "calc(100dvh - 24px)", maxWidth: "48rem" },
+            // largeur commune aux règles, à la Pause et aux Paramètres : 500 px au plus
+            style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, maxHeight: "calc(100dvh - 24px)", maxWidth: 500 },
           },
           a.default.createElement(
             "div",
@@ -13782,8 +13781,8 @@ if (!window.React || !window.ReactDOM) {
                 role: "dialog",
                 "aria-modal": "true",
                 "aria-label": credits ? "Cr\xE9dits" : "Param\xE8tres",
-                // l'accueil est zoomé (cZoom) : on compense pour garder exactement la largeur de la fenêtre des règles (48rem)
-                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W, maxWidth: `calc(48rem / ${cZoom(window.innerWidth, window.innerHeight)})` },
+                // l'accueil est zoomé (cZoom) : on compense pour garder exactement la largeur de la fenêtre des règles (500 px)
+                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W, maxWidth: `calc(500px / ${cZoom(window.innerWidth, window.innerHeight)})`, "--cz": cZoom(window.innerWidth, window.innerHeight) },
               },
               h(
                 "div",
@@ -15546,7 +15545,7 @@ if (!window.React || !window.ReactDOM) {
         }, []);
       return a.default.createElement(
         "div",
-        { className: "jde-root fixed inset-0 overflow-hidden", role: "main" },
+        { className: "jde-root fixed inset-0 overflow-hidden" + (t === "game" ? " jde-en-jeu" : ""), role: "main" },
         a.default.createElement("style", null, S2),
         t === "select" &&
           a.default.createElement(r1, {
