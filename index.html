@@ -5646,8 +5646,9 @@ if (!window.React || !window.ReactDOM) {
   background-size:16px 16px;color-scheme:dark;
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);}
 .jde-root canvas{image-rendering:pixelated;image-rendering:crisp-edges;}
-/* en partie, le décor descend jusqu'en bas de l'écran (pas de bande sous la pièce) ; seuls les boutons évitent la barre d'accueil de l'iPhone */
-.jde-root.jde-en-jeu{padding-bottom:0;}
+/* accueil et partie descendent jusqu'en bas de l'écran (pas de bande sous la barre d'accueil de l'iPhone) :
+   en partie seuls les boutons l'évitent, à l'accueil le pied de page (on peut défiler jusqu'à lui) */
+.jde-root{padding-bottom:0!important;}
 .jde-en-jeu .jde-barre{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));}
 /* fenêtres (fond sombre plein écran) : la marge s'élargit pour ne jamais passer sous l'encoche ni sous la barre d'accueil */
 .fixed.inset-0[class*="bg-[#0B1B2B]"],.fixed.inset-0[class*="bg-black/"],.jde-voile{padding-top:max(12px,env(safe-area-inset-top,0px))!important;padding-right:max(12px,env(safe-area-inset-right,0px))!important;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))!important;padding-left:max(12px,env(safe-area-inset-left,0px))!important;}
@@ -14489,7 +14490,7 @@ if (!window.React || !window.ReactDOM) {
               "details",
               {
                 className: "mentions-legales w-full text-[12px] sm:text-[13px]",
-                style: { fontFamily: Yr, maxWidth: 560, marginTop: -4, paddingBottom: 12, color: "#B8D0E3" },
+                style: { fontFamily: Yr, maxWidth: 560, marginTop: -4, paddingBottom: "calc(12px + env(safe-area-inset-bottom, 0px))", color: "#B8D0E3" },
               },
               a.default.createElement("summary", { className: "cursor-pointer text-center underline", style: { listStyle: "none" } }, "Mentions l\xE9gales"),
               a.default.createElement(
