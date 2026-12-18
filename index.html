@@ -13810,16 +13810,6 @@ if (!window.React || !window.ReactDOM) {
               h(
                 "div",
                 { className: "mt-3 flex flex-col gap-2.5" },
-                h(
-                  mt,
-                  {
-                    bg: "#BAE6FD",
-                    fg: W,
-                    onClick: () => setCredits((x) => !x),
-                    className: "flex items-center justify-center gap-2 px-3 py-2 text-lg",
-                  },
-                  credits ? "\u25C2 Param\xE8tres" : "Cr\xE9dits",
-                ),
                 !credits &&
                   !estInstalle() &&
                   h(
@@ -13855,6 +13845,16 @@ if (!window.React || !window.ReactDOM) {
                           h("span", { key: "1", className: "block" }, "Ouvre le menu du navigateur (\u22EE ou \u2026) puis \xAB Installer l\u2019application \xBB ou \xAB Ajouter \xE0 l\u2019\xE9cran d\u2019accueil \xBB."),
                         ],
                   ),
+                h(
+                  mt,
+                  {
+                    bg: "#BAE6FD",
+                    fg: W,
+                    onClick: () => setCredits((x) => !x),
+                    className: "flex items-center justify-center gap-2 px-3 py-2 text-lg",
+                  },
+                  credits ? "\u25C2 Param\xE8tres" : "Cr\xE9dits",
+                ),
                 h(
                   mt,
                   {
