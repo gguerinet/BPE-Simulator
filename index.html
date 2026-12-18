@@ -14026,7 +14026,31 @@ if (!window.React || !window.ReactDOM) {
           (F(H >= 640 && D >= 860),
             setCTick((x) => x + 1));
         };
-        return (f(), window.addEventListener("resize", f), () => window.removeEventListener("resize", f));
+        // appli iPhone : au lancement, iOS change la taille de la fenêtre sans toujours prévenir (pas d'événement resize) ;
+        // on revérifie la taille pendant les premières secondes et au retour dans l'appli
+        let k0 = window.innerWidth + "x" + window.innerHeight,
+          g = () => {
+            let k = window.innerWidth + "x" + window.innerHeight;
+            k !== k0 && ((k0 = k), f());
+          },
+          vv = window.visualViewport,
+          ts = [100, 300, 700, 1500, 3000].map((d) => setTimeout(g, d));
+        return (
+          f(),
+          window.addEventListener("resize", f),
+          window.addEventListener("orientationchange", g),
+          window.addEventListener("pageshow", g),
+          document.addEventListener("visibilitychange", g),
+          vv && vv.addEventListener("resize", g),
+          () => {
+            (window.removeEventListener("resize", f),
+              window.removeEventListener("orientationchange", g),
+              window.removeEventListener("pageshow", g),
+              document.removeEventListener("visibilitychange", g),
+              vv && vv.removeEventListener("resize", g),
+              ts.forEach(clearTimeout));
+          }
+        );
       }, []);
       (0, a.useEffect)(() => {
         let el = cIn.current;
