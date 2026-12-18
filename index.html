@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BPE Simulator</title><link rel="manifest" href="manifest.webmanifest?v=2"><link rel="apple-touch-icon" sizes="180x180" href="bpe-icone-180.png"><link rel="icon" type="image/png" sizes="192x192" href="bpe-icone-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BPE Simulator"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#163a56"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="fr"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BPE Simulator</title><link rel="manifest" href="manifest.webmanifest?v=2"><link rel="apple-touch-icon" sizes="180x180" href="bpe-icone-180.png"><link rel="icon" type="image/png" sizes="192x192" href="bpe-icone-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BPE Simulator"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#163a56"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="description" content="Clicker pixel-art : mène l'ERP JDE de Divalife jusqu'au go-live.">
 <!-- Polices hébergées avec le jeu (licence SIL OFL, voir polices/) : aucune requête vers Google Fonts -->
 <link rel="preload" href="polices/SpaceMono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,8 +18,6 @@
 <style>
 :root{color-scheme:dark;--fond:#163a56;--texte:#E0F2FE}
 html,body{height:100%;margin:0;background:var(--fond);color:var(--texte);overscroll-behavior:none}
-/* même motif que l'accueil sur toute la page : dans l'appli iPhone, iOS ne dessine pas le jeu sur les derniers pixels du bas, on y voit ce fond */
-html{background-color:#163a56;background-image:linear-gradient(90deg,rgba(255,255,255,.035) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.035) 50%,transparent 50%);background-size:16px 16px}
 /*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
 @layer properties;
 @layer theme, base, components, utilities;
@@ -5651,9 +5649,6 @@ if (!window.React || !window.ReactDOM) {
   background-image:linear-gradient(90deg,rgba(255,255,255,.035) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.035) 50%,transparent 50%);
   background-size:16px 16px;color-scheme:dark;
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);}
-/* sous l'heure et la batterie (appli iPhone, barre d'état transparente) : le fond du jeu, flouté */
-.jde-root::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:60;pointer-events:none;
-  background:rgba(22,58,86,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
 .jde-root canvas{image-rendering:pixelated;image-rendering:crisp-edges;}
 /* accueil et partie descendent jusqu'en bas de l'écran (pas de bande sous la barre d'accueil de l'iPhone) :
    en partie seuls les boutons l'évitent, à l'accueil le pied de page (on peut défiler jusqu'à lui) */
