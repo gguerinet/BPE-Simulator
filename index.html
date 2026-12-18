@@ -1,6 +1,6 @@
 <!doctype html><html lang="fr"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>BPE Simulator</title>
-<meta name="description" content="Clicker pixel-art : mène l'ERP JDE de Divalife jusqu'au go-live.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icone-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BPE Simulator"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#163a56"><meta name="description" content="Clicker pixel-art : mène l'ERP JDE de Divalife jusqu'au go-live.">
 <!-- Polices hébergées avec le jeu (licence SIL OFL, voir polices/) : aucune requête vers Google Fonts -->
 <link rel="preload" href="polices/SpaceMono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/PixelifySans-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -13710,6 +13710,7 @@ if (!window.React || !window.ReactDOM) {
     function ParamBtn({ taille: t = 36 }) {
       let [ouvert, setOuvert] = (0, a.useState)(!1),
         [credits, setCredits] = (0, a.useState)(!1),
+        [aideInst, setAideInst] = (0, a.useState)(!1),
         [vols, setVols] = (0, a.useState)(() => ({ ...vt.volumes })),
         h = a.default.createElement,
         regler = (e) => {
@@ -13809,6 +13810,41 @@ if (!window.React || !window.ReactDOM) {
               h(
                 "div",
                 { className: "mt-3 flex flex-col gap-2.5" },
+                !credits &&
+                  !estInstalle() &&
+                  h(
+                    mt,
+                    {
+                      bg: "#FDE68A",
+                      fg: W,
+                      onClick: () => {
+                        if (instEvt) {
+                          let e = instEvt;
+                          ((instEvt = null), e.prompt(), e.userChoice && e.userChoice.then((c) => c && c.outcome === "accepted" && setOuvert(!1)).catch(() => {}));
+                        } else setAideInst((x) => !x);
+                      },
+                      className: "flex items-center justify-center gap-2 px-3 py-2 text-lg",
+                      "aria-expanded": aideInst,
+                    },
+                    "Installer le jeu",
+                  ),
+                !credits &&
+                  aideInst &&
+                  h(
+                    "div",
+                    { className: "border-[3px] bg-white text-[13px]", style: { borderColor: W, fontFamily: Yr, lineHeight: 1.45, padding: "10px 12px" }, role: "note" },
+                    estIOS()
+                      ? [
+                          h("b", { key: "t", className: "block" }, "Sur iPhone / iPad (Safari) :"),
+                          h("span", { key: "1", className: "block" }, "1. Touche le bouton Partager (carr\xE9 avec une fl\xE8che)."),
+                          h("span", { key: "2", className: "block" }, "2. Choisis \xAB Sur l\u2019\xE9cran d\u2019accueil \xBB."),
+                          h("span", { key: "3", className: "block" }, "3. Touche \xAB Ajouter \xBB : l\u2019ic\xF4ne BPE appara\xEEt avec tes apps."),
+                        ]
+                      : [
+                          h("b", { key: "t", className: "block" }, "Pour installer :"),
+                          h("span", { key: "1", className: "block" }, "Ouvre le menu du navigateur (\u22EE ou \u2026) puis \xAB Installer l\u2019application \xBB ou \xAB Ajouter \xE0 l\u2019\xE9cran d\u2019accueil \xBB."),
+                        ],
+                  ),
                 h(
                   mt,
                   {
@@ -13834,6 +13870,16 @@ if (!window.React || !window.ReactDOM) {
           ),
       );
     }
+    // installation en application : Chrome/Edge/Android fournissent l'invite native, l'iPhone non (on explique la marche à suivre)
+    var instEvt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      (e.preventDefault(), (instEvt = e));
+    });
+    window.addEventListener("appinstalled", () => (instEvt = null));
+    const estInstalle = () =>
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === !0;
+    const estIOS = () =>
+      /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     function FsBtn({ taille: t = 36 }) {
       let [r, i] = (0, a.useState)(() => !!fsEl());
       if (

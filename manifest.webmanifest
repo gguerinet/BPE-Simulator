@@ -1,0 +1,17 @@
+{
+  "name": "BPE Simulator",
+  "short_name": "BPE Simulator",
+  "description": "Clicker pixel-art : mène l'ERP JDE de Divalife jusqu'au go-live.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#163a56",
+  "theme_color": "#163a56",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
