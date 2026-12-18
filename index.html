@@ -13710,6 +13710,7 @@ if (!window.React || !window.ReactDOM) {
     function ParamBtn({ taille: t = 36 }) {
       let [ouvert, setOuvert] = (0, a.useState)(!1),
         [credits, setCredits] = (0, a.useState)(!1),
+        [aideInst, setAideInst] = (0, a.useState)(!1),
         [vols, setVols] = (0, a.useState)(() => ({ ...vt.volumes })),
         h = a.default.createElement,
         regler = (e) => {
@@ -13819,6 +13820,41 @@ if (!window.React || !window.ReactDOM) {
                   },
                   credits ? "\u25C2 Param\xE8tres" : "Cr\xE9dits",
                 ),
+                !credits &&
+                  !estInstalle() &&
+                  h(
+                    mt,
+                    {
+                      bg: "#FDE68A",
+                      fg: W,
+                      onClick: () => {
+                        if (instEvt) {
+                          let e = instEvt;
+                          ((instEvt = null), e.prompt(), e.userChoice && e.userChoice.then((c) => c && c.outcome === "accepted" && setOuvert(!1)).catch(() => {}));
+                        } else setAideInst((x) => !x);
+                      },
+                      className: "flex items-center justify-center gap-2 px-3 py-2 text-lg",
+                      "aria-expanded": aideInst,
+                    },
+                    "Installer le jeu",
+                  ),
+                !credits &&
+                  aideInst &&
+                  h(
+                    "div",
+                    { className: "border-[3px] bg-white text-[13px]", style: { borderColor: W, fontFamily: Yr, lineHeight: 1.45, padding: "10px 12px" }, role: "note" },
+                    estIOS()
+                      ? [
+                          h("b", { key: "t", className: "block" }, "Sur iPhone / iPad (Safari) :"),
+                          h("span", { key: "1", className: "block" }, "1. Touche le bouton Partager (carr\xE9 avec une fl\xE8che)."),
+                          h("span", { key: "2", className: "block" }, "2. Choisis \xAB Sur l\u2019\xE9cran d\u2019accueil \xBB."),
+                          h("span", { key: "3", className: "block" }, "3. Touche \xAB Ajouter \xBB : l\u2019ic\xF4ne BPE appara\xEEt avec tes apps."),
+                        ]
+                      : [
+                          h("b", { key: "t", className: "block" }, "Pour installer :"),
+                          h("span", { key: "1", className: "block" }, "Ouvre le menu du navigateur (\u22EE ou \u2026) puis \xAB Installer l\u2019application \xBB ou \xAB Ajouter \xE0 l\u2019\xE9cran d\u2019accueil \xBB."),
+                        ],
+                  ),
                 h(
                   mt,
                   {
@@ -13834,6 +13870,16 @@ if (!window.React || !window.ReactDOM) {
           ),
       );
     }
+    // installation en application : Chrome/Edge/Android fournissent l'invite native, l'iPhone non (on explique la marche à suivre)
+    var instEvt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      (e.preventDefault(), (instEvt = e));
+    });
+    window.addEventListener("appinstalled", () => (instEvt = null));
+    const estInstalle = () =>
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === !0;
+    const estIOS = () =>
+      /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     function FsBtn({ taille: t = 36 }) {
       let [r, i] = (0, a.useState)(() => !!fsEl());
       if (
