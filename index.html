@@ -9170,10 +9170,8 @@ if (!window.React || !window.ReactDOM) {
             (e.golive = !1),
             Gr(e),
             (e.golive = !0));
-          // go-live : vibration de fête (Android ; l'iPhone ne laisse pas un site faire vibrer le téléphone)
-          try {
-            navigator.vibrate && navigator.vibrate(e.gonogo === "go-ko" ? [400, 120, 400] : [90, 60, 90, 60, 90, 140, 350]);
-          } catch {}
+          // go-live : vibration de fête
+          vibreFete(e.gonogo === "go-ko");
           let c = ["#F97316", "#FACC15", "#22D3EE", "#F472B6", "#4ADE80", "#FFFFFF", "#2563EB"].map(l);
           for (let g = 0; g < 140; g++) {
             let M = g < 40,
@@ -13978,6 +13976,24 @@ if (!window.React || !window.ReactDOM) {
       (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === !0;
     const estIOS = () =>
       /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    // Vibration : Android sait vibrer (navigator.vibrate) ; sur iPhone (iOS 18 et plus), seul un interrupteur
+    // de formulaire déclenche le retour haptique : on en cache un dans la page et on l'actionne plusieurs fois
+    var vibreFete = (rate) => {
+      try {
+        if (navigator.vibrate && navigator.vibrate(rate ? [400, 120, 400] : [90, 60, 90, 60, 90, 140, 350])) return;
+        let id = "jde-haptique",
+          lb = document.getElementById(id + "-l");
+        if (!lb) {
+          let i = document.createElement("input");
+          ((i.type = "checkbox"), i.setAttribute("switch", ""), (i.id = id), i.setAttribute("aria-hidden", "true"), (i.tabIndex = -1));
+          lb = document.createElement("label");
+          ((lb.htmlFor = id), (lb.id = id + "-l"), lb.setAttribute("aria-hidden", "true"));
+          let bo = document.createElement("div");
+          ((bo.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"), bo.append(i, lb), document.body.append(bo));
+        }
+        (rate ? [0, 220] : [0, 150, 300, 520]).forEach((d) => setTimeout(() => lb.click(), d));
+      } catch {}
+    };
     function FsBtn({ taille: t = 36 }) {
       let [r, i] = (0, a.useState)(() => !!fsEl());
       if (
