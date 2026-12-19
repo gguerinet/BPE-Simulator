@@ -18,6 +18,9 @@
 <style>
 :root{color-scheme:dark;--fond:#163a56;--texte:#E0F2FE}
 html,body{height:100%;margin:0;background:var(--fond);color:var(--texte);overscroll-behavior:none}
+/* quadrillage du jeu sur toute la page, bandes des barres système comprises (encoches, barre de navigation Android) : un seul fond, sans raccord */
+html{background-color:#163a56;background-image:linear-gradient(90deg,rgba(255,255,255,.035) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.035) 50%,transparent 50%);background-size:16px 16px}
+body{background:transparent}
 /*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
 @layer properties;
 @layer theme, base, components, utilities;
@@ -5649,9 +5652,7 @@ if (!window.React || !window.ReactDOM) {
       tt = "'Space Mono', ui-monospace, monospace",
       Lr = "'Pixelify Sans', 'Space Mono', ui-monospace, monospace",
       S2 = `
-.jde-root{font-family:${Yr};color:${W};background-color:#163a56;
-  background-image:linear-gradient(90deg,rgba(255,255,255,.035) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.035) 50%,transparent 50%);
-  background-size:16px 16px;color-scheme:dark;
+.jde-root{font-family:${Yr};color:${W};background:transparent;color-scheme:dark;
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);}
 .jde-root canvas{image-rendering:pixelated;image-rendering:crisp-edges;}
 /* accueil et partie descendent jusqu'en bas de l'écran (pas de bande sous la barre d'accueil de l'iPhone) :
