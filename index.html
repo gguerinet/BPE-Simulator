@@ -9170,6 +9170,10 @@ if (!window.React || !window.ReactDOM) {
             (e.golive = !1),
             Gr(e),
             (e.golive = !0));
+          // go-live : vibration de fête (Android ; l'iPhone ne laisse pas un site faire vibrer le téléphone)
+          try {
+            navigator.vibrate && navigator.vibrate(e.gonogo === "go-ko" ? [400, 120, 400] : [90, 60, 90, 60, 90, 140, 350]);
+          } catch {}
           let c = ["#F97316", "#FACC15", "#22D3EE", "#F472B6", "#4ADE80", "#FFFFFF", "#2563EB"].map(l);
           for (let g = 0; g < 140; g++) {
             let M = g < 40,
