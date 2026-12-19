@@ -5747,7 +5747,7 @@ if (!window.React || !window.ReactDOM) {
 /* boutons à libellé sur une seule ligne (Commencer le projet, Partager mon score) : même correction */
 .jde-root .jde-btn.whitespace-nowrap,.jde-pop .jde-btn.whitespace-nowrap{text-wrap-mode:nowrap;}
 .accueil-ligne>*{flex-shrink:0;}
-.accueil-btn-court .jde-btn{font-size:17px!important;padding-left:12px!important;padding-right:12px!important;height:48px!important;}
+.accueil-btn-court .jde-btn:not(.jde-ico){font-size:17px!important;padding-left:12px!important;padding-right:12px!important;height:48px!important;}
 .jde-root .accueil-ligne .jde-btn{text-wrap-mode:nowrap;}
 /* Fiche du héros : coupure de lignes ordinaire. Safari (iPhone) raccourcit fortement les lignes avec « pretty »,
    ce qui laissait de larges bandes vides sur les côtés */
@@ -13222,14 +13222,14 @@ if (!window.React || !window.ReactDOM) {
             onClick: () => setOuv(!0),
             title: att ? `Succ\xE8s\u00A0: ${att} r\xE9compense${att > 1 ? "s" : ""} \xE0 r\xE9clamer` : "Voir les succ\xE8s",
             className: ic
-              ? "relative flex flex-col items-center justify-center gap-1 px-1" + (att ? " jde-appel" : "")
+              ? "jde-ico relative flex flex-col items-center justify-center gap-1 px-0" + (att ? " jde-appel" : "")
               : "flex items-center gap-2 px-3 text-base " + (hb ? "sm:px-5 sm:text-2xl" : "sm:text-lg") + (att ? " jde-appel" : ""),
-            style: ic ? { height: hb, width: Math.max(62, hb) } : { height: hb || 44 },
+            style: ic ? { height: hb, width: Math.max(68, hb) } : { height: hb || 44 },
           },
           ...(ic
             ? [
-                h(SucIcone, { key: "i", t: "or", id: "comex", taille: 30 }),
-                h("span", { key: "t", className: "text-[11px] font-bold leading-none", style: { fontFamily: Lr, fontVariantLigatures: "none" } }, "Succ\xE8s"),
+                h(SucIcone, { key: "i", t: "or", id: "comex", taille: hb >= 60 ? 30 : 24 }),
+                h("span", { key: "t", className: "font-bold leading-none", style: { fontFamily: Lr, fontVariantLigatures: "none", fontSize: hb >= 60 ? 11 : 10 } }, "Succ\xE8s"),
                 att ? h(Pastille, { key: "p", n: att }) : null,
               ]
             : [h(SucIcone, { key: "i", t: "or", id: "comex", taille: hb ? 28 : 24 }), "Succ\xE8s"]),
@@ -13495,9 +13495,9 @@ if (!window.React || !window.ReactDOM) {
       return h(
         a.default.Fragment,
         null,
-        h(mt, { bg: "#BAE6FD", fg: W, onClick: () => setOuv(!0), title: "Boutique\u00A0: acheter et poser des objets dans le bureau", className: ic ? "relative flex flex-col items-center justify-center gap-1 px-1" : "flex items-center gap-2 px-3 text-base " + (hb ? "sm:px-5 sm:text-2xl" : "sm:text-lg"), style: ic ? { height: hb, width: Math.max(62, hb) } : { height: hb || 44 } },
+        h(mt, { bg: "#BAE6FD", fg: W, onClick: () => setOuv(!0), title: "Boutique\u00A0: acheter et poser des objets dans le bureau", className: ic ? "jde-ico relative flex flex-col items-center justify-center gap-1 px-0" : "flex items-center gap-2 px-3 text-base " + (hb ? "sm:px-5 sm:text-2xl" : "sm:text-lg"), style: ic ? { height: hb, width: Math.max(68, hb) } : { height: hb || 44 } },
           ...(ic
-            ? [h(IconeBoutique, { key: "i", taille: 30 }), h("span", { key: "t", className: "text-[11px] font-bold leading-none", style: { fontFamily: Lr, fontVariantLigatures: "none" } }, "Boutique")]
+            ? [h(IconeBoutique, { key: "i", taille: hb >= 60 ? 30 : 24 }), h("span", { key: "t", className: "font-bold leading-none", style: { fontFamily: Lr, fontVariantLigatures: "none", fontSize: hb >= 60 ? 11 : 10 } }, "Boutique")]
             : [h(IconeBoutique, { key: "i", taille: hb ? 28 : 24 }), "Boutique"]),
         ),
         ouv && h(DecoBoutique, { onClose: () => setOuv(!1) }),
@@ -14673,7 +14673,7 @@ if (!window.React || !window.ReactDOM) {
                     bg: "#22C55E",
                     fg: W,
                     onClick: () => t(w.id, r),
-                    title: `Reprendre ta partie avec ${w.nom} (${et(r.pu / 1e3, 1)}\u00A0%)`,
+                    title: `Continuer ta partie avec ${w.nom} (${et(r.pu / 1e3, 1)}\u00A0%)`,
                     // deux lignes : espace franc entre « Reprendre » et la partie, et marges latérales plus larges
                     className: "flex items-center gap-2.5 px-4 text-base sm:px-6 sm:text-2xl",
                     style: { height: cJouH },
@@ -14681,8 +14681,8 @@ if (!window.React || !window.ReactDOM) {
                   a.default.createElement(_a, { size: 24, strokeWidth: 3 }),
                   a.default.createElement(
                     "span",
-                    { className: "flex flex-col items-start gap-1.5 leading-none" },
-                    a.default.createElement("span", { className: "text-2xl font-bold leading-none", style: { fontFamily: Lr } }, "Reprendre"),
+                    { className: "flex flex-col items-start gap-1 leading-none" },
+                    a.default.createElement("span", { className: "font-bold leading-none", style: { fontFamily: Lr, letterSpacing: 1, fontSize: cCompact ? 20 : 24 } }, "CONTINUER"),
                     a.default.createElement(
                       "span",
                       { className: "text-xs font-normal leading-none sm:text-sm" },
@@ -14713,7 +14713,10 @@ if (!window.React || !window.ReactDOM) {
                       a.default.createElement("span", { className: "text-xs font-normal leading-none sm:text-sm" }, "La partie en cours sera \xE9cras\xE9e"),
                     )
                   : w
-                    ? [a.default.createElement(ka, { key: "i", size: 22, strokeWidth: 3 }), " ", "Nouvelle partie"]
+                    ? [
+                        a.default.createElement(ka, { key: "i", size: 28, strokeWidth: 3 }),
+                        a.default.createElement("span", { key: "t", className: "text-3xl font-bold leading-none sm:text-4xl", style: { fontFamily: Lr, letterSpacing: 2 } }, "JOUER"),
+                      ]
                     : [
                         a.default.createElement(ka, { key: "i", size: 28, strokeWidth: 3 }),
                         a.default.createElement("span", { key: "t", className: "text-3xl font-bold leading-none sm:text-4xl", style: { fontFamily: Lr, letterSpacing: 2 } }, "JOUER"),
@@ -14724,12 +14727,12 @@ if (!window.React || !window.ReactDOM) {
                 ? a.default.createElement(
                     "div",
                     { ref: cLig, className: "accueil-ligne flex items-center justify-center gap-2.5 sm:gap-3" + (cCompact ? " accueil-btn-court" : "") },
-                    a.default.createElement(SucBtn, { hauteur: cCompact ? 56 : cJouH, icone: !0 }),
+                    a.default.createElement(SucBtn, { hauteur: cCompact ? 48 : cJouH, icone: !0 }),
                     ((mil) =>
                       mil.length > 1
                         ? a.default.createElement("div", { className: "flex flex-col items-stretch gap-2" }, ...mil)
                         : mil[0])([].concat(R1.props.children).filter(Boolean)),
-                    a.default.createElement(DecoBtn, { hauteur: cCompact ? 56 : cJouH, icone: !0 }),
+                    a.default.createElement(DecoBtn, { hauteur: cCompact ? 48 : cJouH, icone: !0 }),
                   )
                 : a.default.createElement(
                     "div",
