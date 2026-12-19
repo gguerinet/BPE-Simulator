@@ -2783,9 +2783,9 @@ if (!window.React || !window.ReactDOM) {
           role: "King de la consigne",
           pitch: "Aucune bouteille consign\xE9e ne lui \xE9chappe, et heureusement pour le m\xE9tier.",
           atout: "Antiwrike",
-          atoutTxt: "Deux fois moins de recul sur les besoins, impr\xE9vus et ateliers",
+          atoutTxt: "Deux fois moins de recul sur les besoins et ateliers",
           conseil:
-            "Besoins et impr\xE9vus lui co\xFBtent deux fois moins d'avancement, et un arbitrage deux fois moins d'\xE9nergie. La qualit\xE9 perdue reste enti\xE8re.",
+            "Besoins et ateliers lui co\xFBtent deux fois moins d'avancement, et un arbitrage deux fois moins d'\xE9nergie. La qualit\xE9 perdue reste enti\xE8re.",
           look: {
             skin: "#EBC49A",
             skinS: "#CDA27A",
@@ -2857,7 +2857,7 @@ if (!window.React || !window.ReactDOM) {
         incidentFacteur: (t) => (t.id === "hugues" ? 0.5 : 1),
         ticketEFacteur: () => 1,
         ticketQ: () => re,
-        imprevuFacteur: (t) => (t.id === "samuel" ? 0.5 : 1),
+        imprevuFacteur: () => 1,
         atelierAFacteur: (t) => (t.id === "samuel" ? 0.5 : 1),
         // François : la premi\u00e8re mission b.workchoc est offerte
         coutBW: (t, e) => (t.id === "francois" && !(e && e.boostCalls) ? 0 : In),
