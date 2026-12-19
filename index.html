@@ -8077,6 +8077,8 @@ if (!window.React || !window.ReactDOM) {
             n.current.partieId ||
             n.current.golive ||
             sbPartie().then((id) => {
+              // pas de réseau : un numéro mis de côté plus tôt
+              id = id || ticketPrendre();
               let g = n.current;
               id && g && !g.partieId && ((g.partieId = id), (g.dirty = !0));
             }),
@@ -12049,7 +12051,7 @@ if (!window.React || !window.ReactDOM) {
           try {
             x = await r.text();
           } catch {}
-          return /pseudo/i.test(x) && /pris/i.test(x) ? "pris" : r.status >= 400 && r.status < 500 ? "refuse" : "erreur";
+          return /pseudo/i.test(x) && /pris/i.test(x) ? "pris" : /trop d/i.test(x) ? "plus-tard" : r.status >= 400 && r.status < 500 ? "refuse" : "erreur";
         } catch {
           return "erreur";
         }
@@ -12102,6 +12104,58 @@ if (!window.React || !window.ReactDOM) {
           return (await r.set({ ...e, pseudoCle: cle, date: new Date().toISOString() }), "ok");
         } catch {
           return "erreur";
+        }
+      },
+      // Jeu hors ligne : 3 numéros de partie demandés à l'avance (une partie commencée sans réseau en prend un),
+      // et file d'attente des scores qui n'ont pas pu partir (envoyés au retour du réseau, un toutes les 2 minutes au plus, règle du serveur)
+      TicK = "bpe-simulator-tickets",
+      EnvK = "bpe-simulator-envois",
+      ticketsOk = () => {
+        let j = jid(),
+          l = xr(TicK, []);
+        // le serveur efface les parties au bout de 90 jours : on garde de la marge
+        return (Array.isArray(l) ? l : []).filter((x) => x && x.j === j && typeof x.id == "string" && Date.now() - x.t < 80 * 864e5);
+      },
+      ticketsRemplir = async () => {
+        if (ticketsRemplir.en || !sbOk() || navigator.onLine === !1) return;
+        ticketsRemplir.en = 1;
+        try {
+          let l = ticketsOk();
+          for (; l.length < 3; ) {
+            let id = await sbPartie();
+            if (!id) break;
+            (l.push({ id, j: jid(), t: Date.now() }), Tr(TicK, l));
+          }
+          Tr(TicK, l);
+        } finally {
+          ticketsRemplir.en = 0;
+        }
+      },
+      ticketPrendre = () => {
+        let l = ticketsOk(),
+          x = l.shift();
+        return (Tr(TicK, l), x ? x.id : null);
+      },
+      enFile = (e) => {
+        let l = xr(EnvK, []);
+        Tr(EnvK, [...(Array.isArray(l) ? l : []), e].slice(-10));
+      },
+      envoisVider = async () => {
+        if (envoisVider.en || !sbOk() || navigator.onLine === !1) return;
+        let l = xr(EnvK, []);
+        if (!Array.isArray(l) || !l.length) return;
+        envoisVider.en = 1;
+        try {
+          let e = l[0],
+            st = await clEnvoyer(e);
+          if (st === "erreur" || st === "plus-tard") return void setTimeout(envoisVider, 13e4);
+          let k = JSON.stringify(e),
+            r = xr(EnvK, []);
+          ((r = (Array.isArray(r) ? r : []).filter((x) => JSON.stringify(x) !== k)), Tr(EnvK, r));
+          st === "ok" && window.dispatchEvent(new Event("bpe-classement"));
+          r.length && setTimeout(envoisVider, 13e4);
+        } finally {
+          envoisVider.en = 0;
         }
       },
       // Code joueur : l'identifiant du joueur, à recopier sur un autre appareil pour y garder le même pseudo
@@ -14877,7 +14931,7 @@ if (!window.React || !window.ReactDOM) {
             try {
               st = t.envoi ? await t.envoi : "erreur";
             } catch {}
-            if (st === "pris" || st === "sans-pseudo" || st === "refuse") return g || c(st);
+            if (st === "pris" || st === "sans-pseudo" || st === "refuse" || st === "attente") return g || c(st);
             try {
               let rows = await topEnLigne(),
                 ps = (Ps() || "").toLowerCase(),
@@ -14903,6 +14957,8 @@ if (!window.React || !window.ReactDOM) {
             ? "Ce pseudo appartient d\xE9j\xE0 \xE0 un autre joueur\u00A0: score non publi\xE9. Change de pseudo depuis l'accueil."
             : e === "refuse"
               ? "Score non publi\xE9\u00A0: le classement en ligne l'a refus\xE9."
+            : e === "attente"
+              ? "Pas de r\xE9seau\u00A0: ton score partira au classement en ligne d\xE8s le retour du r\xE9seau."
             : e === "sans-pseudo"
               ? "Sans pseudo, le score n'est pas publi\xE9 en ligne."
               : e === "injoignable"
@@ -15661,6 +15717,17 @@ if (!window.React || !window.ReactDOM) {
             () => (mo.disconnect(), window.removeEventListener("keydown", tab, !0))
           );
         }, []);
+      // jeu hors ligne : numéros de partie mis de côté et scores en attente
+      (0, a.useEffect)(() => {
+        let f = () => (ticketsRemplir(), envoisVider()),
+          v = () => document.visibilityState === "visible" && f(),
+          x = setTimeout(f, 3e3);
+        return (
+          window.addEventListener("online", f),
+          document.addEventListener("visibilitychange", v),
+          () => (clearTimeout(x), window.removeEventListener("online", f), document.removeEventListener("visibilitychange", v))
+        );
+      }, []);
       return a.default.createElement(
         "div",
         { className: "jde-root fixed inset-0 overflow-hidden" + (t === "game" ? " jde-en-jeu" : ""), role: "main" },
@@ -15699,7 +15766,10 @@ if (!window.React || !window.ReactDOM) {
                 nt = [...avant, Y].sort((m, V) => V.score - m.score).slice(0, 10);
               (Tr(le, nt),
                 setTimeout(recSync, 4e3),
-                (Y.envoi = clEnvoyer({
+                (Y.envoi = ((P) =>
+                  clEnvoyer(P).then((st) =>
+                    st === "erreur" || st === "plus-tard" ? (enFile(P), setTimeout(envoisVider, 13e4), "attente") : (setTimeout(ticketsRemplir, 5e3), st),
+                  ))({
                   pseudo: Ps() || "",
                   heroId: f.hero.id,
                   heroNom: f.hero.nom,
