@@ -14367,7 +14367,6 @@ if (!window.React || !window.ReactDOM) {
       }, [cAt]);
       let w = r && Ca.find((f) => f.id === r.heroId),
         B = Ca[cIdx],
-        cMedC = { platine: "#9FD8EA", or: "#FACC15", argent: "#CBD5E1", bronze: "#FDBA74" },
         // Cadre « BPE Simulator » : sur grand écran, il monte dans la rangée du pseudo et des boutons du haut (haut aligné sur eux)
         cTitreEl = () =>
           a.default.createElement(
@@ -14533,10 +14532,16 @@ if (!window.React || !window.ReactDOM) {
                   hRec
                     ? [
                         "Record\u00A0: ",
+                        // médaille du record (en pixels, comme au classement) devant le score
+                        hMed
+                          ? a.default.createElement(
+                              "span",
+                              { key: "m", role: "img", "aria-label": hMed.nom, title: hMed.nom, className: "inline-flex", style: { verticalAlign: "middle", marginRight: 4 } },
+                              a.default.createElement(D2, { kind: hMed.id, scale: 0.875 }),
+                            )
+                          : null,
                         et(hRec.score),
                         " pts",
-                        hMed ? " \xB7 " : "",
-                        hMed ? a.default.createElement("span", { key: "m", className: "font-bold", style: { color: cMedC[hMed.id] } }, hMed.id) : null,
                       ]
                     : "Pas encore de record",
                 ),
