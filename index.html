@@ -13942,6 +13942,18 @@ if (!window.React || !window.ReactDOM) {
                 "div",
                 { className: "mt-3 flex flex-col gap-2.5" },
                 !credits &&
+                  // DIAG temporaire (plein écran Android) : à retirer
+                  /Android/i.test(navigator.userAgent || "") &&
+                  h(
+                    "div",
+                    { className: "text-[11px]", style: { fontFamily: Yr, color: "#475569", wordBreak: "break-all" } },
+                    (() => {
+                      let mm = (q) => (typeof matchMedia == "function" && matchMedia(q).matches ? 1 : 0),
+                        ua = navigator.userAgent || "",
+                        nav = (ua.match(/(SamsungBrowser|EdgA|OPR|Firefox|Chrome)\/[\d.]+/) || ["?"])[0];
+                      return `diag · ${nav} · fs-api ${fsDispo() ? 1 : 0} · fs ${fsEl() ? 1 : 0} · mode ${mm("(display-mode: fullscreen)") ? "fullscreen" : mm("(display-mode: standalone)") ? "standalone" : mm("(display-mode: minimal-ui)") ? "minimal-ui" : "browser"} · inst ${appInstallee() ? 1 : 0} · ${innerWidth}x${innerHeight} / ${screen.width}x${screen.height}`;
+                    })(),
+                  ),
                   !estInstalle() &&
                   h(
                     mt,
@@ -14057,12 +14069,14 @@ if (!window.React || !window.ReactDOM) {
     // Jeu lancé depuis l'appli installée (écran d'accueil) : déjà en plein écran, pas de bouton
     // (en navigateur, le plein écran demandé par le bouton répond aussi « fullscreen » : le bouton reste alors pour en sortir)
     var appInstallee = () => {
-      try {
-        return typeof matchMedia == "function" && matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
-      } catch (e) {
-        return !1;
-      }
-    };
+        try {
+          return typeof matchMedia == "function" && matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
+        } catch (e) {
+          return !1;
+        }
+      },
+      // relevé au lancement, avant tout plein écran demandé par le jeu : vrai seulement pour l'appli installée
+      appLancee = appInstallee();
     function FsBtn({ taille: t = 36 }) {
       let [r, i] = (0, a.useState)(() => !!fsEl());
       if (
@@ -14077,7 +14091,7 @@ if (!window.React || !window.ReactDOM) {
             }
           );
         }, []),
-        !fsDispo() || (appInstallee() && !fsEl()))
+        !fsDispo() || appLancee)
       )
         return null;
       let h = a.default.createElement,
