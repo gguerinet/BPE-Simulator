@@ -14312,10 +14312,15 @@ if (!window.React || !window.ReactDOM) {
         // (fiche lisible à 300 px, carrousel à 320 px au moins) ; sinon, affichage vertical
         cDeux = cPay && cVw / cZ >= 760 && cVw / cZ - 24 - cGap - cColD >= 320,
         // Succès · Commencer · Boutique sur une seule ligne
-        cLigne = cLigKo < 2,
+        // (toujours sur une ligne : le bouton du milieu se resserre si la place manque)
+        cLigne = !0,
         // téléphone en paysage étroit : les trois boutons sur une ligne, en plus petit, pour laisser voir le carrousel
         cBtnCourt = cPay && cVh / cZ < 560,
-        cCompact = cBtnCourt || cLigKo === 1,
+        cCompact = cBtnCourt,
+        // téléphone en portrait (Android 360 px, iPhone 390 px…) : bouton du milieu sans pictogramme, textes plus petits
+        cEtroit = cVw / cZ < 430,
+        cTresEtroit = cVw / cZ < 340,
+        cTitBtn = cTresEtroit ? 16 : cCompact || cEtroit ? 20 : 24,
         cLarg = cPay && !cDeux ? "80%" : "100%",
         cMarge = 8,
         // titre dans la barre du haut : deux colonnes, ou téléphone en paysage (gagne une ligne de hauteur)
@@ -14702,17 +14707,17 @@ if (!window.React || !window.ReactDOM) {
                     onClick: () => t(w.id, r),
                     title: `Continuer ta partie avec ${w.nom} (${et(r.pu / 1e3, 1)}\u00A0%)`,
                     // deux lignes : espace franc entre « Reprendre » et la partie, et marges latérales plus larges
-                    className: "flex items-center gap-2.5 px-4 text-base sm:px-6 sm:text-2xl",
-                    style: { height: cJouH },
+                    className: "flex items-center justify-center gap-2.5 px-3 text-base sm:px-6 sm:text-2xl",
+                    style: { height: cJouH, flex: "0 1 auto", minWidth: 0 },
                   },
-                  a.default.createElement(_a, { size: 24, strokeWidth: 3 }),
+                  !cEtroit && a.default.createElement(_a, { size: 24, strokeWidth: 3, style: { flex: "none" } }),
                   a.default.createElement(
                     "span",
-                    { className: "flex flex-col items-start gap-1 leading-none" },
-                    a.default.createElement("span", { className: "font-bold leading-none", style: { fontFamily: Lr, letterSpacing: 1, fontSize: cCompact ? 20 : 24 } }, "CONTINUER"),
+                    { className: "flex min-w-0 flex-col gap-1 leading-none", style: { alignItems: cEtroit ? "center" : "flex-start" } },
+                    a.default.createElement("span", { className: "font-bold leading-none", style: { fontFamily: Lr, letterSpacing: 1, fontSize: cTitBtn } }, "CONTINUER"),
                     a.default.createElement(
                       "span",
-                      { className: "text-xs font-normal leading-none sm:text-sm" },
+                      { className: "font-normal leading-none", style: { fontSize: cTresEtroit ? 10 : cEtroit ? 11 : 13, whiteSpace: "nowrap", textWrapMode: "nowrap" } },
                       w.nom,
                       " \xB7 ",
                       et(r.pu / 1e3, 1),
@@ -14728,24 +14733,24 @@ if (!window.React || !window.ReactDOM) {
                   fg: nvConf ? "#FFFFFF" : W,
                   onClick: () => (w && !nvConf ? (setNvConf(!0), setTimeout(() => setNvConf(!1), 4e3)) : t(B.id, null)),
                   title: !w ? `Commencer un projet avec ${B.nom}` : nvConf ? "Appuie encore pour confirmer\u00A0: la partie en cours sera \xE9cras\xE9e" : `Nouvelle partie avec ${B.nom} (la partie en cours sera \xE9cras\xE9e)`,
-                  className: "flex items-center gap-2 whitespace-nowrap px-4 text-base sm:px-6 sm:text-2xl",
-                  style: { height: cJouH },
+                  className: "flex items-center justify-center gap-2 px-3 text-base sm:px-6 sm:text-2xl",
+                  style: { height: cJouH, flex: "0 1 auto", minWidth: 0 },
                 },
                 w && nvConf
-                  ? // Confirmation : flèche et « Confirmer » centrés au-dessus de l'avertissement
+                  ? // Confirmation : « CONFIRMER » au-dessus de l'avertissement, dans la même largeur que JOUER
                     a.default.createElement(
                       "span",
-                      { className: "flex flex-col items-center gap-1 leading-none" },
-                      a.default.createElement("span", { className: "flex items-center gap-2 leading-none" }, a.default.createElement(ka, { size: 22, strokeWidth: 3 }), "Confirmer"),
-                      a.default.createElement("span", { className: "text-xs font-normal leading-none sm:text-sm" }, "La partie en cours sera \xE9cras\xE9e"),
+                      { className: "flex min-w-0 flex-col items-center gap-1 leading-none" },
+                      a.default.createElement("span", { className: "font-bold leading-none", style: { fontFamily: Lr, letterSpacing: 1, fontSize: cTitBtn } }, "CONFIRMER"),
+                      a.default.createElement("span", { className: "text-center font-normal", style: { fontSize: cTresEtroit ? 10 : cEtroit ? 11 : 13, lineHeight: 1.15, textWrapMode: "wrap" } }, "\xC9crase la partie en cours"),
                     )
                   : w
                     ? [
-                        a.default.createElement(ka, { key: "i", size: 28, strokeWidth: 3 }),
+                        !cEtroit && a.default.createElement(ka, { key: "i", size: 28, strokeWidth: 3, style: { flex: "none" } }),
                         a.default.createElement("span", { key: "t", className: "text-3xl font-bold leading-none sm:text-4xl", style: { fontFamily: Lr, letterSpacing: 2 } }, "JOUER"),
                       ]
                     : [
-                        a.default.createElement(ka, { key: "i", size: 28, strokeWidth: 3 }),
+                        !cEtroit && a.default.createElement(ka, { key: "i", size: 28, strokeWidth: 3, style: { flex: "none" } }),
                         a.default.createElement("span", { key: "t", className: "text-3xl font-bold leading-none sm:text-4xl", style: { fontFamily: Lr, letterSpacing: 2 } }, "JOUER"),
                       ],
               ),
@@ -14753,7 +14758,7 @@ if (!window.React || !window.ReactDOM) {
               BTN = cLigne
                 ? a.default.createElement(
                     "div",
-                    { ref: cLig, className: "accueil-ligne flex items-center justify-center gap-2.5 sm:gap-3" + (cCompact ? " accueil-btn-court" : "") },
+                    { ref: cLig, className: "accueil-ligne flex w-full items-center justify-center gap-2.5 sm:gap-3" + (cCompact ? " accueil-btn-court" : "") },
                     a.default.createElement(SucBtn, { hauteur: cCompact ? 48 : cJouH, icone: !0 }),
                     ((mil) =>
                       mil.length > 1
