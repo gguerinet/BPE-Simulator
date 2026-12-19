@@ -15717,9 +15717,10 @@ if (!window.React || !window.ReactDOM) {
             () => (mo.disconnect(), window.removeEventListener("keydown", tab, !0))
           );
         }, []);
-      // jeu hors ligne : numéros de partie mis de côté et scores en attente
+      // jeu hors ligne : numéros de partie mis de côté, scores en attente, records et succès à synchroniser
       (0, a.useEffect)(() => {
-        let f = () => (ticketsRemplir(), envoisVider()),
+        // + records, succès et achats de la boutique faits hors ligne : fusionnés avec le serveur au retour du réseau
+        let f = () => (ticketsRemplir(), envoisVider(), recSync()),
           v = () => document.visibilityState === "visible" && f(),
           x = setTimeout(f, 3e3);
         return (
