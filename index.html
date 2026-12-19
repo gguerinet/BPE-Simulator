@@ -13673,6 +13673,23 @@ if (!window.React || !window.ReactDOM) {
           }
         } catch {}
       };
+    // Appli installée sur Android : plein écran au premier toucher (et de nouveau après un retour dans l'appli),
+    // sans attendre qu'Android relise le réglage « fullscreen » de l'appli. Les navigateurs n'autorisent le plein écran
+    // qu'après un geste du joueur.
+    typeof document < "u" &&
+      /Android/i.test(navigator.userAgent || "") &&
+      document.addEventListener(
+        "click",
+        () => {
+          try {
+            if (!appInstallee() || !fsDispo() || fsEl() || matchMedia("(display-mode: fullscreen)").matches) return;
+            let e = document.documentElement,
+              c = e.requestFullscreen || e.webkitRequestFullscreen;
+            c && Promise.resolve(c.call(e, { navigationUI: "hide" })).catch(() => {});
+          } catch (e) {}
+        },
+        !0,
+      );
     // Curseurs de volume partagés entre le menu pause et les paramètres de l'écran d'accueil
     function SonCurseurs({ vols: Cr, onSet: Va, toucheM: tm }) {
       return a.default.createElement(
