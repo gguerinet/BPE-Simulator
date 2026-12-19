@@ -1,7 +1,7 @@
 // BPE Simulator : copie locale du jeu pour qu'il s'ouvre sans réseau (mode avion).
 // La page passe d'abord par le réseau (mises à jour immédiates) puis par la copie si hors ligne ;
 // bibliothèques, polices et icônes viennent de la copie (elles changent rarement) et sont rafraîchies en arrière-plan.
-const CACHE = "bpe-simulator-v2";
+const CACHE = "bpe-simulator-v3";
 const FICHIERS = [
   "./",
   "index.html",
@@ -40,6 +40,11 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   // classement en ligne (Supabase) et autres sites : jamais mis en copie
   if (url.origin !== self.location.origin) return;
+  // le fichier de réglages de l'appli (plein écran, icône…) : toujours celui du site, la copie seulement hors ligne
+  if (url.pathname.endsWith(".webmanifest")) {
+    e.respondWith(fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).catch(() => caches.match(req, { ignoreSearch: true })));
+    return;
+  }
   if (req.mode === "navigate") {
     // la page : réseau d'abord (dernière version), copie si hors ligne
     e.respondWith(
