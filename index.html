@@ -12515,6 +12515,9 @@ if (!window.React || !window.ReactDOM) {
     // « Tous » bascule sur le classement général. Les 4 classements et le général sont chargés d'un coup : le défilement est instantané.
     function Lbd({ records: i, pseudo: ps, plein: pl, hero: hId, larg: lg }) {
       let [e, c] = (0, a.useState)({ etat: "chargement", par: {}, moi: null }),
+        // rechargement du classement : au retour du réseau, quand un score en attente est parti, ou au retour dans l'appli s'il n'avait pas pu se charger
+        [rel, setRel] = (0, a.useState)(0),
+        etatR = (0, a.useRef)(e.etat),
         // classement affiché : général (« tous », par défaut) ou celui d'un héros, choisi dans la rangée de visages
         [sel, setSel] = (0, a.useState)("tous"),
         // Ta place dans chaque classement quand tu n'es pas dans les 50 premiers (demandée à part)
@@ -12600,6 +12603,17 @@ if (!window.React || !window.ReactDOM) {
           () => {
             ((g = !0), clearTimeout(j), M && M());
           }
+        );
+      }, [rel]);
+      etatR.current = e.etat;
+      (0, a.useEffect)(() => {
+        let r = () => setRel((x) => x + 1),
+          v = () => document.visibilityState === "visible" && etatR.current !== "ok" && r();
+        return (
+          window.addEventListener("online", r),
+          window.addEventListener("bpe-classement", r),
+          document.addEventListener("visibilitychange", v),
+          () => (window.removeEventListener("online", r), window.removeEventListener("bpe-classement", r), document.removeEventListener("visibilitychange", v))
         );
       }, []);
       (0, a.useEffect)(() => {
