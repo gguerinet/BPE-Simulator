@@ -5782,13 +5782,8 @@ if (!window.React || !window.ReactDOM) {
 .jde-btn:not(:disabled):active{transform:translate(3px,3px);box-shadow:1px 1px 0 ${W}!important;}
 .jde-btn:focus-visible{outline:3px solid #FACC15;outline-offset:2px;}
 .jde-anim{animation:jdeAnim 1.32s steps(12) infinite;}
-@keyframes jdeJouer{0%,100%{outline:3px solid transparent;outline-offset:3px}50%{outline:3px solid #FACC15;outline-offset:3px}}
-.jde-jouer{animation:jdeJouer 1.2s step-end infinite;}
-.jde-jouer:focus-visible{animation:none;}
 @keyframes jdeSocle{0%,100%{opacity:1}50%{opacity:0}}
 .jde-socle-lum{animation:jdeSocle 1.2s step-end infinite;}
-@keyframes jdeGlisse{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
-.jde-glisse{display:inline-block;animation:jdeGlisse 1s step-end infinite;}
 .jde-bulle{font-variant-ligatures:none;}
 @keyframes jdeAnim{from{background-position:0 0}to{background-position:calc(-1 * var(--tw)) 0}}
 @keyframes jdeFloat{0%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-40px);opacity:0}}
@@ -5816,7 +5811,7 @@ if (!window.React || !window.ReactDOM) {
 .jde-blink{animation:jdeBlink 1s steps(2) infinite;}
 .jde-info-new{animation:jdeInfo .9s ease-out infinite;}
 @keyframes jdeInfo{0%{box-shadow:0 0 0 0 rgba(245,158,11,.95)}70%,100%{box-shadow:0 0 0 9px rgba(245,158,11,0)}}
-@media (prefers-reduced-motion: reduce){.jde-float,.jde-toast,.jde-phase,.jde-phase-out,.jde-chute,.jde-pop,.jde-blink,.jde-appel,.jde-info-new,.jde-anim,.jde-jouer,.jde-socle-lum,.jde-glisse{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.jde-float,.jde-toast,.jde-phase,.jde-phase-out,.jde-chute,.jde-pop,.jde-blink,.jde-appel,.jde-info-new,.jde-anim,.jde-socle-lum{animation:none!important}}
 `;
     function ta({ look: t, pose: r, scale: i = 4, crop: o, lying: n, className: d = "" }) {
       let u = (0, a.useRef)(null),
@@ -14346,14 +14341,6 @@ if (!window.React || !window.ReactDOM) {
         cSw = (0, a.useRef)(null),
         // Infobulle de l'atout (id du héros dont la bulle est ouverte)
         [cAt, setCAt] = (0, a.useState)(null),
-        // Indice « glisse pour changer de héros » : écrans tactiles, jusqu'au premier glissement
-        [cGl, setCGl] = (0, a.useState)(() => {
-          try {
-            return typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches && !localStorage.getItem("bpe-simulator-glisse");
-          } catch (e) {
-            return !1;
-          }
-        }),
         // Anti-oscillation : après un rétrécissement, pas de regrossissement tant que la taille de l'écran ne change pas
         cBloque = (0, a.useRef)({ k: "", s: 99 }),
         // Coupe-circuit : au-delà de 30 ajustements en une seconde (nouvel essai une seconde plus tard), la mise en page de l'accueil se fige (évite toute boucle sans fin)
@@ -14593,11 +14580,7 @@ if (!window.React || !window.ReactDOM) {
                 onPointerDown: (e) => (cSw.current = e.clientX),
                 onPointerUp: (e) => {
                   let x0 = cSw.current;
-                  ((cSw.current = null),
-                    x0 != null &&
-                      Math.abs(e.clientX - x0) > 40 &&
-                      (cAller(e.clientX < x0 ? 1 : -1),
-                      cGl && (setCGl(!1), (() => { try { localStorage.setItem("bpe-simulator-glisse", "1"); } catch (e2) {} })())));
+                  ((cSw.current = null), x0 != null && Math.abs(e.clientX - x0) > 40 && cAller(e.clientX < x0 ? 1 : -1));
                 },
                 onPointerCancel: () => (cSw.current = null),
               },
@@ -14705,15 +14688,6 @@ if (!window.React || !window.ReactDOM) {
             )),
               a.default.createElement(mt, { bg: "#FACC15", fg: W, onClick: () => cAller(1), title: "H\xE9ros suivant (\u2192)", className: "jde-fleche relative flex items-center justify-center p-0 text-base", style: cFleche }, "\u203A"),
             ),
-            // Écran tactile : rappel du glissement, jusqu'au premier glissement
-            cGl &&
-              a.default.createElement(
-                "div",
-                { className: "text-center text-[12px] leading-none text-[#7DD3FC]", style: { fontFamily: Yr, marginTop: -4 } },
-                a.default.createElement("span", { className: "jde-glisse", style: { animationDelay: "-.5s" }, "aria-hidden": "true" }, "\u25C2"),
-                "\u00A0glisse pour changer de h\xE9ros\u00A0",
-                a.default.createElement("span", { className: "jde-glisse", "aria-hidden": "true" }, "\u25B8"),
-              ),
             !cDeux && FICHE,
           ),
               R1 = a.default.createElement(
@@ -14730,7 +14704,7 @@ if (!window.React || !window.ReactDOM) {
                     onClick: () => t(w.id, r),
                     title: `Reprendre ta partie avec ${w.nom} (${et(r.pu / 1e3, 1)}\u00A0%)`,
                     // deux lignes : espace franc entre « Reprendre » et la partie, et marges latérales plus larges
-                    className: "jde-jouer flex items-center gap-2.5 px-4 text-base sm:px-6 sm:text-2xl",
+                    className: "flex items-center gap-2.5 px-4 text-base sm:px-6 sm:text-2xl",
                     style: { height: cJouH },
                   },
                   a.default.createElement(_a, { size: 24, strokeWidth: 3 }),
@@ -14756,7 +14730,7 @@ if (!window.React || !window.ReactDOM) {
                   fg: nvConf ? "#FFFFFF" : W,
                   onClick: () => (w && !nvConf ? (setNvConf(!0), setTimeout(() => setNvConf(!1), 4e3)) : t(B.id, null)),
                   title: !w ? `Commencer un projet avec ${B.nom}` : nvConf ? "Appuie encore pour confirmer\u00A0: la partie en cours sera \xE9cras\xE9e" : `Nouvelle partie avec ${B.nom} (la partie en cours sera \xE9cras\xE9e)`,
-                  className: (w ? "" : "jde-jouer ") + "flex items-center gap-2 whitespace-nowrap px-4 text-base sm:px-6 sm:text-2xl",
+                  className: "flex items-center gap-2 whitespace-nowrap px-4 text-base sm:px-6 sm:text-2xl",
                   style: { height: cJouH },
                 },
                 w && nvConf
