@@ -51,7 +51,7 @@ const STEPS = {
   boutique: { go: async (p) => { await p.getByRole('button', { name: 'Boutique' }).last().click(); } },
   tous: { go: async (p) => { await p.getByRole('button', { name: 'Classement de Hugues' }).click(); } },
   mentions: { go: async (p) => { await p.getByText('Mentions légales').first().click(); } },
-  tuto: { vierge: true, pseudo: true, go: async (p) => { await p.getByRole('button', { name: 'Commencer le projet' }).click(); } },
+  tuto: { vierge: true, pseudo: true, go: async (p) => { await p.getByRole('button', { name: 'JOUER' }).click(); } },
 };
 (async () => {
   const b = await chromium.launch();
