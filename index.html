@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BPE Simulator</title><link rel="manifest" href="manifest.webmanifest?v=2"><link rel="apple-touch-icon" sizes="180x180" href="bpe-icone-180.png"><link rel="icon" type="image/png" sizes="192x192" href="bpe-icone-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BPE Simulator"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#163a56"><script>/* copie locale du jeu pour jouer hors ligne (voir sw.js) */"serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="fr"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BPE Simulator</title><link rel="manifest" href="manifest.webmanifest?v=3"><link rel="apple-touch-icon" sizes="180x180" href="bpe-icone-180.png"><link rel="icon" type="image/png" sizes="192x192" href="bpe-icone-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BPE Simulator"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#163a56"><script>/* copie locale du jeu pour jouer hors ligne (voir sw.js) */"serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="description" content="Clicker pixel-art : mène l'ERP JDE de Divalife jusqu'au go-live.">
 <!-- Polices hébergées avec le jeu (licence SIL OFL, voir polices/) : aucune requête vers Google Fonts -->
 <link rel="preload" href="polices/SpaceMono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -2783,9 +2783,9 @@ if (!window.React || !window.ReactDOM) {
           role: "King de la consigne",
           pitch: "Aucune bouteille consign\xE9e ne lui \xE9chappe, et heureusement pour le m\xE9tier.",
           atout: "Antiwrike",
-          atoutTxt: "Deux fois moins de recul sur les besoins, impr\xE9vus et ateliers",
+          atoutTxt: "Deux fois moins de recul sur les besoins et ateliers",
           conseil:
-            "Besoins et impr\xE9vus lui co\xFBtent deux fois moins d'avancement, et un arbitrage deux fois moins d'\xE9nergie. La qualit\xE9 perdue reste enti\xE8re.",
+            "Besoins et ateliers lui co\xFBtent deux fois moins d'avancement, et un arbitrage deux fois moins d'\xE9nergie. La qualit\xE9 perdue reste enti\xE8re.",
           look: {
             skin: "#EBC49A",
             skinS: "#CDA27A",
@@ -2857,7 +2857,7 @@ if (!window.React || !window.ReactDOM) {
         incidentFacteur: (t) => (t.id === "hugues" ? 0.5 : 1),
         ticketEFacteur: () => 1,
         ticketQ: () => re,
-        imprevuFacteur: (t) => (t.id === "samuel" ? 0.5 : 1),
+        imprevuFacteur: () => 1,
         atelierAFacteur: (t) => (t.id === "samuel" ? 0.5 : 1),
         // François : la premi\u00e8re mission b.workchoc est offerte
         coutBW: (t, e) => (t.id === "francois" && !(e && e.boostCalls) ? 0 : In),
@@ -5747,7 +5747,7 @@ if (!window.React || !window.ReactDOM) {
 /* boutons à libellé sur une seule ligne (Commencer le projet, Partager mon score) : même correction */
 .jde-root .jde-btn.whitespace-nowrap,.jde-pop .jde-btn.whitespace-nowrap{text-wrap-mode:nowrap;}
 .accueil-ligne>*{flex-shrink:0;}
-.accueil-btn-court .jde-btn{font-size:17px!important;padding-left:12px!important;padding-right:12px!important;height:48px!important;}
+.accueil-btn-court .jde-btn:not(.jde-ico){font-size:17px!important;padding-left:12px!important;padding-right:12px!important;height:48px!important;}
 .jde-root .accueil-ligne .jde-btn{text-wrap-mode:nowrap;}
 /* Fiche du héros : coupure de lignes ordinaire. Safari (iPhone) raccourcit fortement les lignes avec « pretty »,
    ce qui laissait de larges bandes vides sur les côtés */
@@ -13222,14 +13222,14 @@ if (!window.React || !window.ReactDOM) {
             onClick: () => setOuv(!0),
             title: att ? `Succ\xE8s\u00A0: ${att} r\xE9compense${att > 1 ? "s" : ""} \xE0 r\xE9clamer` : "Voir les succ\xE8s",
             className: ic
-              ? "relative flex flex-col items-center justify-center gap-1 px-1" + (att ? " jde-appel" : "")
+              ? "jde-ico relative flex flex-col items-center justify-center gap-1 px-0" + (att ? " jde-appel" : "")
               : "flex items-center gap-2 px-3 text-base " + (hb ? "sm:px-5 sm:text-2xl" : "sm:text-lg") + (att ? " jde-appel" : ""),
-            style: ic ? { height: hb, width: Math.max(62, hb) } : { height: hb || 44 },
+            style: ic ? { height: hb, width: Math.max(68, hb) } : { height: hb || 44 },
           },
           ...(ic
             ? [
-                h(SucIcone, { key: "i", t: "or", id: "comex", taille: 30 }),
-                h("span", { key: "t", className: "text-[11px] font-bold leading-none", style: { fontFamily: Lr, fontVariantLigatures: "none" } }, "Succ\xE8s"),
+                h(SucIcone, { key: "i", t: "or", id: "comex", taille: hb >= 60 ? 30 : 24 }),
+                h("span", { key: "t", className: "font-bold leading-none", style: { fontFamily: Lr, fontVariantLigatures: "none", fontSize: hb >= 60 ? 11 : 10 } }, "Succ\xE8s"),
                 att ? h(Pastille, { key: "p", n: att }) : null,
               ]
             : [h(SucIcone, { key: "i", t: "or", id: "comex", taille: hb ? 28 : 24 }), "Succ\xE8s"]),
@@ -13495,9 +13495,9 @@ if (!window.React || !window.ReactDOM) {
       return h(
         a.default.Fragment,
         null,
-        h(mt, { bg: "#BAE6FD", fg: W, onClick: () => setOuv(!0), title: "Boutique\u00A0: acheter et poser des objets dans le bureau", className: ic ? "relative flex flex-col items-center justify-center gap-1 px-1" : "flex items-center gap-2 px-3 text-base " + (hb ? "sm:px-5 sm:text-2xl" : "sm:text-lg"), style: ic ? { height: hb, width: Math.max(62, hb) } : { height: hb || 44 } },
+        h(mt, { bg: "#BAE6FD", fg: W, onClick: () => setOuv(!0), title: "Boutique\u00A0: acheter et poser des objets dans le bureau", className: ic ? "jde-ico relative flex flex-col items-center justify-center gap-1 px-0" : "flex items-center gap-2 px-3 text-base " + (hb ? "sm:px-5 sm:text-2xl" : "sm:text-lg"), style: ic ? { height: hb, width: Math.max(68, hb) } : { height: hb || 44 } },
           ...(ic
-            ? [h(IconeBoutique, { key: "i", taille: 30 }), h("span", { key: "t", className: "text-[11px] font-bold leading-none", style: { fontFamily: Lr, fontVariantLigatures: "none" } }, "Boutique")]
+            ? [h(IconeBoutique, { key: "i", taille: hb >= 60 ? 30 : 24 }), h("span", { key: "t", className: "font-bold leading-none", style: { fontFamily: Lr, fontVariantLigatures: "none", fontSize: hb >= 60 ? 11 : 10 } }, "Boutique")]
             : [h(IconeBoutique, { key: "i", taille: hb ? 28 : 24 }), "Boutique"]),
         ),
         ouv && h(DecoBoutique, { onClose: () => setOuv(!1) }),
@@ -14036,6 +14036,15 @@ if (!window.React || !window.ReactDOM) {
         (rate ? [0, 220] : [0, 150, 300, 520]).forEach((d) => setTimeout(() => lb.click(), d));
       } catch {}
     };
+    // Jeu lancé depuis l'appli installée (écran d'accueil) : déjà en plein écran, pas de bouton
+    // (en navigateur, le plein écran demandé par le bouton répond aussi « fullscreen » : le bouton reste alors pour en sortir)
+    var appInstallee = () => {
+      try {
+        return typeof matchMedia == "function" && matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
+      } catch (e) {
+        return !1;
+      }
+    };
     function FsBtn({ taille: t = 36 }) {
       let [r, i] = (0, a.useState)(() => !!fsEl());
       if (
@@ -14050,7 +14059,7 @@ if (!window.React || !window.ReactDOM) {
             }
           );
         }, []),
-        !fsDispo())
+        !fsDispo() || (appInstallee() && !fsEl()))
       )
         return null;
       let h = a.default.createElement,
@@ -14673,7 +14682,7 @@ if (!window.React || !window.ReactDOM) {
                     bg: "#22C55E",
                     fg: W,
                     onClick: () => t(w.id, r),
-                    title: `Reprendre ta partie avec ${w.nom} (${et(r.pu / 1e3, 1)}\u00A0%)`,
+                    title: `Continuer ta partie avec ${w.nom} (${et(r.pu / 1e3, 1)}\u00A0%)`,
                     // deux lignes : espace franc entre « Reprendre » et la partie, et marges latérales plus larges
                     className: "flex items-center gap-2.5 px-4 text-base sm:px-6 sm:text-2xl",
                     style: { height: cJouH },
@@ -14681,8 +14690,8 @@ if (!window.React || !window.ReactDOM) {
                   a.default.createElement(_a, { size: 24, strokeWidth: 3 }),
                   a.default.createElement(
                     "span",
-                    { className: "flex flex-col items-start gap-1.5 leading-none" },
-                    a.default.createElement("span", { className: "text-2xl font-bold leading-none", style: { fontFamily: Lr } }, "Reprendre"),
+                    { className: "flex flex-col items-start gap-1 leading-none" },
+                    a.default.createElement("span", { className: "font-bold leading-none", style: { fontFamily: Lr, letterSpacing: 1, fontSize: cCompact ? 20 : 24 } }, "CONTINUER"),
                     a.default.createElement(
                       "span",
                       { className: "text-xs font-normal leading-none sm:text-sm" },
@@ -14713,7 +14722,10 @@ if (!window.React || !window.ReactDOM) {
                       a.default.createElement("span", { className: "text-xs font-normal leading-none sm:text-sm" }, "La partie en cours sera \xE9cras\xE9e"),
                     )
                   : w
-                    ? [a.default.createElement(ka, { key: "i", size: 22, strokeWidth: 3 }), " ", "Nouvelle partie"]
+                    ? [
+                        a.default.createElement(ka, { key: "i", size: 28, strokeWidth: 3 }),
+                        a.default.createElement("span", { key: "t", className: "text-3xl font-bold leading-none sm:text-4xl", style: { fontFamily: Lr, letterSpacing: 2 } }, "JOUER"),
+                      ]
                     : [
                         a.default.createElement(ka, { key: "i", size: 28, strokeWidth: 3 }),
                         a.default.createElement("span", { key: "t", className: "text-3xl font-bold leading-none sm:text-4xl", style: { fontFamily: Lr, letterSpacing: 2 } }, "JOUER"),
@@ -14724,12 +14736,12 @@ if (!window.React || !window.ReactDOM) {
                 ? a.default.createElement(
                     "div",
                     { ref: cLig, className: "accueil-ligne flex items-center justify-center gap-2.5 sm:gap-3" + (cCompact ? " accueil-btn-court" : "") },
-                    a.default.createElement(SucBtn, { hauteur: cCompact ? 56 : cJouH, icone: !0 }),
+                    a.default.createElement(SucBtn, { hauteur: cCompact ? 48 : cJouH, icone: !0 }),
                     ((mil) =>
                       mil.length > 1
                         ? a.default.createElement("div", { className: "flex flex-col items-stretch gap-2" }, ...mil)
                         : mil[0])([].concat(R1.props.children).filter(Boolean)),
-                    a.default.createElement(DecoBtn, { hauteur: cCompact ? 56 : cJouH, icone: !0 }),
+                    a.default.createElement(DecoBtn, { hauteur: cCompact ? 48 : cJouH, icone: !0 }),
                   )
                 : a.default.createElement(
                     "div",
