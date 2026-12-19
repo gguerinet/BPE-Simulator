@@ -11126,7 +11126,6 @@ if (!window.React || !window.ReactDOM) {
         ),
         sucToast && a.default.createElement(SucToast, { key: sucToast.k, d: sucToast.d, fin: () => setSucToast(null) }),
         P &&
-          !Q &&
           a.default.createElement(
             "div",
             {
@@ -11206,6 +11205,8 @@ if (!window.React || !window.ReactDOM) {
                   " R\xE8gles",
                 ),
                 a.default.createElement(SucPauseBtn, null),
+                // Règles ouvertes depuis la pause : dans la fenêtre de pause, à la même taille que les Succès
+                Q && a.default.createElement(Gi, { onClose: () => I(!1), bouton: "Fermer", detail: !0 }),
                 a.default.createElement(
                   mt,
                   {
@@ -11251,9 +11252,6 @@ if (!window.React || !window.ReactDOM) {
               ),
             ),
           ),
-        P &&
-          Q &&
-          a.default.createElement(Gi, { onClose: () => I(!1), bouton: "Fermer", detail: !0 }),
         tuO &&
           a.default.createElement(TutoOffre, {
             onOui: (e) => (e && Tr("bpe-simulator-tuto-off", !0), tuStart()),
