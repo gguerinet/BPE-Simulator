@@ -11206,8 +11206,7 @@ if (!window.React || !window.ReactDOM) {
                   a.default.createElement(Ro, { size: 20, strokeWidth: 2.5 }),
                   " R\xE8gles",
                 ),
-                a.default.createElement(SucPauseBtn, null),
-                // Règles ouvertes depuis la pause : dans la fenêtre de pause, à la même taille que les Succès
+                // Règles ouvertes depuis la pause : dans la fenêtre de pause
                 Q && a.default.createElement(Gi, { onClose: () => I(!1), bouton: "Fermer", detail: !0 }),
                 a.default.createElement(
                   mt,
@@ -12897,9 +12896,18 @@ if (!window.React || !window.ReactDOM) {
           hud = document.querySelector(".jde-hud"),
           hd = hud && hud.parentElement;
         if (!el || !hd) return;
-        el.style.marginTop = "0px";
+        ((el.style.marginTop = "0px"), (el.style.transform = "none"));
         let ecart = hd.getBoundingClientRect().bottom + 10 - el.getBoundingClientRect().top;
         Math.abs(ecart) > 0.5 && (el.style.marginTop = ecart + "px");
+        // centré sur la barre d'avancement (en paysage, elle ne prend pas toute la largeur)
+        let av = hd.querySelector(".jde-avc"),
+          carte = el.firstElementChild;
+        if (av && carte) {
+          let ra = av.getBoundingClientRect(),
+            rc = carte.getBoundingClientRect(),
+            dx = (ra.left + ra.right) / 2 - (rc.left + rc.right) / 2;
+          Math.abs(dx) > 0.5 && (el.style.transform = `translateX(${dx}px)`);
+        }
       }, []);
       return h(
         "div",
@@ -12921,17 +12929,6 @@ if (!window.React || !window.ReactDOM) {
           ),
           h("span", { className: "ml-1 flex shrink-0 items-center gap-0.5 self-center text-[12px] font-bold", style: { fontFamily: Yr, color: "#92400E" } }, "+", et(SUC_GAIN[d.t] || 0), h(Piece, { taille: 12 })),
         ),
-      );
-    }
-    // Menu pause : ouvrir les succès sans quitter la partie
-    function SucPauseBtn() {
-      let h = a.default.createElement,
-        [ouv, setOuv] = (0, a.useState)(!1);
-      return h(
-        a.default.Fragment,
-        null,
-        h(mt, { bg: "#FACC15", fg: W, onClick: () => setOuv(!0), className: "flex items-center justify-center gap-2 px-3 py-2 text-lg" }, h(SucIcone, { t: "or", id: "comex", taille: 20 }), "Succ\xE8s"),
-        ouv && h(SucGrille, { onClose: () => setOuv(!1) }),
       );
     }
     // Fin de partie : écran dédié aux succès de la partie (débloqués en cours de route et à la fin), pièces, tout réclamer
@@ -13695,17 +13692,74 @@ if (!window.React || !window.ReactDOM) {
         [copie, setCopie] = (0, a.useState)(!1),
         // déconnexion : null, "conf" (petite fenêtre de validation), "cours", "hors", "envois"
         [dc, setDc] = (0, a.useState)(null),
+        [credits, setCredits] = (0, a.useState)(!1),
+        [inst, setInst] = (0, a.useState)(!1),
+        [vols, setVols] = (0, a.useState)(() => ({ ...vt.volumes })),
+        regler = (e) => (vt.demarrer(), vt.setVolumes(e), setVols({ ...vt.volumes })),
+        installer = () => {
+          if (instEvt) {
+            let e = instEvt;
+            ((instEvt = null), e.prompt(), e.userChoice && e.userChoice.then((c) => c && c.outcome === "accepted" && fermer()).catch(() => {}));
+          } else setInst(!0);
+        },
+        // icônes des boutons (dessins Lucide), à gauche du libellé comme dans le menu pause
+        ico = (...ds) =>
+          h(
+            "svg",
+            { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", style: { flexShrink: 0 } },
+            ...ds.map((x, k) => (typeof x == "string" ? h("path", { key: k, d: x }) : h("circle", { key: k, ...x }))),
+          ),
+        ICO = {
+          installer: () => ico("M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", "M7 10l5 5 5-5", "M12 15V3"),
+          code: () => ico("M15.5 7.5l3 3L22 7l-3-3", "M21 2l-9.6 9.6", { cx: 7.5, cy: 15.5, r: 5.5 }),
+          renommer: () => ico("M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z", "M15 5l4 4"),
+          credits: () => ico("M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"),
+          deco: () => ico("M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", "M16 17l5-5-5-5", "M21 12H9"),
+        },
+        // liste : icône dans une case fixe à gauche, libellés alignés ; Fermer reste centré
+        bouton = (bg, txt, clic, ic) =>
+          ic
+            ? h(
+                mt,
+                { bg, fg: W, onClick: clic, className: "flex items-center justify-start gap-3 py-1.5 pl-1.5 pr-3 text-left text-lg" },
+                h("span", { className: "flex shrink-0 items-center justify-center border-2", style: { width: 28, height: 28, borderColor: W, background: "rgba(255,255,255,.6)" } }, ICO[ic]()),
+                txt,
+              )
+            : h(mt, { bg, fg: W, onClick: clic, className: "flex items-center justify-center gap-2 px-3 py-2 text-lg" }, txt),
+        petite = (titre, corps, actions, onFond) =>
+          h(
+            "div",
+            {
+              className: "fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4",
+              style: { zIndex: 60, background: "rgba(11,27,43,.75)" },
+              onPointerDown: (o) => o.stopPropagation(),
+              onClick: (o) => o.target === o.currentTarget && onFond && onFond(),
+            },
+            h(
+              "div",
+              {
+                className: "jde-pop my-auto w-full max-w-sm border-4 bg-[#FFFBEB] p-4 text-center",
+                role: "alertdialog",
+                "aria-modal": "true",
+                "aria-label": titre,
+                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W },
+              },
+              h("div", { className: "text-2xl font-bold", style: { fontFamily: Lr } }, titre),
+              corps,
+              h("div", { className: "mt-3 flex flex-wrap justify-center gap-2" }, actions),
+            ),
+          ),
         enLigne = sbOk(),
         copier = async () => {
           try {
             (await navigator.clipboard.writeText(jid()), setCopie(!0), setTimeout(() => setCopie(!1), 2e3));
           } catch {}
         },
-        boiteCode = (txt) =>
+        boiteCode = (txt, sansTitre) =>
           h(
             "div",
             { className: "mt-3 border-[3px] bg-white px-3 py-2 text-left", style: { borderColor: W } },
-            h("div", { className: "text-[15px] font-bold" }, "Ton code joueur"),
+            !sansTitre && h("div", { className: "text-[15px] font-bold" }, "Ton code joueur"),
             h("p", { className: "text-[12.5px] leading-snug text-[#334155]", style: { fontFamily: Yr } }, txt),
             h(
               "div",
@@ -13723,10 +13777,10 @@ if (!window.React || !window.ReactDOM) {
         let k = (e) => {
           if (e.key !== "Escape" && e.key !== "Esc") return;
           (e.preventDefault(), e.stopPropagation());
-          dc === "cours" || (dc ? setDc(null) : fermer());
+          dc === "cours" || (dc ? setDc(null) : inst ? setInst(!1) : voirCode ? setVoirCode(!1) : credits ? setCredits(!1) : fermer());
         };
         return (window.addEventListener("keydown", k, !0), () => window.removeEventListener("keydown", k, !0));
-      }, [dc, fermer]);
+      }, [dc, inst, voirCode, credits, fermer]);
       return h(
         a.default.Fragment,
         null,
@@ -13740,44 +13794,85 @@ if (!window.React || !window.ReactDOM) {
           h(
             "div",
             {
-              className: "jde-pause jde-2col jde-param jde-pop my-auto w-full border-4 bg-[#FFFBEB] p-4",
+              className: "jde-pause jde-2col jde-param jde-pop my-auto w-full border-4 bg-[#FFFBEB] p-4" + (credits ? " flex flex-col" : ""),
               role: "dialog",
               "aria-modal": "true",
-              "aria-label": "Profil",
+              "aria-label": credits ? "Cr\xE9dits" : "Profil",
               style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W, maxWidth: `calc(640px / ${cZoom(window.innerWidth, window.innerHeight)})`, "--cz": cZoom(window.innerWidth, window.innerHeight) },
             },
-            h("div", { className: "text-center text-3xl font-bold", style: { fontFamily: Lr } }, "Profil"),
-            h(
-              "div",
-              { className: "mt-3 flex items-center justify-center gap-2 border-[3px] bg-[#E0F2FE] px-3 py-2 text-xl font-bold", style: { borderColor: W, fontFamily: Yr } },
-              h(IcoProfil, { t: 22 }),
-              h("span", { className: "min-w-0 truncate" }, ps || "\u2014"),
-            ),
-            voirCode &&
-              enLigne &&
-              h(
-                "div",
-                { className: "jde-droite" },
-                boiteCode("Pour jouer sur un autre appareil avec le m\xEAme pseudo\u00A0: choisis \xAB\u00A0J'ai d\xE9j\xE0 jou\xE9\u00A0\xBB et colle ce code. Garde-le pour toi."),
-              ),
-            h(
-              "div",
-              { className: "mt-3 flex flex-col gap-2.5" },
-              h(mt, { bg: "#FDE68A", fg: W, onClick: ren, className: "flex items-center justify-center gap-2 px-3 py-2 text-lg" }, "Se renommer"),
-              enLigne &&
-                !voirCode &&
-                h(
-                  mt,
-                  { bg: "#BAE6FD", fg: W, onClick: () => setVoirCode(!0), className: "flex items-center justify-center gap-2 px-3 py-2 text-lg" },
-                  "Voir mon code joueur",
-                ),
-              enLigne &&
-                ps &&
-                h(mt, { bg: "#FECACA", fg: W, onClick: () => setDc("conf"), className: "flex items-center justify-center gap-2 px-3 py-2 text-lg" }, "Se d\xE9connecter"),
-              h(mt, { bg: "#22C55E", fg: W, onClick: fermer, className: "flex items-center justify-center gap-2 px-3 py-2 text-lg" }, "Fermer"),
-            ),
+            h("div", { className: "text-center text-3xl font-bold", style: { fontFamily: Lr } }, credits ? "Cr\xE9dits" : "Profil"),
+            ...(credits
+              ? [
+                  h(
+                    "div",
+                    { key: "l", className: "jde-droite mt-3 flex flex-col gap-2 text-[13px] sm:text-sm", style: { fontFamily: Yr, lineHeight: 1.4, minHeight: 0, flex: "0 1 auto", overflowY: "auto" } },
+                    ...CREDITS.map(([t2, x], k) => h("p", { key: k, className: "m-0" }, h("b", { className: "block" }, t2), x)),
+                  ),
+                  h(
+                    "div",
+                    { key: "b", className: "mt-3 flex flex-col gap-2.5" },
+                    bouton("#BAE6FD", "\u25C2 Profil", () => setCredits(!1)),
+                    bouton("#22C55E", "Fermer", fermer),
+                  ),
+                ]
+              : [
+                  h(
+                    "div",
+                    { key: "p", className: "mt-2 flex items-center justify-center gap-2 border-[3px] bg-[#E0F2FE] px-3 py-1.5 text-xl font-bold", style: { borderColor: W, fontFamily: Yr } },
+                    h(IcoProfil, { t: 22 }),
+                    h("span", { className: "min-w-0 truncate" }, ps || "\u2014"),
+                  ),
+                  h(SonCurseurs, { key: "s", vols, onSet: regler, toucheM: !0 }),
+                  h(
+                    "div",
+                    { key: "b", className: "jde-droite mt-3 flex flex-col gap-2" },
+                    // couleurs du menu pause
+                    !estInstalle() && bouton("#C4B5FD", "Installer le jeu", installer, "installer"),
+                    enLigne && bouton("#BAE6FD", "Voir mon code joueur", () => setVoirCode(!0), "code"),
+                    bouton("#FDE68A", "Se renommer", ren, "renommer"),
+                    bouton("#99F6E4", "Cr\xE9dits", () => setCredits(!0), "credits"),
+                    enLigne && ps && bouton("#FDA4AF", "Se d\xE9connecter", () => setDc("conf"), "deco"),
+                    bouton("#22C55E", "Fermer", fermer),
+                  ),
+                ]),
           ),
         ),
+        voirCode &&
+          petite(
+            "Ton code joueur",
+            boiteCode("Pour jouer sur un autre appareil avec le m\xEAme pseudo\u00A0: choisis \xAB\u00A0J'ai d\xE9j\xE0 jou\xE9\u00A0\xBB et colle ce code. Garde-le pour toi.", !0),
+            h(
+              "button",
+              {
+                type: "button",
+                onClick: () => setVoirCode(!1),
+                className: "jde-btn border-[3px] px-4 py-1.5 text-[15px] font-semibold leading-tight",
+                style: { background: "#22C55E", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr },
+              },
+              "Fermer",
+            ),
+            () => setVoirCode(!1),
+          ),
+        inst &&
+          petite(
+            "Installer le jeu",
+            h(
+              "div",
+              { className: "mt-3 border-[3px] bg-white text-left text-[13px]", style: { borderColor: W, fontFamily: Yr, lineHeight: 1.45, padding: "10px 12px" }, role: "note" },
+              aideInstall(h),
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                onClick: () => setInst(!1),
+                className: "jde-btn border-[3px] px-4 py-1.5 text-[15px] font-semibold leading-tight",
+                style: { background: "#22C55E", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr },
+              },
+              "Fermer",
+            ),
+            () => setInst(!1),
+          ),
         dc &&
           h(
             "div",
@@ -14025,15 +14120,8 @@ if (!window.React || !window.ReactDOM) {
       ["Merci pour l'inspiration", "Climalife, SMB, Inventec, Soderec et leurs utilisateurs"],
       ["Merci aux b\xEAta-testeurs", "Alexia Buffat, Eleonore Gu\xE9rinet et Damien Callot"],
     ];
-    function ParamBtn({ taille: t = 36 }) {
-      let [ouvert, setOuvert] = (0, a.useState)(!1),
-        [credits, setCredits] = (0, a.useState)(!1),
-        [aideInst, setAideInst] = (0, a.useState)(!1),
-        [vols, setVols] = (0, a.useState)(() => ({ ...vt.volumes })),
-        h = a.default.createElement,
-        regler = (e) => {
-          (vt.demarrer(), vt.setVolumes(e), setVols({ ...vt.volumes }));
-        };
+    function ToucheMAccueil() {
+      let regler = (e) => (vt.demarrer(), vt.setVolumes(e));
       // Touche M sur l'écran d'accueil : tout couper ou tout rétablir (comme en jeu)
       (0, a.useEffect)(() => {
         let k = (e) => {
@@ -14048,111 +14136,11 @@ if (!window.React || !window.ReactDOM) {
         };
         return (window.addEventListener("keydown", k), () => window.removeEventListener("keydown", k));
       }, []);
-      (0, a.useEffect)(() => {
-        if (!ouvert) return;
-        let k = (e) => {
-          // Entrée dans un champ (code joueur) valide le champ au lieu de fermer les paramètres
-          (e.key === "Escape" || (e.key === "Enter" && !/^(INPUT|TEXTAREA|BUTTON)$/.test((e.target && e.target.tagName) || ""))) &&
-            (e.preventDefault(), e.stopPropagation(), setOuvert(!1));
-        };
-        return (window.addEventListener("keydown", k, !0), () => window.removeEventListener("keydown", k, !0));
-      }, [ouvert]);
-      return h(
-        a.default.Fragment,
-        null,
-        h(
-          "button",
-          {
-            type: "button",
-            "aria-label": "Param\xE8tres",
-            title: "Param\xE8tres",
-            onPointerDown: (o) => o.stopPropagation(),
-            onClick: (o) => {
-              (o.stopPropagation(), setVols({ ...vt.volumes }), setCredits(!1), setOuvert(!0));
-            },
-            className:
-              "jde-btn jde-cmd flex shrink-0 items-center justify-center border-[3px] bg-[#E0F2FE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FACC15]",
-            style: { borderColor: W, boxShadow: `3px 3px 0 ${W}`, color: W, width: t, height: t },
-          },
-          h(
-            "svg",
-            {
-              viewBox: "0 0 24 24",
-              width: t >= 40 ? Math.round(t / 2) : 18,
-              height: t >= 40 ? Math.round(t / 2) : 18,
-              fill: "none",
-              stroke: "currentColor",
-              strokeWidth: 2.5,
-              strokeLinecap: "round",
-              strokeLinejoin: "round",
-              "aria-hidden": "true",
-            },
-            h("path", {
-              d: "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z",
-            }),
-            h("circle", { cx: 12, cy: 12, r: 3 }),
-          ),
-        ),
-        ouvert &&
-          h(
-            "div",
-            {
-              className: "fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#0B1B2B]/80 p-3 sm:p-4",
-              onPointerDown: (o) => o.stopPropagation(),
-              onClick: (o) => o.target === o.currentTarget && setOuvert(!1),
-            },
-            h(
-              "div",
-              {
-                // Crédits : titre et boutons fixes, seule la liste défile (comme la Boutique et les Succès)
-                className: "jde-pause jde-2col jde-param jde-pop my-auto w-full border-4 bg-[#FFFBEB] p-4" + (credits ? " flex flex-col" : ""),
-                role: "dialog",
-                "aria-modal": "true",
-                "aria-label": credits ? "Cr\xE9dits" : "Param\xE8tres",
-                // l'accueil est zoomé (cZoom) : on compense pour garder exactement la largeur de la fenêtre des règles (640 px)
-                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W, maxWidth: `calc(640px / ${cZoom(window.innerWidth, window.innerHeight)})`, "--cz": cZoom(window.innerWidth, window.innerHeight) },
-              },
-              h(
-                "div",
-                { className: "text-center text-3xl font-bold", style: { fontFamily: Lr } },
-                credits ? "Cr\xE9dits" : "Param\xE8tres",
-              ),
-              credits
-                ? h(
-                    "div",
-                    { className: "jde-droite mt-3 flex flex-col gap-2 text-[13px] sm:text-sm", style: { fontFamily: Yr, lineHeight: 1.4, minHeight: 0, flex: "0 1 auto", overflowY: "auto" } },
-                    ...CREDITS.map(([t2, x], k) =>
-                      h("p", { key: k, className: "m-0" }, h("b", { className: "block" }, t2), x),
-                    ),
-                  )
-                : h(SonCurseurs, { vols, onSet: regler, toucheM: !0 }),
-              h(
-                "div",
-                { className: "mt-3 flex flex-col gap-2.5" },
-                !credits &&
-                  !estInstalle() &&
-                  h(
-                    mt,
-                    {
-                      bg: "#FDE68A",
-                      fg: W,
-                      onClick: () => {
-                        if (instEvt) {
-                          let e = instEvt;
-                          ((instEvt = null), e.prompt(), e.userChoice && e.userChoice.then((c) => c && c.outcome === "accepted" && setOuvert(!1)).catch(() => {}));
-                        } else setAideInst((x) => !x);
-                      },
-                      className: "flex items-center justify-center gap-2 px-3 py-2 text-lg",
-                      "aria-expanded": aideInst,
-                    },
-                    "Installer le jeu",
-                  ),
-                !credits &&
-                  aideInst &&
-                  h(
-                    "div",
-                    { className: "border-[3px] bg-white text-[13px]", style: { borderColor: W, fontFamily: Yr, lineHeight: 1.45, padding: "10px 12px" }, role: "note" },
-                    estIOS()
+      return null;
+    }
+    // Aide à l'installation (Profil > Installer le jeu), selon l'appareil
+    var aideInstall = (h) =>
+      estIOS()
                       ? [
                           h("b", { key: "t", className: "block" }, "Sur iPhone / iPad (Safari) :"),
                           ...((ic) => [
@@ -14187,33 +14175,7 @@ if (!window.React || !window.ReactDOM) {
                                   h("span", { key: "1", className: "block mt-1" }, "1. Clique sur ", ic("M4 5h16v11H4zM8 20h8M12 16v4M12 7v6M9 10l3 3 3-3"), " \xE0 droite de la barre d\u2019adresse, ou ouvre le menu ", ic("M12 4.5a1.6 1.6 0 1 0 0 .01M12 12a1.6 1.6 0 1 0 0 .01M12 19.5a1.6 1.6 0 1 0 0 .01"), "/\u2026 et choisis ", h("b", null, "Installer BPE Simulator"), "."),
                                   h("span", { key: "2", className: "block mt-1" }, "2. Confirme avec ", bt("Installer"), "."),
                                   h("span", { key: "3", className: "block mt-1", style: { opacity: 0.75 } }, "Firefox ne sait pas installer de jeu web : ouvre le jeu dans Chrome ou Edge."),
-                                ])((d, f) => h("svg", { viewBox: "0 0 24 24", width: 18, height: 18, fill: f ? "currentColor" : "none", stroke: f ? "none" : "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", style: { display: "inline-block", verticalAlign: "-4px", margin: "0 3px" } }, h("path", { d })), (t) => h("span", { style: { display: "inline-block", background: "#1A73E8", color: "#fff", borderRadius: 999, padding: "0 10px", fontFamily: "Roboto, -apple-system, sans-serif", fontWeight: 600, fontSize: 12, lineHeight: "20px" } }, t)),
-                  ),
-                h(
-                  mt,
-                  {
-                    bg: "#BAE6FD",
-                    fg: W,
-                    onClick: () => setCredits((x) => !x),
-                    className: "flex items-center justify-center gap-2 px-3 py-2 text-lg",
-                  },
-                  credits ? "\u25C2 Param\xE8tres" : "Cr\xE9dits",
-                ),
-                h(
-                  mt,
-                  {
-                    bg: "#22C55E",
-                    fg: W,
-                    onClick: () => setOuvert(!1),
-                    className: "flex items-center justify-center gap-2 px-3 py-2 text-lg",
-                  },
-                  "Fermer",
-                ),
-              ),
-            ),
-          ),
-      );
-    }
+                                ])((d, f) => h("svg", { viewBox: "0 0 24 24", width: 18, height: 18, fill: f ? "currentColor" : "none", stroke: f ? "none" : "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", style: { display: "inline-block", verticalAlign: "-4px", margin: "0 3px" } }, h("path", { d })), (t) => h("span", { style: { display: "inline-block", background: "#1A73E8", color: "#fff", borderRadius: 999, padding: "0 10px", fontFamily: "Roboto, -apple-system, sans-serif", fontWeight: 600, fontSize: 12, lineHeight: "20px" } }, t));
     // installation en application : Chrome/Edge/Android fournissent l'invite native, l'iPhone non (on explique la marche à suivre)
     var instEvt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -14620,7 +14582,7 @@ if (!window.React || !window.ReactDOM) {
               "button",
               {
                 type: "button",
-                onClick: () => (psv ? setProfOuv(!0) : setPsOuvert(!0)),
+                onClick: () => setProfOuv(!0),
                 title: "Profil",
                 "aria-label": `Profil\u00A0: ${psv || "aucun pseudo"}`,
                 // même bleu clair que les commandes en haut à droite (plein écran, règles, paramètres)
@@ -14652,7 +14614,7 @@ if (!window.React || !window.ReactDOM) {
                 },
                 "?",
               ),
-              a.default.createElement(ParamBtn, { taille: cHautT }),
+              a.default.createElement(ToucheMAccueil),
             ),
           ),
           !cTitLigne && cTitreEl(),
@@ -15076,9 +15038,24 @@ if (!window.React || !window.ReactDOM) {
         (d.fillStyle = W),
         d.fillRect(15, 71, 604, 4),
         (d.fillStyle = "#FFFFFF"),
-        (d.font = `700 34px ${h}`),
+        (d.font = `700 30px ${h}`),
         (d.textBaseline = "middle"),
         d.fillText("BPE Simulator", 32, 44),
+        // pseudo du joueur en haut, avec la petite icône de profil, entre le titre et l'étiquette Divalife
+        ((ps) => {
+          if (!ps) return;
+          let x0 = 32 + d.measureText("BPE Simulator").width + 22,
+            tp = 22;
+          do ((d.font = `700 ${tp}px 'Space Mono', monospace`), tp--);
+          while (d.measureText(ps).width > 472 - 14 - x0 - 26 && tp >= 11);
+          let lt = d.measureText(ps).width,
+            x = Math.round((x0 + 472 - 14 - (26 + lt)) / 2);
+          [
+            [3, 0, 2, 1], [2, 1, 4, 2], [3, 3, 2, 1],
+            [2, 5, 4, 1], [1, 6, 6, 2],
+          ].forEach(([px, py, w2, h2]) => d.fillRect(x + px * 2.5, 34 + py * 2.5, w2 * 2.5, h2 * 2.5));
+          d.fillText(ps, x + 26, 45);
+        })(Ps()),
         (d.fillStyle = "#FFFFFF"),
         d.fillRect(472, 28, 136, 32),
         (d.strokeStyle = W),
@@ -15128,19 +15105,6 @@ if (!window.React || !window.ReactDOM) {
             (d.fillStyle = B || W),
             d.fillText(C, F, H));
         }),
-        // pseudo du joueur, avec la petite icône de profil (le nombre de b.workchoc se lit déjà dans le coût)
-        ((ps) => {
-          if (!ps) return;
-          d.fillStyle = W;
-          [
-            [3, 0, 2, 1], [2, 1, 4, 2], [3, 3, 2, 1],
-            [2, 5, 4, 1], [1, 6, 6, 2],
-          ].forEach(([x, y, w2, h2]) => d.fillRect(184 + x * 2.5, 309 + y * 2.5, w2 * 2.5, h2 * 2.5));
-          let tp = 22;
-          do ((d.font = `700 ${tp}px ${u}`), tp--);
-          while (d.measureText(ps).width > 200 && tp >= 12);
-          d.fillText(ps, 212, 320);
-        })(Ps()),
         (d.font = `14px ${p}`),
         (d.fillStyle = "#94A3B8"),
         (d.textAlign = "right"),
