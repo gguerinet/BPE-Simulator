@@ -10387,6 +10387,20 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
               onLostPointerCapture: Na,
               onContextMenu: (e) => e.preventDefault(),
             },
+            // Décembre : un peu de neige tombe derrière le bureau (cachée par la pièce, plus discrète vers le bas)
+            new Date().getMonth() === 11 &&
+              a.default.createElement(
+                "div",
+                { key: "neige", className: "jde-neige", "aria-hidden": "true", style: { position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", WebkitMaskImage: "linear-gradient(#000 35%, transparent 90%)", maskImage: "linear-gradient(#000 35%, transparent 90%)" } },
+                ...Array.from({ length: 22 }, (_, i) => {
+                  let t = 2 + (i % 3);
+                  return a.default.createElement("span", {
+                    key: i,
+                    className: "jde-flocon",
+                    style: { position: "absolute", left: `${(i * 41 + 3) % 100}%`, top: 0, width: t, height: t, background: "#FFFFFF", opacity: 0.2 + (i % 4) * 0.1, animation: `jde-flocon ${11 + (i % 6) * 2}s steps(${80 + (i % 5) * 10},end) ${-((i * 2.3) % 16)}s infinite` },
+                  });
+                }),
+              ),
             a.default.createElement("canvas", {
               ref: p,
               width: Lt,
@@ -11888,7 +11902,6 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
               },
               "BPE Simulator",
             ),
-            a.default.createElement(Xi, { h: 26 }),
           ),
           a.default.createElement(
             "div",
