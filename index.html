@@ -5751,10 +5751,10 @@ if (!window.React || !window.ReactDOM) {
 .jde-root .jde-btn.whitespace-nowrap,.jde-pop .jde-btn.whitespace-nowrap{text-wrap-mode:nowrap;}
 .accueil-ligne>*{flex-shrink:0;}
 /* Accueil : l'étiquette Divalife arrive en diagonale et s'écrase sur « BPE Simulator », qui encaisse le choc */
-@keyframes jde-slam{0%{transform:translate(160px,-120px) rotate(-30deg) scale(2.4);opacity:0}15%{opacity:1}55%{transform:translate(0,0) rotate(-10deg) scale(1.2)}68%{transform:rotate(-4deg) scale(1.3,.75)}82%{transform:rotate(-2deg) scale(.92,1.08)}100%{transform:rotate(-6deg)}}
-@keyframes jde-secousse{0%,52%,100%{transform:none}58%{transform:translate(-4px,3px)}66%{transform:translate(3px,-2px)}74%{transform:translate(-2px,1px)}82%{transform:translate(1px,0)}}
-.jde-slam{animation:jde-slam .75s steps(12,end) .35s both;transform-origin:center;}
-.jde-secousse{animation:jde-secousse .75s steps(12,end) .35s both;}
+@keyframes jde-slam{0%{transform:translate(170px,-130px) rotate(-50deg) scale(2);opacity:0}15%{opacity:1}48%{transform:translate(0,0) rotate(-6deg) scale(1)}60%{transform:rotate(16deg)}72%{transform:rotate(-9deg)}84%{transform:rotate(5deg)}93%{transform:rotate(-2deg)}100%{transform:none}}
+@keyframes jde-secousse{0%,44%,70%,100%{transform:none}49%{transform:translate(-4px,3px)}55%{transform:translate(3px,-2px)}61%{transform:translate(-2px,1px)}66%{transform:translate(1px,0)}}
+.jde-slam{animation:jde-slam 1.1s steps(18,end) .35s both;transform-origin:0 0;}
+.jde-secousse{animation:jde-secousse 1.1s steps(18,end) .35s both;}
 @media (prefers-reduced-motion:reduce){.jde-slam,.jde-secousse{animation:none}}
 /* portrait : Succès et Boutique aux bords de la fiche, Jouer s'étire entre les deux */
 .accueil-aligne>:nth-child(2){flex:1 1 auto!important;min-width:0;}
@@ -14528,12 +14528,14 @@ if (!window.React || !window.ReactDOM) {
       let w = r && Ca.find((f) => f.id === r.heroId),
         B = Ca[cIdx],
         // Cadre « BPE Simulator » : sur grand écran, il monte dans la rangée du pseudo et des boutons du haut (haut aligné sur eux)
-        // Titre « BPE Simulator » sans cadre : lettres blanches contourées, en relief bleu puis noir (style arcade),
-        // étiquette Divalife dessous ; en portrait, sur deux lignes, et les héros passent légèrement devant
+        // Titre « BPE Simulator » sans cadre : lettres blanches contourées, en relief bleu puis noir (style arcade).
+        // Étiquette cadeau Divalife (comme sur l'icône du jeu) accrochée par une ficelle au E de « BPE » :
+        // elle arrive en diagonale, s'accroche puis se balance. Portrait : sur deux lignes ; grand écran : logo agrandi
         cTitreEl = () => {
           let deuxL = !cTitLigne,
-            tB = Math.round(cTitre * (deuxL ? 2 : 1.25)),
-            tS = Math.round(cTitre * (deuxL ? 1.6 : 1.25)),
+            grand = !deuxL && cVw / cZ >= 1000,
+            tB = Math.round(cTitre * (deuxL ? 2 : grand ? 1.7 : 1.25)),
+            tS = Math.round(cTitre * (deuxL ? 1.6 : grand ? 1.7 : 1.25)),
             ombre = (t) => {
               let o = Math.max(2, Math.round(t / 20)),
                 r = Math.max(4, Math.round(t / 10));
@@ -14543,26 +14545,50 @@ if (!window.React || !window.ReactDOM) {
                 `${r}px ${r}px 0 #0E7490`, `${r + o}px ${r + o}px 0 ${W}`,
               ].join(",");
             },
-            mot = (txt, t) => a.default.createElement("span", { style: { fontSize: t, lineHeight: 1.05, textShadow: ombre(t), whiteSpace: "nowrap" } }, txt);
+            // étiquette : hauteur th ; trou à (dx, dy) du point d'accroche, corps de l'étiquette vers la droite
+            etiq = (th, dx, dy) => {
+              let tw = Math.round(th * 4.2),
+                n = Math.round(th * 0.5),
+                sw = Math.max(2, Math.round(th / 11)),
+                tx = dx - Math.round(n * 0.85),
+                ty = dy - th / 2,
+                x0 = Math.min(0, tx) - 6,
+                y0 = Math.min(0, ty) - 6,
+                x1 = tx + tw + 8,
+                y1 = Math.max(0, ty + th) + 8,
+                pts = (i) => `${i},${th / 2} ${n + i * 0.4},${i} ${tw - i},${i} ${tw - i},${th - i} ${n + i * 0.4},${th - i}`,
+                s = (t, p, k) => a.default.createElement(t, Object.assign({ key: k }, p));
+              return a.default.createElement(
+                "svg",
+                { width: x1 - x0, height: y1 - y0, viewBox: `${x0} ${y0} ${x1 - x0} ${y1 - y0}`, style: { position: "absolute", left: x0, top: y0, overflow: "visible", shapeRendering: "crispEdges", textShadow: "none" }, "aria-label": "Divalife", role: "img" },
+                a.default.createElement("g", { key: "g", transform: `translate(${tx} ${ty})` }, ...[
+                  s("polygon", { points: pts(0), transform: "translate(3 3)", fill: W }, "o"),
+                  s("polygon", { points: pts(0), fill: "#FFF7E6", stroke: W, strokeWidth: sw }, "f"),
+                  s("polygon", { points: pts(sw + 2), fill: "none", stroke: "#D6B98C", strokeWidth: 1.5, strokeDasharray: "3 2" }, "p"),
+                  s("circle", { cx: Math.round(n * 0.85), cy: th / 2, r: Math.max(3, th * 0.13), fill: "#FFF7E6", stroke: "#B08A5A", strokeWidth: sw }, "t"),
+                  a.default.createElement("text", { key: "x", x: n + (tw - n) / 2, y: th * 0.69, textAnchor: "middle", fontSize: Math.round(th * 0.54), fontWeight: 700, fill: Zt.Divalife.c, style: { fontFamily: Yr } }, "Divalife"),
+                ]),
+                // ficelle : du point d'accroche (sur la lettre) jusqu'au trou de l'étiquette
+                s("path", { d: `M0 0 Q ${Math.round(dx * 0.15)} ${Math.round(dy * 0.85)} ${dx} ${dy}`, fill: "none", stroke: "#B08A5A", strokeWidth: sw + 1, strokeLinecap: "round" }, "c"),
+                s("circle", { cx: 0, cy: 0, r: sw + 1.5, fill: "#B08A5A", stroke: W, strokeWidth: 1 }, "n"),
+              );
+            },
+            th = Math.max(22, Math.round(tB * (deuxL ? 0.6 : 0.55))),
+            // portrait : accrochée au bord droit du E, pend à droite de « BPE » ; une ligne : pend sous le E, sous « Simulator »
+            accroche = a.default.createElement(
+              "span",
+              { className: "jde-slam", style: deuxL ? { position: "absolute", left: "96%", top: "30%", width: 0, height: 0, zIndex: 2 } : { position: "absolute", left: "88%", top: "86%", width: 0, height: 0, zIndex: 2 } },
+              deuxL ? etiq(th, Math.round(th * 0.9), Math.round(th * 1.1)) : etiq(th, Math.round(th * 0.7), Math.round(th * 1.3)),
+            ),
+            mot = (txt, t, extra) => a.default.createElement("span", { style: { position: "relative", fontSize: t, lineHeight: 1.05, textShadow: ombre(t), whiteSpace: "nowrap" } }, txt, extra);
           return a.default.createElement(
             "div",
             { className: cPay ? "text-center" : "w-full text-center", ref: cTit, style: deuxL ? { marginBottom: -Math.round(cTitre * 0.4), position: "relative", zIndex: 0 } : undefined },
             a.default.createElement(
-              "div",
-              { className: "inline-flex items-center text-white", style: { position: "relative", flexDirection: "column", paddingRight: Math.round(cTitre * 0.2) } },
-              a.default.createElement(
-                "h1",
-                { className: "jde-secousse flex font-bold", style: { fontFamily: Lr, flexDirection: deuxL ? "column" : "row", alignItems: "center", columnGap: Math.round(cTitre * 0.4) } },
-                mot("BPE", tB),
-                deuxL ? mot("Simulator", tS) : mot("Simulator", tS),
-              ),
-              // étiquette Divalife : arrive en diagonale et s'écrase sur le titre à l'ouverture de l'accueil
-              a.default.createElement(
-                "span",
-                // posée en plein milieu du titre, sans prendre de hauteur
-                { style: { position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none", zIndex: 2 } },
-                a.default.createElement("span", { className: "jde-slam", style: { display: "inline-flex", boxShadow: `3px 3px 0 ${W}` } }, a.default.createElement(Xi, { h: Math.max(22, Math.round(cTitre * 0.55)) })),
-              ),
+              "h1",
+              { className: "jde-secousse inline-flex font-bold text-white", style: { fontFamily: Lr, flexDirection: deuxL ? "column" : "row", alignItems: "center", columnGap: Math.round(cTitre * 0.4), paddingRight: Math.round(cTitre * 0.2) } },
+              mot("BPE", tB, accroche),
+              mot("Simulator", tS),
             ),
           );
         };
