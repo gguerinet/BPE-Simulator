@@ -5750,6 +5750,21 @@ if (!window.React || !window.ReactDOM) {
 /* boutons à libellé sur une seule ligne (Commencer le projet, Partager mon score) : même correction */
 .jde-root .jde-btn.whitespace-nowrap,.jde-pop .jde-btn.whitespace-nowrap{text-wrap-mode:nowrap;}
 .accueil-ligne>*{flex-shrink:0;}
+/* Accueil : l'étiquette Divalife arrive en diagonale et s'écrase sur « BPE Simulator », qui encaisse le choc */
+@keyframes jde-slam{0%{transform:translate(170px,-130px) rotate(-50deg) scale(2);opacity:0}15%{opacity:1}48%{transform:translate(0,0) rotate(-6deg) scale(1)}60%{transform:rotate(16deg)}72%{transform:rotate(-9deg)}84%{transform:rotate(5deg)}93%{transform:rotate(-2deg)}100%{transform:none}}
+@keyframes jde-secousse{0%,44%,70%,100%{transform:none}49%{transform:translate(-4px,3px)}55%{transform:translate(3px,-2px)}61%{transform:translate(-2px,1px)}66%{transform:translate(1px,0)}}
+.jde-slam{animation:jde-slam 1.1s steps(18,end) .35s both;transform-origin:0 0;}
+.jde-secousse{animation:jde-secousse 1.1s steps(18,end) .35s both;}
+.jde-slam,.jde-swing,.jde-brise{transform-origin:0 0;}
+/* toucher l'étiquette : elle se balance au bout de sa ficelle */
+@keyframes jde-swing{0%{transform:none}18%{transform:rotate(-14deg)}38%{transform:rotate(10deg)}58%{transform:rotate(-6deg)}76%{transform:rotate(3deg)}100%{transform:none}}
+.jde-swing{animation:jde-swing .9s steps(14,end) both;}
+/* au repos : petit courant d'air toutes les 10 secondes */
+@keyframes jde-brise{0%,88%,100%{transform:none}91%{transform:rotate(-1.2deg)}94%{transform:rotate(0.8deg)}97%{transform:rotate(-0.4deg)}}
+.jde-brise{animation:jde-brise 10s steps(40,end) 3s infinite;}
+/* neige pixel (décembre) */
+@keyframes jde-flocon{0%{transform:translate(0,-10px)}100%{transform:translate(24px,105vh)}}
+@media (prefers-reduced-motion:reduce){.jde-slam,.jde-secousse,.jde-swing,.jde-brise,.jde-flocon{animation:none}.jde-neige{display:none}}
 /* portrait : Succès et Boutique aux bords de la fiche, Jouer s'étire entre les deux */
 .accueil-aligne>:nth-child(2){flex:1 1 auto!important;min-width:0;}
 .accueil-btn-court .jde-btn:not(.jde-ico){font-size:17px!important;padding-left:12px!important;padding-right:12px!important;height:48px!important;}
@@ -11534,6 +11549,16 @@ if (!window.React || !window.ReactDOM) {
           ),
       );
     }
+    // Nœud de Noël de l'étiquette Divalife : pixel art (11 x 10), penché en diagonale
+    // nœuds de Noël en pixel art : p motif, c couleurs ; K contour, autres lettres = palette
+    var NOEUDS = {
+      A: { p: ["KK.......KK", "KRK.....KRK", "KRRK...KRRK", "KRrRKKKRrRK", "KRRRKCKRRRK", "KRRKKKKKRRK", "KKKKDKDKKKK", "...KDK.KDK.", "..KDK...KDK", "..KK.....KK"], c: { R: "#DC2626", r: "#F87171", C: "#EF4444", D: "#991B1B" } },
+      B: { p: ["KK.......KK", "KYK.....KYK", "KRYK...KYRK", "KRrYKKKYrRK", "KRRRKYKRRRK", "KRRYKKKYRRK", "KKKKDKDKKKK", "...KDK.KDK.", "..KDK...KDK", "..KK.....KK"], c: { R: "#DC2626", r: "#F87171", Y: "#FACC15", D: "#991B1B" } },
+      C: { p: [".KKK.....KKK.", "KGgGK...KGgGK", "KGGgGK.KGgGGK", ".KGGgGKGgGGK.", "..KGGKBKGGK..", "...KKBrBKK...", "....KBBBK....", ".....KKK....."], c: { G: "#15803D", g: "#4ADE80", B: "#DC2626", r: "#FCA5A5" } },
+      D: { p: ["KK.......KK", "KRK.....KRK", "KRRK...KRRK", "KRrRKKKRrRK", "KRRRKCKRRRK", "KRRKKKKKRRK", "KKKKKYKKKKK", "...KYyYK...", "..KYYyYYK..", "..KYYYYYK..", "..KKKDKKK..", "....KKK...."], c: { R: "#DC2626", r: "#F87171", C: "#EF4444", Y: "#FACC15", y: "#FEF08A", D: "#78350F" } },
+      E: { p: ["KK.......KK", "KRK.....KRK", "KRRK...KRRK", "KRrRKKKRrRK", "KRRRKCKRRRK", "KRRKKKKKRRK", "KKKKDKDKKKK", "...KDK.KDK.", "..KDK...KDK", "..KK.....KK"], c: { R: "#16A34A", r: "#86EFAC", C: "#DC2626", D: "#166534" } },
+    };
+    var NOEUD_CHOIX = (() => { try { return NOEUDS[new URLSearchParams(location.search).get("noeud")] ? new URLSearchParams(location.search).get("noeud") : "C"; } catch (e) { return "C"; } })();
     function Xi({ h: t = 34 }) {
       return ni
         ? a.default.createElement("img", {
@@ -14336,11 +14361,32 @@ if (!window.React || !window.ReactDOM) {
         // Grand écran : espace entre les colonnes et les boutons, égal à celui entre le cadre du titre et le classement
         [cEsp, setCEsp] = (0, a.useState)(0),
         cTit = (0, a.useRef)(null),
+        // Étiquette Divalife : animation d'arrivée une seule fois par session ; balancement quand on la touche
+        [slamVu] = (0, a.useState)(() => {
+          let v = !!window.__jdeSlam;
+          try {
+            ((v = v || sessionStorage.getItem("jde-slam") === "1"), sessionStorage.setItem("jde-slam", "1"));
+          } catch (e) {}
+          return ((window.__jdeSlam = 1), v);
+        }),
+        [etqBal, setEtqBal] = (0, a.useState)(0),
+        // décembre : étiquette de Noël (nœud rouge, papier crème) et neige ; le reste de l'année, étiquette kraft
+        noel = new Date().getMonth() === 11,
         // Succès · Commencer · Boutique sur une ligne si elle tient avec une marge de chaque côté (mesuré, par taille d'écran) :
         // 0 = ligne normale, 1 = ligne compacte, 2 = boutons empilés
         cLig = (0, a.useRef)(null),
         cLigK = (0, a.useRef)(""),
         [cLigKo, setCLigKo] = (0, a.useState)(0);
+      // « toc » au moment où l'étiquette se pose (première ouverture de l'accueil seulement)
+      (0, a.useEffect)(() => {
+        if (slamVu || (typeof matchMedia == "function" && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+        let t = setTimeout(() => {
+          try {
+            vt.toc();
+          } catch (e) {}
+        }, 1400);
+        return () => clearTimeout(t);
+      }, []);
       (0, a.useLayoutEffect)(() => {
         let k = window.innerWidth + "x" + window.innerHeight;
         if (cLigK.current !== k) {
@@ -14522,12 +14568,14 @@ if (!window.React || !window.ReactDOM) {
       let w = r && Ca.find((f) => f.id === r.heroId),
         B = Ca[cIdx],
         // Cadre « BPE Simulator » : sur grand écran, il monte dans la rangée du pseudo et des boutons du haut (haut aligné sur eux)
-        // Titre « BPE Simulator » sans cadre : lettres blanches contourées, en relief bleu puis noir (style arcade),
-        // étiquette Divalife dessous ; en portrait, sur deux lignes, et les héros passent légèrement devant
+        // Titre « BPE Simulator » sans cadre : lettres blanches contourées, en relief bleu puis noir (style arcade).
+        // Étiquette cadeau Divalife (comme sur l'icône du jeu) accrochée par une ficelle au E de « BPE » :
+        // elle arrive en diagonale, s'accroche puis se balance. Portrait : sur deux lignes ; grand écran : logo agrandi
         cTitreEl = () => {
-          let deuxL = !cTitLigne,
-            tB = Math.round(cTitre * (deuxL ? 2 : 1.25)),
-            tS = Math.round(cTitre * (deuxL ? 1.6 : 1.25)),
+          // deux lignes partout (téléphone en portrait, ordinateur), sauf téléphone en paysage peu haut
+          let deuxL = !cTitLigne || cVh / cZ >= 560,
+            tB = Math.round(cTitre * (!cTitLigne ? 2 : deuxL ? 1.5 : 1.25)),
+            tS = Math.round(cTitre * (!cTitLigne ? 1.6 : deuxL ? 1.2 : 1.25)),
             ombre = (t) => {
               let o = Math.max(2, Math.round(t / 20)),
                 r = Math.max(4, Math.round(t / 10));
@@ -14537,26 +14585,130 @@ if (!window.React || !window.ReactDOM) {
                 `${r}px ${r}px 0 #0E7490`, `${r + o}px ${r + o}px 0 ${W}`,
               ].join(",");
             },
-            mot = (txt, t) => a.default.createElement("span", { style: { fontSize: t, lineHeight: 1.05, textShadow: ombre(t), whiteSpace: "nowrap" } }, txt);
+            // étiquette : hauteur th ; trou à (dx, dy) du point d'accroche, corps de l'étiquette vers la droite
+            etiq = (th, dx, dy, ang = 0) => {
+              let tw = Math.round(th * 4.2),
+                n = Math.round(th * 0.5),
+                sw = Math.max(2, Math.round(th / 11)),
+                tx = dx - Math.round(n * 0.85),
+                ty = dy - th / 2,
+                b = Math.round(th * 0.42),
+                px = Math.max(2, Math.round(th / 9)),
+                x0 = Math.min(0, tx) - 6 - b,
+                y0 = Math.min(0, ty) - 6 - b,
+                x1 = tx + tw + 8,
+                y1 = Math.max(0, ty + th) + 8 + b + (ang ? Math.round(tw * Math.sin((ang * Math.PI) / 180)) : 0),
+                pts = (i) => `${i},${th / 2} ${n + i * 0.4},${i} ${tw - i},${i} ${tw - i},${th - i} ${n + i * 0.4},${th - i}`,
+                s = (t, p, k) => a.default.createElement(t, Object.assign({ key: k }, p)),
+                // clin d'œil : au 7e balancement, l'étiquette souhaite de bonnes fêtes (ou salue, hors décembre)
+                txt = etqBal >= 7 ? (noel ? "Joyeux Noël !" : "Coucou !") : "Divalife",
+                fs = Math.round(th * 0.54 * Math.min(1, 8 / txt.length)),
+                corde = `M0 0 Q ${Math.round(dx * 0.15)} ${Math.round(dy * 0.85)} ${dx} ${dy}`;
+              return a.default.createElement(
+                "svg",
+                {
+                  width: x1 - x0,
+                  height: y1 - y0,
+                  viewBox: `${x0} ${y0} ${x1 - x0} ${y1 - y0}`,
+                  style: { position: "absolute", left: x0, top: y0, overflow: "visible", shapeRendering: "crispEdges", textShadow: "none" },
+                  "aria-label": "Divalife",
+                  role: "img",
+                },
+                a.default.createElement(
+                  "g",
+                  { key: "g", transform: `rotate(${ang} ${dx} ${dy}) translate(${tx} ${ty})` },
+                  s("polygon", { points: pts(0), transform: "translate(3 3)", fill: W }, "o"),
+                  s("polygon", { points: pts(0), fill: noel ? "#FFF7E6" : "#E6C99A", stroke: W, strokeWidth: sw }, "f"),
+                  s("polygon", { points: pts(sw + 2), fill: "none", stroke: noel ? "#D6B98C" : "#B48A55", strokeWidth: 1.5, strokeDasharray: "3 2" }, "p"),
+                  s("circle", { cx: Math.round(n * 0.85), cy: th / 2, r: Math.max(3, th * 0.13), fill: noel ? "#FFF7E6" : "#E6C99A", stroke: "#B08A5A", strokeWidth: sw }, "t"),
+                  a.default.createElement("text", { key: "x", x: n + (tw - n) / 2, y: th / 2 + fs * 0.36, textAnchor: "middle", fontSize: fs, fontWeight: 700, fill: Zt.Divalife.c, style: { fontFamily: Yr } }, txt),
+                ),
+                // ficelle tressée : trait beige et petits tirets plus sombres
+                s("path", { d: corde, fill: "none", stroke: "#B08A5A", strokeWidth: sw + 1, strokeLinecap: "round" }, "c"),
+                s("path", { d: corde, fill: "none", stroke: "#7A5A32", strokeWidth: 1, strokeDasharray: "2 3" }, "c2"),
+                // accroche : nœud rouge en décembre (comme sur l'icône), sinon simple nœud de ficelle
+                noel
+                  ? a.default.createElement(
+                      "g",
+                      // nœud rouge en pixel art, en diagonale ; K contour, R rouge, r reflet, C centre, D ruban foncé
+                      { key: "nd", transform: `rotate(28) translate(${(-NOEUDS[NOEUD_CHOIX].p[0].length / 2) * px} ${-5 * px})` },
+                      ...NOEUDS[NOEUD_CHOIX].p.flatMap((l, y) =>
+                        [...l].map((c, x) =>
+                          c === "." ? null : s("rect", { x: x * px, y: y * px, width: px, height: px, fill: c === "K" ? W : NOEUDS[NOEUD_CHOIX].c[c] }, x + "-" + y),
+                        ),
+                      ).filter(Boolean),
+                    )
+                  : s("circle", { cx: 0, cy: 0, r: sw + 1.5, fill: "#B08A5A", stroke: W, strokeWidth: 1 }, "n"),
+              );
+            },
+            th = Math.max(22, Math.round(tB * (deuxL ? 0.6 : 0.55))),
+            // portrait : accrochée au bord droit du E, l'étiquette retombe en biais et s'appuie sur le r de « Simulator » ; une ligne : pend sous le E.
+            // Toucher l'étiquette la fait se balancer ; au repos, elle bouge un peu de temps en temps, comme dans un courant d'air
+            calque = (cls, k, enfant) => a.default.createElement("span", { key: k, className: cls, style: { position: "absolute", left: 0, top: 0, width: 0, height: 0 } }, enfant),
+            accroche = a.default.createElement(
+              "span",
+              {
+                className: slamVu ? "" : "jde-slam",
+                style: deuxL ? { position: "absolute", left: "103%", top: "24%", width: 0, height: 0, zIndex: 2 } : { position: "absolute", left: "88%", top: "86%", width: 0, height: 0, zIndex: 2 },
+              },
+              calque(
+                etqBal ? "jde-swing" : "",
+                "b" + etqBal,
+                calque(
+                  "jde-brise",
+                  "r",
+                  a.default.createElement(
+                    "span",
+                    {
+                      role: "button",
+                      tabIndex: -1,
+                      "aria-label": "Faire balancer l'étiquette Divalife",
+                      onClick: () => {
+                        setEtqBal((v) => v + 1);
+                        try {
+                          vt.toc();
+                        } catch (e) {}
+                      },
+                      style: { cursor: "pointer" },
+                    },
+                    deuxL ? etiq(th, Math.round(th * 0.25), Math.round(th * 1.0), 10) : etiq(th, Math.round(th * 0.7), Math.round(th * 1.3)),
+                  ),
+                ),
+              ),
+            ),
+            mot = (txt, t, extra) => a.default.createElement("span", { style: { position: "relative", fontSize: t, lineHeight: 1.05, textShadow: ombre(t), whiteSpace: "nowrap" } }, txt, extra);
           return a.default.createElement(
             "div",
-            { className: cPay ? "text-center" : "w-full text-center", ref: cTit, style: deuxL ? { marginBottom: -Math.round(cTitre * 0.4), position: "relative", zIndex: 0 } : undefined },
+            { className: cPay ? "text-center" : "w-full text-center", ref: cTit, style: !cTitLigne ? { marginBottom: -Math.round(cTitre * 0.4), position: "relative", zIndex: 0 } : undefined },
             a.default.createElement(
-              "div",
-              { className: "inline-flex items-center text-white", style: { flexDirection: "column", gap: Math.round(cTitre * (deuxL ? 0.3 : 0.2)), paddingRight: Math.round(cTitre * 0.2) } },
-              a.default.createElement(
-                "h1",
-                { className: "flex font-bold", style: { fontFamily: Lr, flexDirection: deuxL ? "column" : "row", alignItems: "center", columnGap: Math.round(cTitre * 0.4) } },
-                mot("BPE", tB),
-                deuxL ? mot("Simulator", tS) : mot("Simulator", tS),
-              ),
-              a.default.createElement(Xi, { h: Math.max(22, Math.round(cTitre * 0.55)) }),
+              "h1",
+              { className: (slamVu ? "" : "jde-secousse ") + "inline-flex font-bold text-white", style: { fontFamily: Lr, flexDirection: deuxL ? "column" : "row", alignItems: "center", columnGap: Math.round(cTitre * 0.4), paddingRight: Math.round(cTitre * 0.2) } },
+              mot("BPE", tB, accroche),
+              mot("Simulator", tS),
             ),
           );
         };
       return a.default.createElement(
         "div",
         { className: "h-full w-full overflow-y-auto", ref: cOut, style: { scrollbarGutter: "stable both-edges" } },
+        // Décembre : quelques flocons pixel tombent derrière l'accueil (comme sur l'icône du jeu)
+        noel &&
+          a.default.createElement(
+            "div",
+            { className: "jde-neige", "aria-hidden": "true", style: { position: "sticky", top: 0, height: 0, zIndex: -1, pointerEvents: "none" } },
+            a.default.createElement(
+              "div",
+              { style: { position: "absolute", left: 0, right: 0, top: 0, height: "100vh", overflow: "hidden" } },
+              ...Array.from({ length: 28 }, (_, i) => {
+                let t = 2 + (i % 3);
+                return a.default.createElement("span", {
+                  key: i,
+                  className: "jde-flocon",
+                  style: { position: "absolute", left: `${(i * 37 + 5) % 100}%`, top: 0, width: t, height: t, background: "#FFFFFF", opacity: 0.25 + (i % 4) * 0.12, animation: `jde-flocon ${10 + (i % 6) * 2}s steps(${80 + (i % 5) * 10},end) ${-((i * 1.7) % 20)}s infinite` },
+                });
+              }),
+            ),
+          ),
         o && a.default.createElement(Gi, { onClose: () => d(!1), detail: !0, bouton: "Fermer", discret: !0 }),
         !o && psOuvert && bienvenue && a.default.createElement(Bienvenue, { onNouveau: () => (setBienvenue(!1), setViaBienvenue(!0)) }),
         !o && psOuvert && !bienvenue && a.default.createElement(PsModal, { initial: psv, onSave: psSave, alerte: psAlerte, onRetour: viaBienvenue ? () => (setViaBienvenue(!1), setBienvenue(!0)) : psv && !psAlerte ? () => setPsOuvert(!1) : null }),
