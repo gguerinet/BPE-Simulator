@@ -14543,7 +14543,7 @@ if (!window.React || !window.ReactDOM) {
             { className: cPay ? "text-center" : "w-full text-center", ref: cTit, style: deuxL ? { marginBottom: -Math.round(cTitre * 0.4), position: "relative", zIndex: 0 } : undefined },
             a.default.createElement(
               "div",
-              { className: "inline-flex items-center text-white", style: { flexDirection: deuxL ? "column" : "row", gap: deuxL ? Math.round(cTitre * 0.3) : Math.round(cTitre * 0.5), paddingRight: Math.round(cTitre * 0.2) } },
+              { className: "inline-flex items-center text-white", style: { flexDirection: "column", gap: Math.round(cTitre * (deuxL ? 0.3 : 0.2)), paddingRight: Math.round(cTitre * 0.2) } },
               a.default.createElement(
                 "h1",
                 { className: "flex font-bold", style: { fontFamily: Lr, flexDirection: deuxL ? "column" : "row", alignItems: "center", columnGap: Math.round(cTitre * 0.4) } },
