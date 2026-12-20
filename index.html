@@ -5764,7 +5764,7 @@ if (!window.React || !window.ReactDOM) {
 .jde-brise{animation:jde-brise 10s steps(40,end) 3s infinite;}
 /* neige pixel (décembre) */
 @keyframes jde-flocon{0%{transform:translate(0,-10px)}100%{transform:translate(24px,105vh)}}
-html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}.jde-neige{overflow:hidden;width:100%;}.jde-neige>div{contain:paint;}
+html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
 @media (prefers-reduced-motion:reduce){.jde-slam,.jde-secousse,.jde-swing,.jde-brise,.jde-flocon{animation:none}.jde-neige{display:none}}
 /* portrait : Succès et Boutique aux bords de la fiche, Jouer s'étire entre les deux */
 .accueil-aligne>:nth-child(2){flex:1 1 auto!important;min-width:0;}
@@ -14691,7 +14691,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}.jde-neige{overflow:
         };
       return a.default.createElement(
         "div",
-        { className: "h-full w-full overflow-y-auto", ref: cOut, style: { scrollbarGutter: "stable both-edges" } },
+        { className: "h-full w-full overflow-y-auto", ref: cOut, style: { scrollbarGutter: "stable both-edges", overflowX: "hidden", overscrollBehaviorX: "none" } },
         // Décembre : quelques flocons pixel tombent derrière l'accueil (comme sur l'icône du jeu)
         noel &&
           a.default.createElement(
