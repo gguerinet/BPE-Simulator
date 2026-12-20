@@ -14658,8 +14658,8 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
             // ordinateur : logo aussi grand que la hauteur le permet, sans pousser les boutons hors de l'écran
             hL = cVh / cZ,
             fL = Math.min(1.85, hL < 480 ? 1.8 : hL < 660 ? 1.22 + Math.max(0, hL - 600) * 0.002 : 1.36 + (hL - 660) * 0.0105),
-            // téléphone en paysage : logo à la même taille à l'écran qu'en portrait (48 / 38 px)
-            payTel = cPay && hL < 480,
+            // téléphone en paysage : logo à la même taille à l'écran qu'en portrait (48 / 38 px), quelle que soit la hauteur (appli installée = plein écran)
+            payTel = cPay && cVh < 500,
             tB = Math.round(payTel ? 48 / cZ : cTitre * (!cTitLigne ? 2 : deuxL ? fL : 1.25)),
             tS = Math.round(payTel ? 38 / cZ : cTitre * (!cTitLigne ? 1.6 : deuxL ? fL * 0.8 : 1.25)),
             ombre = (t) => {
