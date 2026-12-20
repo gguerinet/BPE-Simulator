@@ -14549,7 +14549,7 @@ if (!window.React || !window.ReactDOM) {
             { className: cPay ? "text-center" : "w-full text-center", ref: cTit, style: deuxL ? { marginBottom: -Math.round(cTitre * 0.4), position: "relative", zIndex: 0 } : undefined },
             a.default.createElement(
               "div",
-              { className: "inline-flex items-center text-white", style: { position: "relative", flexDirection: "column", paddingRight: Math.round(cTitre * 0.2), paddingBottom: Math.round(Math.max(22, cTitre * 0.55) * 0.35) } },
+              { className: "inline-flex items-center text-white", style: { position: "relative", flexDirection: "column", paddingRight: Math.round(cTitre * 0.2) } },
               a.default.createElement(
                 "h1",
                 { className: "jde-secousse flex font-bold", style: { fontFamily: Lr, flexDirection: deuxL ? "column" : "row", alignItems: "center", columnGap: Math.round(cTitre * 0.4) } },
@@ -14559,8 +14559,8 @@ if (!window.React || !window.ReactDOM) {
               // étiquette Divalife : arrive en diagonale et s'écrase sur le titre à l'ouverture de l'accueil
               a.default.createElement(
                 "span",
-                // posée sur le bas du titre (centrée), sans prendre de hauteur
-                { "aria-hidden": "false", style: { position: "absolute", left: 0, right: 0, bottom: -Math.round(Math.max(22, cTitre * 0.55) * 0.35), display: "flex", justifyContent: "center", pointerEvents: "none", zIndex: 2 } },
+                // posée en plein milieu du titre, sans prendre de hauteur
+                { style: { position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none", zIndex: 2 } },
                 a.default.createElement("span", { className: "jde-slam", style: { display: "inline-flex", boxShadow: `3px 3px 0 ${W}` } }, a.default.createElement(Xi, { h: Math.max(22, Math.round(cTitre * 0.55)) })),
               ),
             ),
