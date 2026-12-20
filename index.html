@@ -2709,9 +2709,9 @@ if (!window.React || !window.ReactDOM) {
           role: "Ma\xEEtre Yoda",
           pitch: "Parle beaucoup, mais pas pour rien dire. Il trouve sa force dans les requ\xEAtes.",
           atout: "N\xE9gociateur",
-          atoutTxt: "Premi\xE8re mission b.workchoc offerte",
+          atoutTxt: "Missions b.workchoc 40\u00A0% plus longues, la premi\xE8re offerte",
           conseil:
-            "Il obtient sa premi\xE8re mission b.workchoc gratuitement\u00A0: de quoi acc\xE9l\xE9rer le planning sans toucher au budget du Comex.",
+            "Il obtient sa premi\xE8re mission b.workchoc gratuitement, et ses consultants b.workchoc apportent 7\u00A0% d'avancement en plus de tes clics au lieu de 5\u00A0%.",
           look: {
             skin: "#F0C2A0",
             skinS: "#D49E7C",
@@ -9539,7 +9539,8 @@ if (!window.React || !window.ReactDOM) {
             (e.bwSpent += c),
             (e.dirty = !0),
             vt.caisse(),
-            (e.boostReste = Jr),
+            // François (Négociateur) : son consultant apporte 7 % au lieu de 5 %
+            (e.boostReste = t.id === "francois" ? 7e3 : Jr),
             tn(),
             Mt("b.workchoc", "bw", "", 3e3, { ligne: !0, fx: [c ? { txt: "\u2212" + et(c) + " \u20AC", couleur: "#B91C1C" } : { txt: "mission offerte", couleur: "#15803D" }] }),
             d());
@@ -11207,7 +11208,7 @@ if (!window.React || !window.ReactDOM) {
                   " R\xE8gles",
                 ),
                 // Règles ouvertes depuis la pause : dans la fenêtre de pause
-                Q && a.default.createElement(Gi, { onClose: () => I(!1), bouton: "Fermer", detail: !0 }),
+                Q && a.default.createElement(Gi, { onClose: () => I(!1), bouton: "Retour", detail: !0, discret: !0 }),
                 a.default.createElement(
                   mt,
                   {
@@ -13721,7 +13722,8 @@ if (!window.React || !window.ReactDOM) {
         // boutons centrés comme le menu pause, icône avant le libellé
         bouton = (bg, txt, clic, ic) => h(mt, { bg, fg: W, onClick: clic, className: "flex items-center justify-center gap-2 px-3 py-2 text-lg" }, ic && ICO[ic](), txt),
         // Fermer : petit lien discret en bas, souligné, sans encadré
-        lienFermer = () => h("button", { type: "button", onClick: fermer, className: "jde-fermer mx-auto mt-1 px-3 py-1 text-[15px] underline", style: { fontFamily: Yr, color: W } }, "Fermer"),
+        lien = (txt, clic) => h("button", { type: "button", onClick: clic, className: "jde-fermer mx-auto mt-1 px-3 py-1 text-[15px] underline", style: { fontFamily: Yr, color: W } }, txt),
+        lienFermer = () => lien("Fermer", fermer),
         petite = (titre, corps, actions, onFond) =>
           h(
             "div",
@@ -13807,8 +13809,7 @@ if (!window.React || !window.ReactDOM) {
                   h(
                     "div",
                     { key: "b", className: "mt-3 flex flex-col gap-2.5" },
-                    bouton("#BAE6FD", "\u25C2 Profil", () => setCredits(!1)),
-                    lienFermer(),
+                    lien("Retour", () => setCredits(!1)),
                   ),
                 ]
               : [
@@ -13837,16 +13838,7 @@ if (!window.React || !window.ReactDOM) {
           petite(
             "Ton code joueur",
             boiteCode("Pour jouer sur un autre appareil avec le m\xEAme pseudo\u00A0: choisis \xAB\u00A0J'ai d\xE9j\xE0 jou\xE9\u00A0\xBB et colle ce code. Garde-le pour toi.", !0),
-            h(
-              "button",
-              {
-                type: "button",
-                onClick: () => setVoirCode(!1),
-                className: "jde-btn border-[3px] px-4 py-1.5 text-[15px] font-semibold leading-tight",
-                style: { background: "#22C55E", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr },
-              },
-              "Fermer",
-            ),
+            lien("Retour", () => setVoirCode(!1)),
             () => setVoirCode(!1),
           ),
         inst &&
@@ -13857,16 +13849,7 @@ if (!window.React || !window.ReactDOM) {
               { className: "mt-3 border-[3px] bg-white text-left text-[13px]", style: { borderColor: W, fontFamily: Yr, lineHeight: 1.45, padding: "10px 12px" }, role: "note" },
               aideInstall(h),
             ),
-            h(
-              "button",
-              {
-                type: "button",
-                onClick: () => setInst(!1),
-                className: "jde-btn border-[3px] px-4 py-1.5 text-[15px] font-semibold leading-tight",
-                style: { background: "#22C55E", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr },
-              },
-              "Fermer",
-            ),
+            lien("Retour", () => setInst(!1)),
             () => setInst(!1),
           ),
         dc &&
