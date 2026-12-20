@@ -11550,7 +11550,15 @@ if (!window.React || !window.ReactDOM) {
       );
     }
     // Nœud de Noël de l'étiquette Divalife : pixel art (11 x 10), penché en diagonale
-    var NOEUD = ["KK.......KK", "KRK.....KRK", "KRRK...KRRK", "KRrRKKKRrRK", "KRRRKCKRRRK", "KRRKKKKKRRK", "KKKKDKDKKKK", "...KDK.KDK.", "..KDK...KDK", "..KK.....KK"];
+    // nœuds de Noël en pixel art : p motif, c couleurs ; K contour, autres lettres = palette
+    var NOEUDS = {
+      A: { p: ["KK.......KK", "KRK.....KRK", "KRRK...KRRK", "KRrRKKKRrRK", "KRRRKCKRRRK", "KRRKKKKKRRK", "KKKKDKDKKKK", "...KDK.KDK.", "..KDK...KDK", "..KK.....KK"], c: { R: "#DC2626", r: "#F87171", C: "#EF4444", D: "#991B1B" } },
+      B: { p: ["KK.......KK", "KYK.....KYK", "KRYK...KYRK", "KRrYKKKYrRK", "KRRRKYKRRRK", "KRRYKKKYRRK", "KKKKDKDKKKK", "...KDK.KDK.", "..KDK...KDK", "..KK.....KK"], c: { R: "#DC2626", r: "#F87171", Y: "#FACC15", D: "#991B1B" } },
+      C: { p: [".KKK.....KKK.", "KGgGK...KGgGK", "KGGgGK.KGgGGK", ".KGGgGKGgGGK.", "..KGGKBKGGK..", "...KKBrBKK...", "....KBBBK....", ".....KKK....."], c: { G: "#15803D", g: "#4ADE80", B: "#DC2626", r: "#FCA5A5" } },
+      D: { p: ["KK.......KK", "KRK.....KRK", "KRRK...KRRK", "KRrRKKKRrRK", "KRRRKCKRRRK", "KRRKKKKKRRK", "KKKKKYKKKKK", "...KYyYK...", "..KYYyYYK..", "..KYYYYYK..", "..KKKDKKK..", "....KKK...."], c: { R: "#DC2626", r: "#F87171", C: "#EF4444", Y: "#FACC15", y: "#FEF08A", D: "#78350F" } },
+      E: { p: ["KK.......KK", "KRK.....KRK", "KRRK...KRRK", "KRrRKKKRrRK", "KRRRKCKRRRK", "KRRKKKKKRRK", "KKKKDKDKKKK", "...KDK.KDK.", "..KDK...KDK", "..KK.....KK"], c: { R: "#16A34A", r: "#86EFAC", C: "#DC2626", D: "#166534" } },
+    };
+    var NOEUD_CHOIX = (() => { try { return NOEUDS[new URLSearchParams(location.search).get("noeud")] ? new URLSearchParams(location.search).get("noeud") : "C"; } catch (e) { return "C"; } })();
     function Xi({ h: t = 34 }) {
       return ni
         ? a.default.createElement("img", {
@@ -14623,10 +14631,10 @@ if (!window.React || !window.ReactDOM) {
                   ? a.default.createElement(
                       "g",
                       // nœud rouge en pixel art, en diagonale ; K contour, R rouge, r reflet, C centre, D ruban foncé
-                      { key: "nd", transform: `rotate(28) translate(${-5.5 * px} ${-5 * px})` },
-                      ...NOEUD.flatMap((l, y) =>
+                      { key: "nd", transform: `rotate(28) translate(${(-NOEUDS[NOEUD_CHOIX].p[0].length / 2) * px} ${-5 * px})` },
+                      ...NOEUDS[NOEUD_CHOIX].p.flatMap((l, y) =>
                         [...l].map((c, x) =>
-                          c === "." ? null : s("rect", { x: x * px, y: y * px, width: px, height: px, fill: { K: W, R: "#DC2626", r: "#F87171", C: "#EF4444", D: "#991B1B" }[c] }, x + "-" + y),
+                          c === "." ? null : s("rect", { x: x * px, y: y * px, width: px, height: px, fill: c === "K" ? W : NOEUDS[NOEUD_CHOIX].c[c] }, x + "-" + y),
                         ),
                       ).filter(Boolean),
                     )
