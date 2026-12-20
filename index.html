@@ -13848,16 +13848,7 @@ if (!window.React || !window.ReactDOM) {
               { className: "mt-3 border-[3px] bg-white text-left text-[13px]", style: { borderColor: W, fontFamily: Yr, lineHeight: 1.45, padding: "10px 12px" }, role: "note" },
               aideInstall(h),
             ),
-            h(
-              "button",
-              {
-                type: "button",
-                onClick: () => setInst(!1),
-                className: "jde-btn border-[3px] px-4 py-1.5 text-[15px] font-semibold leading-tight",
-                style: { background: "#22C55E", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr },
-              },
-              "Fermer",
-            ),
+            lien("Retour", () => setInst(!1)),
             () => setInst(!1),
           ),
         dc &&
