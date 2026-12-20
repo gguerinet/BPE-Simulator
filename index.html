@@ -11824,7 +11824,7 @@ if (!window.React || !window.ReactDOM) {
           ),
       );
     }
-    function Gi({ onClose: t, bouton: r = "Commencer", detail: i = !1 }) {
+    function Gi({ onClose: t, bouton: r = "Commencer", detail: i = !1, discret: ds = !1 }) {
       // Échap ferme les règles (sans mettre la partie en pause ou la reprendre derrière)
       (0, a.useEffect)(() => {
         let k = (e) => (e.key === "Escape" || e.key === "Esc") && (e.preventDefault(), e.stopPropagation(), t());
@@ -11947,7 +11947,9 @@ if (!window.React || !window.ReactDOM) {
               className: "flex shrink-0 justify-center border-t-4 bg-[#FBF3DC] px-3 py-2.5",
               style: { borderColor: W },
             },
-            a.default.createElement(
+            ds
+              ? a.default.createElement("button", { type: "button", onClick: t, className: "jde-fermer px-3 py-1 text-[15px] underline", style: { fontFamily: Yr, color: W } }, r)
+              : a.default.createElement(
               mt,
               // relecture des règles : même bouton vert « Fermer » que la fenêtre Paramètres
               r === "Fermer"
@@ -13716,16 +13718,10 @@ if (!window.React || !window.ReactDOM) {
           credits: () => ico("M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"),
           deco: () => ico("M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", "M16 17l5-5-5-5", "M21 12H9"),
         },
-        // liste : icône dans une case fixe à gauche, libellés alignés ; Fermer reste centré
-        bouton = (bg, txt, clic, ic) =>
-          ic
-            ? h(
-                mt,
-                { bg, fg: W, onClick: clic, className: "flex items-center justify-start gap-3 py-1.5 pl-1.5 pr-3 text-left text-lg" },
-                h("span", { className: "flex shrink-0 items-center justify-center border-2", style: { width: 28, height: 28, borderColor: W, background: "rgba(255,255,255,.6)" } }, ICO[ic]()),
-                txt,
-              )
-            : h(mt, { bg, fg: W, onClick: clic, className: "flex items-center justify-center gap-2 px-3 py-2 text-lg" }, txt),
+        // boutons centrés comme le menu pause, icône avant le libellé
+        bouton = (bg, txt, clic, ic) => h(mt, { bg, fg: W, onClick: clic, className: "flex items-center justify-center gap-2 px-3 py-2 text-lg" }, ic && ICO[ic](), txt),
+        // Fermer : petit lien discret en bas, souligné, sans encadré
+        lienFermer = () => h("button", { type: "button", onClick: fermer, className: "jde-fermer mx-auto mt-1 px-3 py-1 text-[15px] underline", style: { fontFamily: Yr, color: W } }, "Fermer"),
         petite = (titre, corps, actions, onFond) =>
           h(
             "div",
@@ -13812,7 +13808,7 @@ if (!window.React || !window.ReactDOM) {
                     "div",
                     { key: "b", className: "mt-3 flex flex-col gap-2.5" },
                     bouton("#BAE6FD", "\u25C2 Profil", () => setCredits(!1)),
-                    bouton("#22C55E", "Fermer", fermer),
+                    lienFermer(),
                   ),
                 ]
               : [
@@ -13830,9 +13826,9 @@ if (!window.React || !window.ReactDOM) {
                     !estInstalle() && bouton("#C4B5FD", "Installer le jeu", installer, "installer"),
                     enLigne && bouton("#BAE6FD", "Voir mon code joueur", () => setVoirCode(!0), "code"),
                     bouton("#FDE68A", "Se renommer", ren, "renommer"),
-                    bouton("#99F6E4", "Cr\xE9dits", () => setCredits(!0), "credits"),
+                    bouton("#A7F3D0", "Cr\xE9dits", () => setCredits(!0), "credits"),
                     enLigne && ps && bouton("#FDA4AF", "Se d\xE9connecter", () => setDc("conf"), "deco"),
-                    bouton("#22C55E", "Fermer", fermer),
+                    lienFermer(),
                   ),
                 ]),
           ),
@@ -14548,7 +14544,7 @@ if (!window.React || !window.ReactDOM) {
       return a.default.createElement(
         "div",
         { className: "h-full w-full overflow-y-auto", ref: cOut, style: { scrollbarGutter: "stable both-edges" } },
-        o && a.default.createElement(Gi, { onClose: () => d(!1), detail: !0, bouton: "Fermer" }),
+        o && a.default.createElement(Gi, { onClose: () => d(!1), detail: !0, bouton: "Fermer", discret: !0 }),
         !o && psOuvert && bienvenue && a.default.createElement(Bienvenue, { onNouveau: () => (setBienvenue(!1), setViaBienvenue(!0)) }),
         !o && psOuvert && !bienvenue && a.default.createElement(PsModal, { initial: psv, onSave: psSave, alerte: psAlerte, onRetour: viaBienvenue ? () => (setViaBienvenue(!1), setBienvenue(!0)) : psv && !psAlerte ? () => setPsOuvert(!1) : null }),
         psInfo &&
