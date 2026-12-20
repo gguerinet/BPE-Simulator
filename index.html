@@ -5750,6 +5750,8 @@ if (!window.React || !window.ReactDOM) {
 /* boutons à libellé sur une seule ligne (Commencer le projet, Partager mon score) : même correction */
 .jde-root .jde-btn.whitespace-nowrap,.jde-pop .jde-btn.whitespace-nowrap{text-wrap-mode:nowrap;}
 .accueil-ligne>*{flex-shrink:0;}
+/* portrait : Succès et Boutique aux bords de la fiche, Jouer s'étire entre les deux */
+.accueil-aligne>:nth-child(2){flex:1 1 auto!important;min-width:0;}
 .accueil-btn-court .jde-btn:not(.jde-ico){font-size:17px!important;padding-left:12px!important;padding-right:12px!important;height:48px!important;}
 .jde-root .accueil-ligne .jde-btn{text-wrap-mode:nowrap;}
 /* Fiche du héros : coupure de lignes ordinaire. Safari (iPhone) raccourcit fortement les lignes avec « pretty »,
@@ -12541,7 +12543,7 @@ if (!window.React || !window.ReactDOM) {
         let g = lbSelR.current;
         if (!g) return;
         let maj = () => {
-          let u = Math.min(1, g.clientWidth / 286);
+          let u = Math.min(1, g.clientWidth / 294);
           setLbU((v) => (Math.abs(v - u) > 0.01 ? u : v));
         };
         maj();
@@ -12756,7 +12758,7 @@ if (!window.React || !window.ReactDOM) {
         hId &&
           a.default.createElement(
             "div",
-            { ref: lbSelR, className: "flex items-center overflow-hidden py-2.5", role: "group", "aria-label": "Choisir le classement", style: { borderBottom: "2px solid #1d3550", gap: 8 * lbU, paddingLeft: 8 * lbU, paddingRight: 8 * lbU } },
+            { ref: lbSelR, className: "flex items-center justify-between overflow-hidden py-2.5", role: "group", "aria-label": "Choisir le classement", style: { borderBottom: "2px solid #1d3550", gap: 8 * lbU, paddingLeft: 12 * lbU, paddingRight: 12 * lbU } },
             ["tous", ...Ca.map((f) => f.id)].map((k) => {
               let act = sel === k,
                 hf = k === "tous" ? null : Ca.find((f) => f.id === k);
@@ -14523,12 +14525,13 @@ if (!window.React || !window.ReactDOM) {
         cTitreEl = () =>
           a.default.createElement(
             "div",
-            { className: "text-center", ref: cTit },
+            { className: cPay ? "text-center" : "w-full text-center", ref: cTit },
             a.default.createElement(
               "div",
               {
                 className:
-                  "inline-flex items-center gap-3 border-4 bg-[#0E7490] px-3 py-1 text-white sm:px-5",
+                  // portrait : le cadre prend toute la largeur de la colonne (bords alignés sur la fiche et les boutons du haut)
+                  (cPay ? "inline-flex" : "flex w-full justify-center") + " items-center gap-3 border-4 bg-[#0E7490] px-3 py-1 text-white sm:px-5",
                 style: { borderColor: W, boxShadow: `5px 5px 0 ${W}`, paddingLeft: Math.round(cTitre * 0.4), paddingRight: Math.round(cTitre * 0.4) },
               },
               a.default.createElement(
@@ -14913,7 +14916,7 @@ if (!window.React || !window.ReactDOM) {
               BTN = cLigne
                 ? a.default.createElement(
                     "div",
-                    { ref: cLig, className: "accueil-ligne flex w-full items-center justify-center gap-2.5 sm:gap-3" + (cCompact ? " accueil-btn-court" : "") },
+                    { ref: cLig, className: "accueil-ligne flex w-full items-center gap-2.5 sm:gap-3" + (cPay ? " justify-center" : " accueil-aligne justify-between") + (cCompact ? " accueil-btn-court" : "") },
                     a.default.createElement(SucBtn, { hauteur: cCompact ? 48 : cJouH, icone: !0 }),
                     ((mil) =>
                       mil.length > 1
