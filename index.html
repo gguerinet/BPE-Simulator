@@ -12531,9 +12531,25 @@ if (!window.React || !window.ReactDOM) {
         [place, setPlace] = (0, a.useState)({}),
         // Mode « plein » (accueil en deux colonnes) : hauteur réservée pour 3 lignes + ta place, constante d'un héros à l'autre
         lbZone = (0, a.useRef)(null),
+        // sélecteur « Tous » + têtes : tout est réduit d'un même facteur pour tenir dans la largeur du classement (286 px au naturel)
+        lbSelR = (0, a.useRef)(null),
+        [lbU, setLbU] = (0, a.useState)(1),
         // Jusqu'aux 50 premiers scores, dans une liste qui défile
         lbNb = 50,
         cles = ["tous", ...Ca.map((f) => f.id)];
+      (0, a.useLayoutEffect)(() => {
+        let g = lbSelR.current;
+        if (!g) return;
+        let maj = () => {
+          let u = Math.min(1, g.clientWidth / 286);
+          setLbU((v) => (Math.abs(v - u) > 0.01 ? u : v));
+        };
+        maj();
+        if (typeof ResizeObserver == "function") {
+          let ro = new ResizeObserver(maj);
+          return ro.observe(g), () => ro.disconnect();
+        }
+      });
       (0, a.useEffect)(() => {
         let g = !1,
           M = null,
@@ -12740,7 +12756,7 @@ if (!window.React || !window.ReactDOM) {
         hId &&
           a.default.createElement(
             "div",
-            { className: "flex items-center gap-2 overflow-x-auto px-2 py-2.5", role: "group", "aria-label": "Choisir le classement", style: { borderBottom: "2px solid #1d3550" } },
+            { ref: lbSelR, className: "flex items-center overflow-hidden py-2.5", role: "group", "aria-label": "Choisir le classement", style: { borderBottom: "2px solid #1d3550", gap: 8 * lbU, paddingLeft: 8 * lbU, paddingRight: 8 * lbU } },
             ["tous", ...Ca.map((f) => f.id)].map((k) => {
               let act = sel === k,
                 hf = k === "tous" ? null : Ca.find((f) => f.id === k);
@@ -12755,10 +12771,10 @@ if (!window.React || !window.ReactDOM) {
                   title: hf ? hf.nom : "Tous les h\xE9ros",
                   className: "jde-btn flex shrink-0 items-center justify-center border-[3px] font-bold",
                   style: {
-                    height: 44,
-                    minWidth: 44,
-                    padding: hf ? 0 : "0 12px",
-                    fontSize: 13,
+                    height: 44 * lbU,
+                    minWidth: 44 * lbU,
+                    padding: hf ? 0 : `0 ${12 * lbU}px`,
+                    fontSize: 13 * lbU,
                     borderColor: W,
                     background: act ? "#FACC15" : "#334155",
                     color: act ? W : "#CBD5E1",
@@ -12771,8 +12787,8 @@ if (!window.React || !window.ReactDOM) {
                 hf
                   ? a.default.createElement(
                       "span",
-                      { className: "flex items-center justify-center overflow-hidden bg-[#FFE8D2]", "aria-hidden": "true", style: { width: 36, height: 36 } },
-                      a.default.createElement(ta, { look: hf.look, pose: { kind: "stand", mood: "neutral" }, crop: [3, 1, 20, 20], scale: 2 }),
+                      { className: "flex items-center justify-center overflow-hidden bg-[#FFE8D2]", "aria-hidden": "true", style: { width: 36 * lbU, height: 36 * lbU } },
+                      a.default.createElement("span", { style: { transform: `scale(${lbU})`, flex: "none", display: "flex" } }, a.default.createElement(ta, { look: hf.look, pose: { kind: "stand", mood: "neutral" }, crop: [3, 1, 20, 20], scale: 2 })),
                     )
                   : "Tous",
               );
@@ -14457,7 +14473,7 @@ if (!window.React || !window.ReactDOM) {
         cTresEtroit = cVw / cZ < 340,
         cTitBtn = cTresEtroit ? 16 : cCompact || cEtroit ? 20 : 24,
         cLarg = cPay && !cDeux ? "80%" : "100%",
-        cMarge = 8,
+        cMarge = cPay ? 8 : 0,
         // portrait : héros du carrousel en retrait des bords de la fiche
         cMargeC = cPay ? 8 : 36,
         // titre dans la barre du haut : deux colonnes, ou téléphone en paysage (gagne une ligne de hauteur)
