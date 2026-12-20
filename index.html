@@ -5764,6 +5764,7 @@ if (!window.React || !window.ReactDOM) {
 @keyframes jde-brise{0%,88%,100%{transform:none}91%{transform:rotate(-1.2deg)}94%{transform:rotate(0.8deg)}97%{transform:rotate(-0.4deg)}}
 .jde-brise{animation:jde-brise 10s steps(40,end) 3s infinite;}
 /* neige pixel (décembre) */
+.jde-charge{display:flex;gap:4px}.jde-charge i{display:block;width:8px;height:8px;background:#1B1B2F;opacity:.2;animation:jde-charge .9s steps(1) infinite}.jde-charge i:nth-child(2){animation-delay:.3s}.jde-charge i:nth-child(3){animation-delay:.6s}@keyframes jde-charge{0%{opacity:1}33%,100%{opacity:.2}}@media (prefers-reduced-motion:reduce){.jde-charge i{animation:none;opacity:.5}}
 @keyframes jde-flocon{0%{transform:translate(0,-10px)}100%{transform:translate(24px,105vh)}}
 html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
 @media (prefers-reduced-motion:reduce){.jde-slam,.jde-secousse,.jde-swing,.jde-brise,.jde-flocon{animation:none}.jde-neige{display:none}}
@@ -13387,13 +13388,53 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
         suite();
       } catch (e) {}
     }, 2500);
+    var decoApPret = (id, so) => decoApCache.get(id + "|" + (so || "") + "|" + new Date().getMonth()) || null,
+      decoApFile = [],
+      decoApTourne = !1,
+      decoApDemande = (id, so, cb) => {
+        decoApFile.push([id, so, cb]);
+        if (decoApTourne) return;
+        decoApTourne = !0;
+        let tour = () => {
+          let t0 = performance.now();
+          while (decoApFile.length && performance.now() - t0 < 12) {
+            let [i, s, f] = decoApFile.shift(),
+              r = null;
+            try {
+              r = decoApercuImg(i, s);
+            } catch (e) {}
+            r && f(r);
+          }
+          decoApFile.length ? setTimeout(tour, 0) : (decoApTourne = !1);
+        };
+        // on laisse d'abord la fenêtre s'afficher, puis on dessine les vignettes petit à petit
+        requestAnimationFrame(() => setTimeout(tour, 0));
+      };
     function DecoApercu({ id, zoom: z = 3, slot: so }) {
       let ref = (0, a.useRef)(null),
-        img = (0, a.useMemo)(() => decoApercuImg(id, so), [id, so]);
+        [img, setImg] = (0, a.useState)(() => decoApPret(id, so));
+      (0, a.useEffect)(() => {
+        let v = decoApPret(id, so);
+        if (v) return void setImg(v);
+        setImg(null);
+        let fin = !1;
+        decoApDemande(id, so, (r) => fin || setImg(r));
+        return () => {
+          fin = !0;
+        };
+      }, [id, so]);
       (0, a.useEffect)(() => {
         let c = ref.current;
-        c && c.getContext("2d").putImageData(new ImageData(img.d, img.w, img.h), 0, 0);
+        c && img && c.getContext("2d").putImageData(new ImageData(img.d, img.w, img.h), 0, 0);
       }, [img]);
+      if (!img)
+        return a.default.createElement(
+          "span",
+          { className: "jde-charge", role: "img", "aria-label": "Chargement" },
+          a.default.createElement("i", null),
+          a.default.createElement("i", null),
+          a.default.createElement("i", null),
+        );
       return a.default.createElement("canvas", { ref, width: img.w, height: img.h, "aria-hidden": "true", style: { width: img.w * Math.min(z, 68 / img.h, 130 / img.w), height: img.h * Math.min(z, 68 / img.h, 130 / img.w), imageRendering: "pixelated" } });
     }
     // Boutique : aperçu du bureau entier (sans personnage), avec tous les objets posés par le joueur
