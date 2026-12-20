@@ -5750,6 +5750,12 @@ if (!window.React || !window.ReactDOM) {
 /* boutons à libellé sur une seule ligne (Commencer le projet, Partager mon score) : même correction */
 .jde-root .jde-btn.whitespace-nowrap,.jde-pop .jde-btn.whitespace-nowrap{text-wrap-mode:nowrap;}
 .accueil-ligne>*{flex-shrink:0;}
+/* Accueil : l'étiquette Divalife arrive en diagonale et s'écrase sur « BPE Simulator », qui encaisse le choc */
+@keyframes jde-slam{0%{transform:translate(160px,-120px) rotate(-30deg) scale(2.4);opacity:0}15%{opacity:1}55%{transform:translate(0,0) rotate(-10deg) scale(1.2)}68%{transform:rotate(-4deg) scale(1.3,.75)}82%{transform:rotate(3deg) scale(.92,1.08)}100%{transform:none}}
+@keyframes jde-secousse{0%,52%,100%{transform:none}58%{transform:translate(-4px,3px)}66%{transform:translate(3px,-2px)}74%{transform:translate(-2px,1px)}82%{transform:translate(1px,0)}}
+.jde-slam{animation:jde-slam .75s steps(12,end) .35s both;transform-origin:center;}
+.jde-secousse{animation:jde-secousse .75s steps(12,end) .35s both;}
+@media (prefers-reduced-motion:reduce){.jde-slam,.jde-secousse{animation:none}}
 /* portrait : Succès et Boutique aux bords de la fiche, Jouer s'étire entre les deux */
 .accueil-aligne>:nth-child(2){flex:1 1 auto!important;min-width:0;}
 .accueil-btn-court .jde-btn:not(.jde-ico){font-size:17px!important;padding-left:12px!important;padding-right:12px!important;height:48px!important;}
@@ -14546,11 +14552,12 @@ if (!window.React || !window.ReactDOM) {
               { className: "inline-flex items-center text-white", style: { flexDirection: "column", gap: Math.round(cTitre * (deuxL ? 0.3 : 0.2)), paddingRight: Math.round(cTitre * 0.2) } },
               a.default.createElement(
                 "h1",
-                { className: "flex font-bold", style: { fontFamily: Lr, flexDirection: deuxL ? "column" : "row", alignItems: "center", columnGap: Math.round(cTitre * 0.4) } },
+                { className: "jde-secousse flex font-bold", style: { fontFamily: Lr, flexDirection: deuxL ? "column" : "row", alignItems: "center", columnGap: Math.round(cTitre * 0.4) } },
                 mot("BPE", tB),
                 deuxL ? mot("Simulator", tS) : mot("Simulator", tS),
               ),
-              a.default.createElement(Xi, { h: Math.max(22, Math.round(cTitre * 0.55)) }),
+              // étiquette Divalife : arrive en diagonale et s'écrase sur le titre à l'ouverture de l'accueil
+              a.default.createElement("span", { className: "jde-slam", style: { display: "inline-flex" } }, a.default.createElement(Xi, { h: Math.max(22, Math.round(cTitre * 0.55)) })),
             ),
           );
         };
