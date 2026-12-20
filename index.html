@@ -5716,6 +5716,8 @@ if (!window.React || !window.ReactDOM) {
   .jde-2col>*{grid-column:1;}
   .jde-2col>.jde-droite{grid-column:2;grid-row:1 / -1;margin-top:0!important;}
   .jde-2col>.jde-droite>:first-child{margin-top:0!important;}
+  /* rien à mettre à droite (Paramètres, Profil sans le code) : une seule colonne */
+  .jde-pause.jde-param:not(:has(>.jde-droite)){grid-template-columns:minmax(0,1fr);max-width:calc(30rem / var(--cz,1))!important;}
 }
 /* Téléphone couché dans Safari (barres d'onglets affichées, ~310 px utiles) : Pause et Paramètres encore plus serrés */
 @media (orientation: landscape) and (max-height: 360px){
@@ -13745,10 +13747,11 @@ if (!window.React || !window.ReactDOM) {
               { className: "mt-3 flex flex-col gap-2.5" },
               h(mt, { bg: "#FDE68A", fg: W, onClick: ren, className: "flex items-center justify-center gap-2 px-3 py-2 text-lg" }, "Renommer"),
               enLigne &&
+                !voirCode &&
                 h(
                   mt,
-                  { bg: "#BAE6FD", fg: W, onClick: () => setVoirCode((x) => !x), className: "flex items-center justify-center gap-2 px-3 py-2 text-lg", "aria-expanded": voirCode },
-                  voirCode ? "Masquer mon code joueur" : "Voir mon code joueur",
+                  { bg: "#BAE6FD", fg: W, onClick: () => setVoirCode(!0), className: "flex items-center justify-center gap-2 px-3 py-2 text-lg" },
+                  "Voir mon code joueur",
                 ),
               enLigne &&
                 ps &&
@@ -13906,7 +13909,7 @@ if (!window.React || !window.ReactDOM) {
     }
     // Bouton « Paramètres » (engrenage) de l'écran d'accueil : réglages du son
     var sonAvantCoupe = null;
-    // Paramètres : code joueur à recopier sur un autre appareil, ou code d'un autre appareil à saisir ici
+    // Bienvenue (« J'ai déjà joué ») : code d'un autre appareil à saisir ici
     function CodeJoueur({ saisieSeule: ss }) {
       let h = a.default.createElement,
         [code] = (0, a.useState)(jid),
@@ -13940,7 +13943,7 @@ if (!window.React || !window.ReactDOM) {
           "p",
           { className: "text-[12.5px] leading-snug text-[#334155]", style: { fontFamily: Yr } },
           ss
-            ? "Colle le code joueur affich\xE9 dans les Param\xE8tres de ton autre appareil\u00A0: tu r\xE9cup\xE8res ton compte."
+            ? "Colle le code joueur affich\xE9 dans le Profil de ton autre appareil\u00A0: tu r\xE9cup\xE8res ton compte."
             : "Pour jouer sur un autre appareil avec le m\xEAme pseudo\u00A0: copie ce code. Sur l'autre appareil, choisis \xAB\u00A0J'ai d\xE9j\xE0 jou\xE9\u00A0\xBB au premier lancement, ou colle-le dans ses Param\xE8tres. Garde-le pour toi.",
         ),
         !ss &&
@@ -14104,7 +14107,7 @@ if (!window.React || !window.ReactDOM) {
                       h("p", { key: k, className: "m-0" }, h("b", { className: "block" }, t2), x),
                     ),
                   )
-                : [h(SonCurseurs, { key: "s", vols, onSet: regler, toucheM: !0 }), sbOk() && h("div", { key: "c", className: "jde-droite" }, h(CodeJoueur, {}))],
+                : h(SonCurseurs, { vols, onSet: regler, toucheM: !0 }),
               h(
                 "div",
                 { className: "mt-3 flex flex-col gap-2.5" },
