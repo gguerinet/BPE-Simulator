@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BPE Simulator</title><link rel="manifest" href="manifest.webmanifest?v=4"><link rel="apple-touch-icon" sizes="180x180" href="bpe-icone-180.png"><link rel="icon" type="image/png" sizes="192x192" href="bpe-icone-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BPE Simulator"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#163a56"><script>/* appli iPhone installée : marquée pour descendre le jeu sous la barre d'état et y poser une bande bleue. La page ne défile jamais : tout ce qui est « fixed » y passe en « absolute » (même place), car dès qu'un élément fixe touche le haut, iOS peint la barre d'état de sa couleur (bleu foncé, crème). On garde ainsi partout le rendu du lancement (bande bleue, bord adouci) */navigator.standalone===true&&document.documentElement.classList.add("jde-iosapp")</script><style>html.jde-iosapp .jde-root{padding-top:calc(env(safe-area-inset-top,0px) + 16px)!important}html.jde-iosapp{--jde-sat:env(safe-area-inset-top,0px)}html.jde-iosapp body::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#163a56;z-index:2147483000;pointer-events:none}html.jde-iosapp .fixed,html.jde-iosapp [aria-label="Première fois"]{position:absolute!important}html.jde-iosapp .relative.h-full.w-full.overflow-hidden.select-none>.fixed.inset-0{top:-16px!important}html.jde-iosapp .relative.h-full.w-full.overflow-hidden.select-none>.fixed:not(.inset-0),html.jde-iosapp .relative.h-full.w-full.overflow-hidden.select-none>[aria-label="Première fois"]{translate:0 calc(-16px - env(safe-area-inset-top,0px))}html.jde-iosapp .jde-root .touch-none.overflow-hidden .fixed.inset-0{top:-16px!important}/* Paramètres, Crédits, Succès, Boutique et Règles : même taille partout (602 px de haut et 640 px de large au plus, agrandis comme l'accueil sur grand écran) ; téléphone couché exclu (deux colonnes) */@media not all and (orientation:landscape) and (max-height:520px){[style*="zoom"] [aria-label="Succès"]>.jde-pop,[style*="zoom"] [aria-label="Boutique"]>.jde-pop{zoom:1!important}[aria-label="Succès"]>.jde-pop,[aria-label="Boutique"]>.jde-pop{height:min(100%,602px)!important;max-height:100%!important;max-width:calc(640px / var(--jde-cz,1))!important}.jde-pop[aria-labelledby="bpe-titre"]{height:min(100%,calc(602px * var(--jde-cz,1)))!important;max-height:100%!important}.jde-pause.jde-param[aria-label="Paramètres"],.jde-pause.jde-param[aria-label="Crédits"]{display:flex!important;flex-direction:column;height:min(100%,602px);max-height:100%!important;overflow-y:auto}.jde-pause.jde-param[aria-label="Paramètres"]>:last-child,.jde-pause.jde-param[aria-label="Crédits"]>:last-child{margin-top:auto!important;padding-top:12px}}html.jde-iosapp .fixed.inset-0:not(.jde-root):not([aria-label="Tutoriel"]),html.jde-iosapp .jde-voile{top:env(safe-area-inset-top,0px)!important;padding-top:12px!important}html.jde-iosapp .fixed.inset-0[aria-label="Tutoriel"]{top:env(safe-area-inset-top,0px)!important}html.jde-iosapp .fixed.inset-0[aria-label="Tutoriel"]>*{margin-top:calc(-1 * env(safe-area-inset-top,0px))}html.jde-iosapp .fixed.top-2{top:calc(env(safe-area-inset-top,0px) + 8px)!important}</style><script>/* copie locale du jeu pour jouer hors ligne (voir sw.js) */"serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="fr"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BPE Simulator</title><link rel="manifest" href="manifest.webmanifest?v=4"><link rel="apple-touch-icon" sizes="180x180" href="bpe-icone-180.png"><link rel="icon" type="image/png" sizes="192x192" href="bpe-icone-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BPE Simulator"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#163a56"><script>/* appli iPhone installée : marquée pour descendre le jeu sous la barre d'état et y poser une bande bleue. La page ne défile jamais : tout ce qui est « fixed » y passe en « absolute » (même place), car dès qu'un élément fixe touche le haut, iOS peint la barre d'état de sa couleur (bleu foncé, crème). On garde ainsi partout le rendu du lancement (bande bleue, bord adouci) */navigator.standalone===true&&document.documentElement.classList.add("jde-iosapp")</script><style>html.jde-iosapp .jde-root{padding-top:calc(env(safe-area-inset-top,0px) + 16px)!important}html.jde-iosapp{--jde-sat:env(safe-area-inset-top,0px)}html.jde-iosapp body::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#163a56;z-index:2147483000;pointer-events:none}html.jde-iosapp .fixed,html.jde-iosapp [aria-label="Première fois"]{position:absolute!important}html.jde-iosapp .relative.h-full.w-full.overflow-hidden.select-none>.fixed.inset-0{top:-16px!important}html.jde-iosapp .relative.h-full.w-full.overflow-hidden.select-none>.fixed:not(.inset-0),html.jde-iosapp .relative.h-full.w-full.overflow-hidden.select-none>[aria-label="Première fois"]{translate:0 calc(-16px - env(safe-area-inset-top,0px))}html.jde-iosapp .jde-root .touch-none.overflow-hidden .fixed.inset-0{top:-16px!important}/* Boutons du bas en partie (Café, Dormir, b.workchoc) : hauteur fixe, celle du plus haut libellé (deux lignes), pour que la barre ne change pas de taille */@media (min-height:521px){.jde-barre .jde-btn{min-height:68px}}/* Paramètres, Crédits, Succès, Boutique et Règles : même taille partout (602 px de haut et 640 px de large au plus, agrandis comme l'accueil sur grand écran) ; téléphone couché exclu (deux colonnes) */@media not all and (orientation:landscape) and (max-height:520px){[style*="zoom"] [aria-label="Succès"]>.jde-pop,[style*="zoom"] [aria-label="Boutique"]>.jde-pop{zoom:1!important}[aria-label="Succès"]>.jde-pop,[aria-label="Boutique"]>.jde-pop{height:min(100%,602px)!important;max-height:100%!important;max-width:calc(640px / var(--jde-cz,1))!important}.jde-pop[aria-labelledby="bpe-titre"]{height:min(100%,calc(602px * var(--jde-cz,1)))!important;max-height:100%!important}.jde-pause.jde-param[aria-label="Paramètres"],.jde-pause.jde-param[aria-label="Crédits"]{display:flex!important;flex-direction:column;height:min(100%,602px);max-height:100%!important;overflow-y:auto}.jde-pause.jde-param[aria-label="Paramètres"]>:last-child,.jde-pause.jde-param[aria-label="Crédits"]>:last-child{margin-top:auto!important;padding-top:12px}}html.jde-iosapp .fixed.inset-0:not(.jde-root):not([aria-label="Tutoriel"]),html.jde-iosapp .jde-voile{top:env(safe-area-inset-top,0px)!important;padding-top:12px!important}html.jde-iosapp .fixed.inset-0[aria-label="Tutoriel"]{top:env(safe-area-inset-top,0px)!important}html.jde-iosapp .fixed.inset-0[aria-label="Tutoriel"]>*{margin-top:calc(-1 * env(safe-area-inset-top,0px))}html.jde-iosapp .fixed.top-2{top:calc(env(safe-area-inset-top,0px) + 8px)!important}</style><script>/* copie locale du jeu pour jouer hors ligne (voir sw.js) */"serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="description" content="Clicker pixel-art : mène l'ERP JDE de Divalife jusqu'au go-live.">
 <!-- Polices hébergées avec le jeu (licence SIL OFL, voir polices/) : aucune requête vers Google Fonts -->
 <link rel="preload" href="polices/SpaceMono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -13562,9 +13562,22 @@ if (!window.React || !window.ReactDOM) {
         ),
       );
     }
-    function PsModal({ initial: t, onSave: r, alerte: al, onRetour: ret }) {
+    // Se déconnecter : records et succès d'abord mis à l'abri sur le serveur (le code joueur permet de revenir),
+    // puis effacement du compte sur cet appareil et retour à l'écran « Bienvenue ». Réglages du son et zoom gardés.
+    var deconnecter = async () => {
+      if (!sbOk() || navigator.onLine === !1 || (await psDuJoueur(jid())) === void 0) return "hors";
+      (await sucSync(), await recSync(), await envoisVider());
+      let e = xr(EnvK, []);
+      if (Array.isArray(e) && e.length) return "envois";
+      ["bpe-simulator-joueur", Pk, PsAtt, le, SUK, fr, TicK, PREF_K.tuto, PREF_K.astuces, PREF_K.infos].forEach((k) => Tr(k, null));
+      return (location.reload(), "ok");
+    };
+    function PsModal({ initial: t, onSave: r, alerte: al, onRetour: ret, onDeco: deco }) {
       let [i, o] = (0, a.useState)(t || ""),
         [vf, setVf] = (0, a.useState)(null),
+        // déconnexion : null, "conf" (confirmation avec le code joueur), "cours", "hors", "envois"
+        [dc, setDc] = (0, a.useState)(null),
+        [dcCopie, setDcCopie] = (0, a.useState)(!1),
         n = psNettoie(i);
       // Échap revient en arrière quand c'est possible (pas au premier lancement, où le pseudo est obligatoire)
       (0, a.useEffect)(() => {
@@ -13648,6 +13661,89 @@ if (!window.React || !window.ReactDOM) {
               { type: "button", onClick: ret, className: "mt-3 text-[14px] underline", style: { fontFamily: tt, color: W } },
               "Retour",
             ),
+          deco &&
+            (dc === null
+              ? a.default.createElement(
+                  "div",
+                  { className: "mt-4 pt-3", style: { borderTop: `3px dashed ${W}` } },
+                  a.default.createElement(
+                    "button",
+                    {
+                      type: "button",
+                      onClick: () => setDc("conf"),
+                      className: "jde-btn border-[3px] px-4 py-1.5 text-[15px] font-semibold leading-tight",
+                      style: { background: "#FECACA", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr },
+                    },
+                    "Se d\xE9connecter",
+                  ),
+                )
+              : a.default.createElement(
+                  "div",
+                  { className: "mt-4 border-[3px] bg-white px-3 py-2 text-left", style: { borderColor: W } },
+                  a.default.createElement("div", { className: "text-[15px] font-bold" }, "Se d\xE9connecter\u00A0?"),
+                  a.default.createElement(
+                    "p",
+                    { className: "mt-1 text-[13px] leading-snug text-[#334155]", style: { fontFamily: Yr } },
+                    "Tes records et tes succ\xE8s restent enregistr\xE9s en ligne. Pour revenir, choisis \xAB\u00A0J'ai d\xE9j\xE0 jou\xE9\u00A0\xBB et colle ce code joueur\u00A0: garde-le bien. La partie en cours sur cet appareil sera perdue.",
+                  ),
+                  a.default.createElement(
+                    "div",
+                    { className: "mt-2 flex items-center gap-2" },
+                    a.default.createElement("code", { className: "min-w-0 flex-1 break-all text-[12.5px]", style: { fontFamily: Yr } }, jid()),
+                    a.default.createElement(
+                      "button",
+                      {
+                        type: "button",
+                        onClick: async () => {
+                          try {
+                            (await navigator.clipboard.writeText(jid()), setDcCopie(!0), setTimeout(() => setDcCopie(!1), 2e3));
+                          } catch {}
+                        },
+                        className: "jde-btn shrink-0 border-[3px] px-2 py-1 text-[13px] font-semibold",
+                        style: { background: "#BAE6FD", color: W, borderColor: W, boxShadow: `2px 2px 0 ${W}`, fontFamily: Yr },
+                      },
+                      dcCopie ? "Copi\xE9 \u2713" : "Copier",
+                    ),
+                  ),
+                  (dc === "hors" || dc === "envois") &&
+                    a.default.createElement(
+                      "p",
+                      { role: "alert", className: "mt-2 text-[13px] font-bold leading-snug", style: { fontFamily: Yr, color: "#B91C1C" } },
+                      dc === "hors"
+                        ? "Connexion n\xE9cessaire pour mettre tes records \xE0 l'abri avant de te d\xE9connecter. R\xE9essaie une fois en ligne."
+                        : "Un score attend encore d'\xEAtre envoy\xE9 au classement. R\xE9essaie dans un instant.",
+                    ),
+                  a.default.createElement(
+                    "div",
+                    { className: "mt-3 flex flex-wrap justify-center gap-2" },
+                    a.default.createElement(
+                      "button",
+                      {
+                        type: "button",
+                        disabled: dc === "cours",
+                        onClick: async () => {
+                          setDc("cours");
+                          let st = await deconnecter();
+                          st !== "ok" && setDc(st);
+                        },
+                        className: "jde-btn border-[3px] px-4 py-1.5 text-[15px] font-semibold leading-tight disabled:opacity-50",
+                        style: { background: "#EF4444", color: "#fff", borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr },
+                      },
+                      dc === "cours" ? "D\xE9connexion\u2026" : "Se d\xE9connecter",
+                    ),
+                    a.default.createElement(
+                      "button",
+                      {
+                        type: "button",
+                        disabled: dc === "cours",
+                        onClick: () => setDc(null),
+                        className: "jde-btn border-[3px] px-4 py-1.5 text-[15px] font-semibold leading-tight disabled:opacity-50",
+                        style: { background: "#E0F2FE", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr },
+                      },
+                      "Annuler",
+                    ),
+                  ),
+                )),
         ),
       );
     }
@@ -14398,7 +14494,7 @@ if (!window.React || !window.ReactDOM) {
         { className: "h-full w-full overflow-y-auto", ref: cOut, style: { scrollbarGutter: "stable both-edges" } },
         o && a.default.createElement(Gi, { onClose: () => d(!1), detail: !0, bouton: "Fermer" }),
         !o && psOuvert && bienvenue && a.default.createElement(Bienvenue, { onNouveau: () => (setBienvenue(!1), setViaBienvenue(!0)) }),
-        !o && psOuvert && !bienvenue && a.default.createElement(PsModal, { initial: psv, onSave: psSave, alerte: psAlerte, onRetour: viaBienvenue ? () => (setViaBienvenue(!1), setBienvenue(!0)) : psv && !psAlerte ? () => setPsOuvert(!1) : null }),
+        !o && psOuvert && !bienvenue && a.default.createElement(PsModal, { initial: psv, onSave: psSave, alerte: psAlerte, onRetour: viaBienvenue ? () => (setViaBienvenue(!1), setBienvenue(!0)) : psv && !psAlerte ? () => setPsOuvert(!1) : null, onDeco: !!psv && !viaBienvenue && sbOk() }),
         psInfo &&
           a.default.createElement(
             "div",
