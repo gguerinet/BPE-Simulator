@@ -1,14 +1,14 @@
 // BPE Simulator : copie locale du jeu pour qu'il s'ouvre sans réseau (mode avion).
 // La page passe d'abord par le réseau (mises à jour immédiates) puis par la copie si hors ligne ;
 // bibliothèques, polices et icônes viennent de la copie (elles changent rarement) et sont rafraîchies en arrière-plan.
-const CACHE = "bpe-simulator-v3";
+const CACHE = "bpe-simulator-v5";
 const FICHIERS = [
   "./",
   "index.html",
   "manifest.webmanifest",
-  "bpe-icone-180.png",
-  "bpe-icone-192.png",
-  "bpe-icone-512.png",
+  "bpe-icone-180.png?v=6",
+  "bpe-icone-192.png?v=6",
+  "bpe-icone-512.png?v=6",
   "lib/react.production.min.js",
   "lib/react-dom.production.min.js",
   "polices/PixelifySans-variable-latin.woff2",
