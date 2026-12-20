@@ -14457,7 +14457,9 @@ if (!window.React || !window.ReactDOM) {
         cTresEtroit = cVw / cZ < 340,
         cTitBtn = cTresEtroit ? 16 : cCompact || cEtroit ? 20 : 24,
         cLarg = cPay && !cDeux ? "80%" : "100%",
-        cMarge = cPay ? 8 : 36,
+        cMarge = 8,
+        // portrait : héros du carrousel en retrait des bords de la fiche
+        cMargeC = cPay ? 8 : 36,
         // titre dans la barre du haut : deux colonnes, ou téléphone en paysage (gagne une ligne de hauteur)
         cTitLigne = cDeux || (cPay && cVh / cZ < 560 && cVw / cZ >= 640),
         cFleche = (0, a.useMemo)(() => (typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches ? { width: 30, height: 26 } : { width: 28, height: 24 }), []),
@@ -14730,7 +14732,7 @@ if (!window.React || !window.ReactDOM) {
                 // En deux colonnes, la rangée épouse les héros (écart fixe) pour que le bloc carrousel + classement soit centré
                 cDeux
                   ? { className: "relative mx-auto flex", style: { justifyContent: "center", alignItems: "flex-end", gap: Math.round(cSc * 18), paddingTop: 4 } }
-                  : { className: "relative mx-auto flex", style: { width: cLarg, paddingLeft: cMarge, paddingRight: cMarge, justifyContent: "space-between", alignItems: "flex-end", gap: cVw < 360 ? 2 : 10, paddingTop: 4 } },
+                  : { className: "relative mx-auto flex", style: { width: cLarg, paddingLeft: cMargeC, paddingRight: cMargeC, justifyContent: "space-between", alignItems: "flex-end", gap: cVw < 360 ? 2 : 10, paddingTop: 4 } },
                 // Une seule colonne : les héros voisins s'approchent des bords de la fiche du héros, dessous, avec une petite marge
                 !cDeux && cPay && a.default.createElement("div", { "aria-hidden": "true", style: { width: Math.round(Math.min(40, Math.max(12, cVw * 0.035))), flex: "none" } }),
                 // Écran très étroit (moins de 300 px) : seul le héros choisi
