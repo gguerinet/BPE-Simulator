@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BPE Simulator</title><link rel="manifest" href="manifest.webmanifest?v=4"><link rel="apple-touch-icon" sizes="180x180" href="bpe-icone-180.png"><link rel="icon" type="image/png" sizes="192x192" href="bpe-icone-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BPE Simulator"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#163a56"><script>/* appli iPhone installée : marquée pour descendre le jeu sous la barre d'état et y poser une bande bleue. La page ne défile jamais : tout ce qui est « fixed » y passe en « absolute » (même place), car dès qu'un élément fixe touche le haut, iOS peint la barre d'état de sa couleur (bleu foncé, crème). On garde ainsi partout le rendu du lancement (bande bleue, bord adouci) */navigator.standalone===true&&document.documentElement.classList.add("jde-iosapp")</script><style>html.jde-iosapp .jde-root{padding-top:calc(env(safe-area-inset-top,0px) + 16px)!important}html.jde-iosapp{--jde-sat:env(safe-area-inset-top,0px)}html.jde-iosapp body::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#163a56;z-index:2147483000;pointer-events:none}html.jde-iosapp .fixed,html.jde-iosapp [aria-label="Première fois"]{position:absolute!important}html.jde-iosapp .relative.h-full.w-full.overflow-hidden.select-none>.fixed.inset-0{top:-16px!important}html.jde-iosapp .relative.h-full.w-full.overflow-hidden.select-none>.fixed:not(.inset-0),html.jde-iosapp .relative.h-full.w-full.overflow-hidden.select-none>[aria-label="Première fois"]{translate:0 calc(-16px - env(safe-area-inset-top,0px))}html.jde-iosapp .jde-root .touch-none.overflow-hidden .fixed.inset-0{top:-16px!important}/* Boutons du bas en partie (Café, Dormir, b.workchoc) : hauteur fixe, celle du plus haut libellé (deux lignes), pour que la barre ne change pas de taille */@media (min-height:521px){.jde-barre .jde-btn{min-height:68px}}/* Paramètres, Crédits, Succès, Boutique et Règles : même taille partout (602 px de haut et 640 px de large au plus, agrandis comme l'accueil sur grand écran) ; téléphone couché exclu (deux colonnes) */@media not all and (orientation:landscape) and (max-height:520px){[style*="zoom"] [aria-label="Succès"]>.jde-pop,[style*="zoom"] [aria-label="Boutique"]>.jde-pop{zoom:1!important}[aria-label="Succès"]>.jde-pop,[aria-label="Boutique"]>.jde-pop{height:min(100%,602px)!important;max-height:100%!important;max-width:calc(640px / var(--jde-cz,1))!important}.jde-pop[aria-labelledby="bpe-titre"]{height:min(100%,calc(602px * var(--jde-cz,1)))!important;max-height:100%!important}.jde-pause.jde-param[aria-label="Paramètres"],.jde-pause.jde-param[aria-label="Crédits"]{display:flex!important;flex-direction:column;height:min(100%,602px);max-height:100%!important;overflow-y:auto}.jde-pause.jde-param[aria-label="Paramètres"]>:last-child,.jde-pause.jde-param[aria-label="Crédits"]>:last-child{margin-top:auto!important;padding-top:12px}}html.jde-iosapp .fixed.inset-0:not(.jde-root):not([aria-label="Tutoriel"]),html.jde-iosapp .jde-voile{top:env(safe-area-inset-top,0px)!important;padding-top:12px!important}html.jde-iosapp .fixed.inset-0[aria-label="Tutoriel"]{top:env(safe-area-inset-top,0px)!important}html.jde-iosapp .fixed.inset-0[aria-label="Tutoriel"]>*{margin-top:calc(-1 * env(safe-area-inset-top,0px))}html.jde-iosapp .fixed.top-2{top:calc(env(safe-area-inset-top,0px) + 8px)!important}</style><script>/* copie locale du jeu pour jouer hors ligne (voir sw.js) */"serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="fr"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BPE Simulator</title><link rel="manifest" href="manifest.webmanifest?v=4"><link rel="apple-touch-icon" sizes="180x180" href="bpe-icone-180.png"><link rel="icon" type="image/png" sizes="192x192" href="bpe-icone-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BPE Simulator"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#163a56"><script>/* appli iPhone installée : marquée pour descendre le jeu sous la barre d'état et y poser une bande bleue. La page ne défile jamais : tout ce qui est « fixed » y passe en « absolute » (même place), car dès qu'un élément fixe touche le haut, iOS peint la barre d'état de sa couleur (bleu foncé, crème). On garde ainsi partout le rendu du lancement (bande bleue, bord adouci) */navigator.standalone===true&&document.documentElement.classList.add("jde-iosapp")</script><style>html.jde-iosapp .jde-root{padding-top:calc(env(safe-area-inset-top,0px) + 16px)!important}html.jde-iosapp{--jde-sat:env(safe-area-inset-top,0px)}html.jde-iosapp body::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#163a56;z-index:2147483000;pointer-events:none}html.jde-iosapp .fixed,html.jde-iosapp [aria-label="Première fois"]{position:absolute!important}html.jde-iosapp .relative.h-full.w-full.overflow-hidden.select-none>.fixed.inset-0{top:-16px!important}html.jde-iosapp .relative.h-full.w-full.overflow-hidden.select-none>.fixed:not(.inset-0),html.jde-iosapp .relative.h-full.w-full.overflow-hidden.select-none>[aria-label="Première fois"]{translate:0 calc(-16px - env(safe-area-inset-top,0px))}html.jde-iosapp .jde-root .touch-none.overflow-hidden .fixed.inset-0{top:-16px!important}/* Boutons du bas en partie (Café, Dormir, b.workchoc) : hauteur fixe, celle du plus haut libellé (deux lignes), pour que la barre ne change pas de taille */@media (min-height:521px){.jde-barre .jde-btn{min-height:68px}}/* Paramètres, Crédits, Succès, Boutique et Règles : même taille partout (602 px de haut et 640 px de large au plus, agrandis comme l'accueil sur grand écran) ; téléphone couché exclu (deux colonnes) */@media not all and (orientation:landscape) and (max-height:520px){[style*="zoom"] [aria-label="Succès"]>.jde-pop,[style*="zoom"] [aria-label="Boutique"]>.jde-pop{zoom:1!important}[aria-label="Succès"]>.jde-pop,[aria-label="Boutique"]>.jde-pop{height:min(100%,602px)!important;max-height:100%!important;max-width:calc(640px / var(--jde-cz,1))!important}.jde-pop[aria-labelledby="bpe-titre"]{height:min(100%,calc(602px * var(--jde-cz,1)))!important;max-height:100%!important}.jde-pause.jde-param[aria-label="Paramètres"],.jde-pause.jde-param[aria-label="Crédits"],.jde-pause.jde-param[aria-label="Profil"]{display:flex!important;flex-direction:column;height:min(100%,602px);max-height:100%!important;overflow-y:auto}.jde-pause.jde-param[aria-label="Paramètres"]>:last-child,.jde-pause.jde-param[aria-label="Crédits"]>:last-child,.jde-pause.jde-param[aria-label="Profil"]>:last-child{margin-top:auto!important;padding-top:12px}}html.jde-iosapp .fixed.inset-0:not(.jde-root):not([aria-label="Tutoriel"]),html.jde-iosapp .jde-voile{top:env(safe-area-inset-top,0px)!important;padding-top:12px!important}html.jde-iosapp .fixed.inset-0[aria-label="Tutoriel"]{top:env(safe-area-inset-top,0px)!important}html.jde-iosapp .fixed.inset-0[aria-label="Tutoriel"]>*{margin-top:calc(-1 * env(safe-area-inset-top,0px))}html.jde-iosapp .fixed.top-2{top:calc(env(safe-area-inset-top,0px) + 8px)!important}</style><script>/* copie locale du jeu pour jouer hors ligne (voir sw.js) */"serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="description" content="Clicker pixel-art : mène l'ERP JDE de Divalife jusqu'au go-live.">
 <!-- Polices hébergées avec le jeu (licence SIL OFL, voir polices/) : aucune requête vers Google Fonts -->
 <link rel="preload" href="polices/SpaceMono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -13572,12 +13572,9 @@ if (!window.React || !window.ReactDOM) {
       ["bpe-simulator-joueur", Pk, PsAtt, le, SUK, fr, TicK, PREF_K.tuto, PREF_K.astuces, PREF_K.infos].forEach((k) => Tr(k, null));
       return (location.reload(), "ok");
     };
-    function PsModal({ initial: t, onSave: r, alerte: al, onRetour: ret, onDeco: deco }) {
+    function PsModal({ initial: t, onSave: r, alerte: al, onRetour: ret }) {
       let [i, o] = (0, a.useState)(t || ""),
         [vf, setVf] = (0, a.useState)(null),
-        // déconnexion : null, "conf" (confirmation avec le code joueur), "cours", "hors", "envois"
-        [dc, setDc] = (0, a.useState)(null),
-        [dcCopie, setDcCopie] = (0, a.useState)(!1),
         n = psNettoie(i);
       // Échap revient en arrière quand c'est possible (pas au premier lancement, où le pseudo est obligatoire)
       (0, a.useEffect)(() => {
@@ -13661,90 +13658,165 @@ if (!window.React || !window.ReactDOM) {
               { type: "button", onClick: ret, className: "mt-3 text-[14px] underline", style: { fontFamily: tt, color: W } },
               "Retour",
             ),
-          deco &&
-            (dc === null
-              ? a.default.createElement(
-                  "div",
-                  { className: "mt-4 pt-3", style: { borderTop: `3px dashed ${W}` } },
-                  a.default.createElement(
-                    "button",
-                    {
-                      type: "button",
-                      onClick: () => setDc("conf"),
-                      className: "jde-btn border-[3px] px-4 py-1.5 text-[15px] font-semibold leading-tight",
-                      style: { background: "#FECACA", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr },
-                    },
-                    "Se d\xE9connecter",
-                  ),
-                )
-              : a.default.createElement(
-                  "div",
-                  { className: "mt-4 border-[3px] bg-white px-3 py-2 text-left", style: { borderColor: W } },
-                  a.default.createElement("div", { className: "text-[15px] font-bold" }, "Se d\xE9connecter\u00A0?"),
-                  a.default.createElement(
-                    "p",
-                    { className: "mt-1 text-[13px] leading-snug text-[#334155]", style: { fontFamily: Yr } },
-                    "Tes records et tes succ\xE8s restent enregistr\xE9s en ligne. Pour revenir, choisis \xAB\u00A0J'ai d\xE9j\xE0 jou\xE9\u00A0\xBB et colle ce code joueur\u00A0: garde-le bien. La partie en cours sur cet appareil sera perdue.",
-                  ),
-                  a.default.createElement(
-                    "div",
-                    { className: "mt-2 flex items-center gap-2" },
-                    a.default.createElement("code", { className: "min-w-0 flex-1 break-all text-[12.5px]", style: { fontFamily: Yr } }, jid()),
-                    a.default.createElement(
-                      "button",
-                      {
-                        type: "button",
-                        onClick: async () => {
-                          try {
-                            (await navigator.clipboard.writeText(jid()), setDcCopie(!0), setTimeout(() => setDcCopie(!1), 2e3));
-                          } catch {}
-                        },
-                        className: "jde-btn shrink-0 border-[3px] px-2 py-1 text-[13px] font-semibold",
-                        style: { background: "#BAE6FD", color: W, borderColor: W, boxShadow: `2px 2px 0 ${W}`, fontFamily: Yr },
-                      },
-                      dcCopie ? "Copi\xE9 \u2713" : "Copier",
-                    ),
-                  ),
-                  (dc === "hors" || dc === "envois") &&
-                    a.default.createElement(
-                      "p",
-                      { role: "alert", className: "mt-2 text-[13px] font-bold leading-snug", style: { fontFamily: Yr, color: "#B91C1C" } },
-                      dc === "hors"
-                        ? "Connexion n\xE9cessaire pour mettre tes records \xE0 l'abri avant de te d\xE9connecter. R\xE9essaie une fois en ligne."
-                        : "Un score attend encore d'\xEAtre envoy\xE9 au classement. R\xE9essaie dans un instant.",
-                    ),
-                  a.default.createElement(
-                    "div",
-                    { className: "mt-3 flex flex-wrap justify-center gap-2" },
-                    a.default.createElement(
-                      "button",
-                      {
-                        type: "button",
-                        disabled: dc === "cours",
-                        onClick: async () => {
-                          setDc("cours");
-                          let st = await deconnecter();
-                          st !== "ok" && setDc(st);
-                        },
-                        className: "jde-btn border-[3px] px-4 py-1.5 text-[15px] font-semibold leading-tight disabled:opacity-50",
-                        style: { background: "#EF4444", color: "#fff", borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr },
-                      },
-                      dc === "cours" ? "D\xE9connexion\u2026" : "Se d\xE9connecter",
-                    ),
-                    a.default.createElement(
-                      "button",
-                      {
-                        type: "button",
-                        disabled: dc === "cours",
-                        onClick: () => setDc(null),
-                        className: "jde-btn border-[3px] px-4 py-1.5 text-[15px] font-semibold leading-tight disabled:opacity-50",
-                        style: { background: "#E0F2FE", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr },
-                      },
-                      "Annuler",
-                    ),
-                  ),
-                )),
         ),
+      );
+    }
+    // Petite icône de profil en pixels (tête et épaules)
+    var IcoProfil = ({ t: t = 16 }) =>
+      a.default.createElement(
+        "svg",
+        { viewBox: "0 0 8 8", width: t, height: t, fill: "currentColor", shapeRendering: "crispEdges", "aria-hidden": "true", style: { flexShrink: 0 } },
+        a.default.createElement("path", { d: "M3 0h2v1h1v2h-1v1h-2v-1h-1v-2h1zM2 5h4v1h1v2h-6v-2h1z" }),
+      );
+    // Fenêtre Profil (étiquette en haut à gauche de l'accueil) : renommer, code joueur, déconnexion
+    function ProfilFen({ pseudo: ps, onRenommer: ren, onClose: fermer }) {
+      let h = a.default.createElement,
+        [voirCode, setVoirCode] = (0, a.useState)(!1),
+        [copie, setCopie] = (0, a.useState)(!1),
+        // déconnexion : null, "conf" (petite fenêtre de validation), "cours", "hors", "envois"
+        [dc, setDc] = (0, a.useState)(null),
+        enLigne = sbOk(),
+        copier = async () => {
+          try {
+            (await navigator.clipboard.writeText(jid()), setCopie(!0), setTimeout(() => setCopie(!1), 2e3));
+          } catch {}
+        },
+        boiteCode = (txt) =>
+          h(
+            "div",
+            { className: "mt-3 border-[3px] bg-white px-3 py-2 text-left", style: { borderColor: W } },
+            h("div", { className: "text-[15px] font-bold" }, "Ton code joueur"),
+            h("p", { className: "text-[12.5px] leading-snug text-[#334155]", style: { fontFamily: Yr } }, txt),
+            h(
+              "div",
+              { className: "mt-1 flex items-center gap-2" },
+              h("code", { className: "min-w-0 flex-1 select-all break-all text-[12px] leading-tight", style: { fontFamily: tt } }, jid()),
+              h(
+                "button",
+                { type: "button", onClick: copier, className: "jde-btn shrink-0 border-2 px-2 py-1 text-[13px] font-bold", style: { borderColor: W, color: W, background: "#BAE6FD" } },
+                copie ? "Copi\xE9\u00A0!" : "Copier",
+              ),
+            ),
+          );
+      // Échap : ferme la validation de déconnexion, sinon le profil
+      (0, a.useEffect)(() => {
+        let k = (e) => {
+          if (e.key !== "Escape" && e.key !== "Esc") return;
+          (e.preventDefault(), e.stopPropagation());
+          dc === "cours" || (dc ? setDc(null) : fermer());
+        };
+        return (window.addEventListener("keydown", k, !0), () => window.removeEventListener("keydown", k, !0));
+      }, [dc, fermer]);
+      return h(
+        a.default.Fragment,
+        null,
+        h(
+          "div",
+          {
+            className: "fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#0B1B2B]/80 p-3 sm:p-4",
+            onPointerDown: (o) => o.stopPropagation(),
+            onClick: (o) => o.target === o.currentTarget && fermer(),
+          },
+          h(
+            "div",
+            {
+              className: "jde-pause jde-2col jde-param jde-pop my-auto w-full border-4 bg-[#FFFBEB] p-4",
+              role: "dialog",
+              "aria-modal": "true",
+              "aria-label": "Profil",
+              style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W, maxWidth: `calc(640px / ${cZoom(window.innerWidth, window.innerHeight)})`, "--cz": cZoom(window.innerWidth, window.innerHeight) },
+            },
+            h("div", { className: "text-center text-3xl font-bold", style: { fontFamily: Lr } }, "Profil"),
+            h(
+              "div",
+              { className: "mt-3 flex items-center justify-center gap-2 border-[3px] bg-[#E0F2FE] px-3 py-2 text-xl font-bold", style: { borderColor: W, fontFamily: Yr } },
+              h(IcoProfil, { t: 22 }),
+              h("span", { className: "min-w-0 truncate" }, ps || "\u2014"),
+            ),
+            voirCode &&
+              enLigne &&
+              h(
+                "div",
+                { className: "jde-droite" },
+                boiteCode("Pour jouer sur un autre appareil avec le m\xEAme pseudo\u00A0: choisis \xAB\u00A0J'ai d\xE9j\xE0 jou\xE9\u00A0\xBB et colle ce code. Garde-le pour toi."),
+              ),
+            h(
+              "div",
+              { className: "mt-3 flex flex-col gap-2.5" },
+              h(mt, { bg: "#FDE68A", fg: W, onClick: ren, className: "flex items-center justify-center gap-2 px-3 py-2 text-lg" }, "Renommer"),
+              enLigne &&
+                h(
+                  mt,
+                  { bg: "#BAE6FD", fg: W, onClick: () => setVoirCode((x) => !x), className: "flex items-center justify-center gap-2 px-3 py-2 text-lg", "aria-expanded": voirCode },
+                  voirCode ? "Masquer mon code joueur" : "Voir mon code joueur",
+                ),
+              enLigne &&
+                ps &&
+                h(mt, { bg: "#FECACA", fg: W, onClick: () => setDc("conf"), className: "flex items-center justify-center gap-2 px-3 py-2 text-lg" }, "Se d\xE9connecter"),
+              h(mt, { bg: "#22C55E", fg: W, onClick: fermer, className: "flex items-center justify-center gap-2 px-3 py-2 text-lg" }, "Fermer"),
+            ),
+          ),
+        ),
+        dc &&
+          h(
+            "div",
+            {
+              className: "fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4",
+              style: { zIndex: 60, background: "rgba(11,27,43,.75)" },
+              onPointerDown: (o) => o.stopPropagation(),
+              onClick: (o) => o.target === o.currentTarget && dc !== "cours" && setDc(null),
+            },
+            h(
+              "div",
+              {
+                className: "jde-pop my-auto w-full max-w-sm border-4 bg-[#FFFBEB] p-4 text-center",
+                role: "alertdialog",
+                "aria-modal": "true",
+                "aria-label": "Se d\xE9connecter",
+                style: { borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W },
+              },
+              h("div", { className: "text-2xl font-bold", style: { fontFamily: Lr } }, "Se d\xE9connecter\u00A0?"),
+              boiteCode("Tes records et tes succ\xE8s restent enregistr\xE9s en ligne. Pour revenir, choisis \xAB\u00A0J'ai d\xE9j\xE0 jou\xE9\u00A0\xBB et colle ce code. La partie en cours sur cet appareil sera perdue."),
+              (dc === "hors" || dc === "envois") &&
+                h(
+                  "p",
+                  { role: "alert", className: "mt-2 text-[13px] font-bold leading-snug", style: { fontFamily: Yr, color: "#B91C1C" } },
+                  dc === "hors"
+                    ? "Connexion n\xE9cessaire pour mettre tes records \xE0 l'abri avant de te d\xE9connecter. R\xE9essaie une fois en ligne."
+                    : "Un score attend encore d'\xEAtre envoy\xE9 au classement. R\xE9essaie dans un instant.",
+                ),
+              h(
+                "div",
+                { className: "mt-3 flex flex-wrap justify-center gap-2" },
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    disabled: dc === "cours",
+                    onClick: async () => {
+                      setDc("cours");
+                      let st = await deconnecter();
+                      st !== "ok" && setDc(st);
+                    },
+                    className: "jde-btn border-[3px] px-4 py-1.5 text-[15px] font-semibold leading-tight disabled:opacity-50",
+                    style: { background: "#EF4444", color: "#fff", borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr },
+                  },
+                  dc === "cours" ? "D\xE9connexion\u2026" : "Se d\xE9connecter",
+                ),
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    disabled: dc === "cours",
+                    onClick: () => setDc(null),
+                    className: "jde-btn border-[3px] px-4 py-1.5 text-[15px] font-semibold leading-tight disabled:opacity-50",
+                    style: { background: "#E0F2FE", color: W, borderColor: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr },
+                  },
+                  "Annuler",
+                ),
+              ),
+            ),
+          ),
       );
     }
     var fsDispo = () => {
@@ -14220,6 +14292,7 @@ if (!window.React || !window.ReactDOM) {
     function r1({ onStart: t, save: r, records: i }) {
       let [psv, setPsv] = (0, a.useState)(Ps),
         [psOuvert, setPsOuvert] = (0, a.useState)(() => !Ps()),
+        [profOuv, setProfOuv] = (0, a.useState)(!1),
         [o, n] = (0, a.useState)(!1),
         d = (f) => {
           (n(f),
@@ -14494,7 +14567,8 @@ if (!window.React || !window.ReactDOM) {
         { className: "h-full w-full overflow-y-auto", ref: cOut, style: { scrollbarGutter: "stable both-edges" } },
         o && a.default.createElement(Gi, { onClose: () => d(!1), detail: !0, bouton: "Fermer" }),
         !o && psOuvert && bienvenue && a.default.createElement(Bienvenue, { onNouveau: () => (setBienvenue(!1), setViaBienvenue(!0)) }),
-        !o && psOuvert && !bienvenue && a.default.createElement(PsModal, { initial: psv, onSave: psSave, alerte: psAlerte, onRetour: viaBienvenue ? () => (setViaBienvenue(!1), setBienvenue(!0)) : psv && !psAlerte ? () => setPsOuvert(!1) : null, onDeco: !!psv && !viaBienvenue && sbOk() }),
+        !o && psOuvert && !bienvenue && a.default.createElement(PsModal, { initial: psv, onSave: psSave, alerte: psAlerte, onRetour: viaBienvenue ? () => (setViaBienvenue(!1), setBienvenue(!0)) : psv && !psAlerte ? () => setPsOuvert(!1) : null }),
+        !o && profOuv && !psOuvert && a.default.createElement(ProfilFen, { pseudo: psv, onRenommer: () => setPsOuvert(!0), onClose: () => setProfOuv(!1) }),
         psInfo &&
           a.default.createElement(
             "div",
@@ -14526,15 +14600,15 @@ if (!window.React || !window.ReactDOM) {
               "button",
               {
                 type: "button",
-                onClick: () => setPsOuvert(!0),
-                title: "Modifier le pseudo",
-                "aria-label": `Pseudo\u00A0: ${psv || "aucun"}. Modifier le pseudo`,
+                onClick: () => (psv ? setProfOuv(!0) : setPsOuvert(!0)),
+                title: "Profil",
+                "aria-label": `Profil\u00A0: ${psv || "aucun pseudo"}`,
                 // même bleu clair que les commandes en haut à droite (plein écran, règles, paramètres)
                 className: "jde-btn jde-pseudo flex min-w-0 items-center gap-1.5 border-[3px] bg-[#E0F2FE] py-1 font-bold",
                 style: { borderColor: W, color: W, boxShadow: `3px 3px 0 ${W}`, fontFamily: Yr, maxWidth: "100%", minHeight: cHautT, paddingInline: Math.max(8, Math.round(cHautTxt * 0.25)), fontSize: cHautTxt >= 40 ? Math.round(cHautTxt * 0.42) : undefined },
               },
+              a.default.createElement(IcoProfil, { t: cHautTxt >= 40 ? Math.round(cHautTxt * 0.45) : 16 }),
               a.default.createElement("span", { className: "truncate" }, psv || "—"),
-              a.default.createElement("span", { className: "shrink-0", "aria-hidden": "true" }, "\u270E"),
             ),
             a.default.createElement(SoldeBadge, { taille: cHautTxt }),
             ),
