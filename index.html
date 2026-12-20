@@ -5750,6 +5750,8 @@ if (!window.React || !window.ReactDOM) {
 /* boutons à libellé sur une seule ligne (Commencer le projet, Partager mon score) : même correction */
 .jde-root .jde-btn.whitespace-nowrap,.jde-pop .jde-btn.whitespace-nowrap{text-wrap-mode:nowrap;}
 .accueil-ligne>*{flex-shrink:0;}
+/* portrait : Succès et Boutique aux bords de la fiche, Jouer s'étire entre les deux */
+.accueil-aligne>:nth-child(2){flex:1 1 auto!important;min-width:0;}
 .accueil-btn-court .jde-btn:not(.jde-ico){font-size:17px!important;padding-left:12px!important;padding-right:12px!important;height:48px!important;}
 .jde-root .accueil-ligne .jde-btn{text-wrap-mode:nowrap;}
 /* Fiche du héros : coupure de lignes ordinaire. Safari (iPhone) raccourcit fortement les lignes avec « pretty »,
@@ -12541,7 +12543,7 @@ if (!window.React || !window.ReactDOM) {
         let g = lbSelR.current;
         if (!g) return;
         let maj = () => {
-          let u = Math.min(1, g.clientWidth / 286);
+          let u = Math.min(1, g.clientWidth / 294);
           setLbU((v) => (Math.abs(v - u) > 0.01 ? u : v));
         };
         maj();
@@ -12756,7 +12758,7 @@ if (!window.React || !window.ReactDOM) {
         hId &&
           a.default.createElement(
             "div",
-            { ref: lbSelR, className: "flex items-center overflow-hidden py-2.5", role: "group", "aria-label": "Choisir le classement", style: { borderBottom: "2px solid #1d3550", gap: 8 * lbU, paddingLeft: 8 * lbU, paddingRight: 8 * lbU } },
+            { ref: lbSelR, className: "flex items-center justify-between overflow-hidden py-2.5", role: "group", "aria-label": "Choisir le classement", style: { borderBottom: "2px solid #1d3550", gap: 8 * lbU, paddingLeft: 12 * lbU, paddingRight: 12 * lbU } },
             ["tous", ...Ca.map((f) => f.id)].map((k) => {
               let act = sel === k,
                 hf = k === "tous" ? null : Ca.find((f) => f.id === k);
@@ -14520,28 +14522,38 @@ if (!window.React || !window.ReactDOM) {
       let w = r && Ca.find((f) => f.id === r.heroId),
         B = Ca[cIdx],
         // Cadre « BPE Simulator » : sur grand écran, il monte dans la rangée du pseudo et des boutons du haut (haut aligné sur eux)
-        cTitreEl = () =>
-          a.default.createElement(
+        // Titre « BPE Simulator » sans cadre : lettres blanches contourées, en relief bleu puis noir (style arcade),
+        // étiquette Divalife dessous ; en portrait, sur deux lignes, et les héros passent légèrement devant
+        cTitreEl = () => {
+          let deuxL = !cTitLigne,
+            tB = Math.round(cTitre * (deuxL ? 2 : 1.25)),
+            tS = Math.round(cTitre * (deuxL ? 1.6 : 1.25)),
+            ombre = (t) => {
+              let o = Math.max(2, Math.round(t / 20)),
+                r = Math.max(4, Math.round(t / 10));
+              return [
+                `${o}px 0 0 ${W}`, `-${o}px 0 0 ${W}`, `0 ${o}px 0 ${W}`, `0 -${o}px 0 ${W}`,
+                `${o}px ${o}px 0 ${W}`, `-${o}px -${o}px 0 ${W}`, `${o}px -${o}px 0 ${W}`, `-${o}px ${o}px 0 ${W}`,
+                `${r}px ${r}px 0 #0E7490`, `${r + o}px ${r + o}px 0 ${W}`,
+              ].join(",");
+            },
+            mot = (txt, t) => a.default.createElement("span", { style: { fontSize: t, lineHeight: 1.05, textShadow: ombre(t), whiteSpace: "nowrap" } }, txt);
+          return a.default.createElement(
             "div",
-            { className: "text-center", ref: cTit },
+            { className: cPay ? "text-center" : "w-full text-center", ref: cTit, style: deuxL ? { marginBottom: -Math.round(cTitre * 0.4), position: "relative", zIndex: 0 } : undefined },
             a.default.createElement(
               "div",
-              {
-                className:
-                  "inline-flex items-center gap-3 border-4 bg-[#0E7490] px-3 py-1 text-white sm:px-5",
-                style: { borderColor: W, boxShadow: `5px 5px 0 ${W}`, paddingLeft: Math.round(cTitre * 0.4), paddingRight: Math.round(cTitre * 0.4) },
-              },
+              { className: "inline-flex items-center text-white", style: { flexDirection: "column", gap: Math.round(cTitre * (deuxL ? 0.3 : 0.2)), paddingRight: Math.round(cTitre * 0.2) } },
               a.default.createElement(
                 "h1",
-                {
-                  className: "font-bold leading-tight",
-                  style: { fontFamily: Lr, textWrap: "balance", fontSize: cTitre },
-                },
-                "BPE Simulator",
+                { className: "flex font-bold", style: { fontFamily: Lr, flexDirection: deuxL ? "column" : "row", alignItems: "center", columnGap: Math.round(cTitre * 0.4) } },
+                mot("BPE", tB),
+                deuxL ? mot("Simulator", tS) : mot("Simulator", tS),
               ),
               a.default.createElement(Xi, { h: Math.max(22, Math.round(cTitre * 0.55)) }),
             ),
           );
+        };
       return a.default.createElement(
         "div",
         { className: "h-full w-full overflow-y-auto", ref: cOut, style: { scrollbarGutter: "stable both-edges" } },
@@ -14913,7 +14925,7 @@ if (!window.React || !window.ReactDOM) {
               BTN = cLigne
                 ? a.default.createElement(
                     "div",
-                    { ref: cLig, className: "accueil-ligne flex w-full items-center justify-center gap-2.5 sm:gap-3" + (cCompact ? " accueil-btn-court" : "") },
+                    { ref: cLig, className: "accueil-ligne flex w-full items-center gap-2.5 sm:gap-3" + (cPay ? " justify-center" : " accueil-aligne justify-between") + (cCompact ? " accueil-btn-court" : "") },
                     a.default.createElement(SucBtn, { hauteur: cCompact ? 48 : cJouH, icone: !0 }),
                     ((mil) =>
                       mil.length > 1
