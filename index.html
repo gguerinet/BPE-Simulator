@@ -12886,13 +12886,24 @@ if (!window.React || !window.ReactDOM) {
       // Succès débloqué en partie : petite carte dans le style du jeu, juste sous l'en-tête (sans rien masquer), 3 s
       let h = a.default.createElement,
         coul = { bronze: "#C2410C", argent: "#64748B", or: "#D97706", platine: "#0891B2" }[d.t] || "#D97706";
+      let boite = (0, a.useRef)(null);
       (0, a.useEffect)(() => {
         let x = setTimeout(fin, 3000);
         return () => clearTimeout(x);
       }, []);
+      // calé sous le bas réel de l'en-tête (scores et avancement), quelle que soit la marge du haut (app iPhone, encoche…)
+      (0, a.useLayoutEffect)(() => {
+        let el = boite.current,
+          hud = document.querySelector(".jde-hud"),
+          hd = hud && hud.parentElement;
+        if (!el || !hd) return;
+        el.style.marginTop = "0px";
+        let ecart = hd.getBoundingClientRect().bottom + 10 - el.getBoundingClientRect().top;
+        Math.abs(ecart) > 0.5 && (el.style.marginTop = ecart + "px");
+      }, []);
       return h(
         "div",
-        { className: "fixed z-40 flex justify-center px-2", style: { top: "calc(var(--jde-ht, 0px) + 8px)", left: 0, right: 0, pointerEvents: "none" }, role: "status" },
+        { ref: boite, className: "fixed z-40 flex justify-center px-2", style: { top: "calc(var(--jde-ht, 0px) + 8px)", left: 0, right: 0, pointerEvents: "none" }, role: "status" },
         h(
           "div",
           {
@@ -12978,7 +12989,14 @@ if (!window.React || !window.ReactDOM) {
                   h("span", { className: "block text-[15px] font-bold", style: { fontFamily: Yr } }, d.nom),
                   h("span", { className: "block text-[12px] font-bold", style: { fontFamily: Yr, color: { bronze: "#C2410C", argent: "#64748B", or: "#D97706", platine: "#0891B2" }[d.t] } }, SUC_T[d.t][0]),
                 ),
-                h("span", { className: "flex items-center gap-1 text-[14px] font-bold", style: { fontFamily: Yr, color: "#92400E" } }, "+", et(SUC_GAIN[d.t]), h(Piece, { taille: 14 })),
+                // déjà réclamé (pendant la partie) : coche verte à la place du gain
+                st.recl[d.id]
+                  ? h(
+                      "span",
+                      { className: "flex shrink-0 items-center justify-center border-2 text-[15px] font-bold", title: "Pi\xE8ces d\xE9j\xE0 r\xE9clam\xE9es", "aria-label": "Pi\xE8ces d\xE9j\xE0 r\xE9clam\xE9es", style: { width: 26, height: 26, borderColor: W, background: "#22C55E", color: "#fff", fontFamily: Yr } },
+                      "\u2713",
+                    )
+                  : h("span", { className: "flex items-center gap-1 text-[14px] font-bold", style: { fontFamily: Yr, color: "#92400E" } }, "+", et(SUC_GAIN[d.t]), h(Piece, { taille: 14 })),
               ),
             ),
           ),
@@ -15109,9 +15127,19 @@ if (!window.React || !window.ReactDOM) {
             (d.fillStyle = B || W),
             d.fillText(C, F, H));
         }),
-        (d.font = `22px ${p}`),
-        (d.fillStyle = "#64748B"),
-        d.fillText(`${t.boostCalls ? `b.workchoc \xD7${t.boostCalls}` : "sans b.workchoc"}`, 184, 320),
+        // pseudo du joueur, avec la petite icône de profil (le nombre de b.workchoc se lit déjà dans le coût)
+        ((ps) => {
+          if (!ps) return;
+          d.fillStyle = W;
+          [
+            [3, 0, 2, 1], [2, 1, 4, 2], [3, 3, 2, 1],
+            [2, 5, 4, 1], [1, 6, 6, 2],
+          ].forEach(([x, y, w2, h2]) => d.fillRect(184 + x * 2.5, 309 + y * 2.5, w2 * 2.5, h2 * 2.5));
+          let tp = 22;
+          do ((d.font = `700 ${tp}px ${u}`), tp--);
+          while (d.measureText(ps).width > 200 && tp >= 12);
+          d.fillText(ps, 212, 320);
+        })(Ps()),
         (d.font = `14px ${p}`),
         (d.fillStyle = "#94A3B8"),
         (d.textAlign = "right"),
