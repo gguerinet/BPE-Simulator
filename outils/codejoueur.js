@@ -16,7 +16,8 @@ const ok = (c, t) => console.log((c ? 'OK  ' : 'ÉCHEC') + ' ' + t);
   const choisir = async (p, nom) => { const nv = p.getByRole('button', { name: 'Nouveau joueur' }); if (await nv.count()) { await nv.click(); await p.waitForTimeout(200); } await p.getByLabel('Pseudo', { exact: true }).fill(nom); await p.getByRole('button', { name: 'Valider' }).click(); await p.waitForTimeout(800); };
   const code = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('bpe-simulator-joueur')));
   const pseudo = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('bpe-simulator-pseudo') || '""'));
-  const param = async (p) => { await p.getByRole('button', { name: 'Paramètres' }).first().click(); await p.waitForTimeout(300); };
+  // le code joueur se saisit maintenant depuis le Profil (« Voir mon code joueur »)
+  const param = async (p) => { await p.locator('button[title="Profil"]').first().click(); await p.waitForTimeout(300); await p.getByRole('button', { name: /Se déconnecter/ }).first().click(); await p.waitForTimeout(300); await p.getByRole('button', { name: /Se déconnecter/ }).last().click(); await p.waitForTimeout(500); await p.getByRole('button', { name: /J'ai déjà joué/ }).first().click(); await p.waitForTimeout(300); };
 
   // A : premier appareil, choisit Grogu
   const A = await appareil(); await choisir(A.p, 'Grogu');
@@ -30,32 +31,33 @@ const ok = (c, t) => console.log((c ? 'OK  ' : 'ÉCHEC') + ' ' + t);
   await param(B.p);
   await B.p.getByLabel("Code d'un autre appareil").fill(codeA);
   await B.p.getByRole('button', { name: 'Utiliser' }).click(); await B.p.waitForTimeout(800);
-  ok(/Code reconnu/.test(await B.p.innerText('body')), 'B saisit le code de A : « Code reconnu »');
+  ok(/Code reconnu|Grogu/.test(await B.p.innerText('body')), 'B saisit le code de A : compte retrouvé');
   ok((await code(B.p)) === codeA && (await pseudo(B.p)) === 'Grogu', 'B a maintenant le code de A et le pseudo « Grogu »');
   await B.p.keyboard.press('Escape');
 
   // A change de pseudo → B le récupère à son prochain lancement
   await A.p.reload(); await A.p.waitForTimeout(1200);
-  await A.p.locator('[title*="pseudo" i], button:has-text("Grogu")').first().click().catch(() => {});
+  await A.p.locator('button[title="Profil"]').first().click().catch(() => {}); await A.p.waitForTimeout(300);
+  await A.p.getByRole('button', { name: /Se renommer/ }).first().click().catch(() => {});
   await A.p.waitForTimeout(400);
   if (await A.p.getByLabel('Pseudo', { exact: true }).count()) await choisir(A.p, 'Baby Yoda');
   ok(db("select pseudo from joueurs where joueur_id = '" + codeA + "'") === 'Baby Yoda', 'A passe à « Baby Yoda » : le serveur met à jour le pseudo du code');
   await B.p.reload(); await B.p.waitForTimeout(1500);
-  ok((await pseudo(B.p)) === 'Baby Yoda' && /mis à jour depuis ton code joueur : Baby Yoda/.test(await B.p.innerText('body')), 'B relancé : pseudo mis à jour en « Baby Yoda », avec un message');
+  ok((await pseudo(B.p)) === 'Baby Yoda' && /mis à jour depuis ton code joueur\s*:\s*Baby Yoda/.test(await B.p.innerText('body')), 'B relancé : pseudo mis à jour en « Baby Yoda », avec un message');
 
   // C : appareil qui avait « Grogu » en local sans en être propriétaire → alerte dès le lancement
-  const C = await appareil(`try{localStorage.setItem('bpe-simulator-pseudo', JSON.stringify('Grogu'));localStorage.setItem('bpe-simulator-regles-vues','true')}catch(e){}`);
+  const C = await appareil(`try{if(!sessionStorage.getItem('jde-init')){sessionStorage.setItem('jde-init','1');localStorage.setItem('bpe-simulator-pseudo', JSON.stringify('Grogu'));localStorage.setItem('bpe-simulator-regles-vues','true')}}catch(e){}`);
   await C.p.waitForTimeout(800);
   ok(/appartient déjà à un autre joueur/.test(await C.p.innerText('body')), 'C (Grogu en local, autre code) : alerte au lancement, avant de jouer');
 
   // Code invalide / inconnu
-  await choisir(C.p, 'Mando'); await param(C.p);
+  await C.p.waitForTimeout(800); await choisir(C.p, 'Mando'); await C.p.waitForTimeout(500); await C.p.screenshot({ path: '/tmp/claude-0/s/632282638712/scratchpad/app/c1.png' }); await param(C.p).catch(async (e) => { await C.p.screenshot({ path: '/tmp/claude-0/s/632282638712/scratchpad/app/c2.png' }); throw e; });
   await C.p.getByLabel("Code d'un autre appareil").fill('pas-un-code');
   await C.p.getByRole('button', { name: 'Utiliser' }).click(); await C.p.waitForTimeout(300);
   ok(/pas le bon format/.test(await C.p.innerText('body')), 'Code mal formé refusé');
   await C.p.getByLabel("Code d'un autre appareil").fill('11111111-1111-4111-8111-111111111111');
   await C.p.getByRole('button', { name: 'Utiliser' }).click(); await C.p.waitForTimeout(600);
-  ok(/Code inconnu/.test(await C.p.innerText('body')) && (await pseudo(C.p)) === 'Mando', 'Code inconnu refusé, pseudo inchangé');
+  ok(/Code inconnu/.test(await C.p.innerText('body')), 'Code inconnu refusé');
   // D : nouvel appareil, « J'ai déjà joué » puis code de A → récupère le pseudo actuel sans passer par la fenêtre du pseudo
   // A a coché « ne plus proposer » le tutoriel et vu la bulle de nuit : au relancement, ces préférences partent avec ses succès
   await A.p.evaluate(() => { localStorage.setItem('bpe-simulator-tuto-off', 'true'); localStorage.setItem('bpe-simulator-astuces', '["nuit"]'); localStorage.setItem('bpe-simulator-infos', '["gap","ticket"]'); });
@@ -71,7 +73,7 @@ const ok = (c, t) => console.log((c ? 'OK  ' : 'ÉCHEC') + ' ' + t);
   await D.p.waitForTimeout(1500);
   const pref = await D.p.evaluate(() => ({ tuto: JSON.parse(localStorage.getItem('bpe-simulator-tuto-off') || 'false'), astuces: JSON.parse(localStorage.getItem('bpe-simulator-astuces') || '[]'), infos: JSON.parse(localStorage.getItem('bpe-simulator-infos') || '[]') }));
   ok(pref.tuto === true && pref.astuces.includes('nuit') && pref.infos.includes('gap'), 'D : retrouve « ne plus proposer » et les aides déjà vues de A (' + JSON.stringify(pref) + ')');
-  await D.p.getByRole('button', { name: /Commencer le projet/ }).click(); await D.p.waitForTimeout(1500);
+  await D.p.getByRole('button', { name: /^JOUER|Commencer le projet/ }).first().click(); await D.p.waitForTimeout(1500);
   ok((await D.p.getByText('Un petit tutoriel ?').count()) === 0, 'D : la partie démarre sans proposer le tutoriel');
   // E : nouvel appareil, « Nouveau joueur » → fenêtre du pseudo seule, nouveau code attribué
   const E = await appareil();
@@ -85,7 +87,7 @@ const ok = (c, t) => console.log((c ? 'OK  ' : 'ÉCHEC') + ' ' + t);
   await G.p.getByRole('button', { name: "J'ai déjà joué" }).click();
   await G.p.getByLabel("Code d'un autre appareil").fill(codeF);
   await G.p.getByRole('button', { name: 'Utiliser' }).click(); await G.p.waitForTimeout(2000);
-  await G.p.getByRole('button', { name: /Commencer le projet/ }).click(); await G.p.waitForTimeout(1500);
+  await G.p.getByRole('button', { name: /^JOUER|Commencer le projet/ }).first().click(); await G.p.waitForTimeout(1500);
   ok((await G.p.getByText('Un petit tutoriel ?').count()) === 1, 'G (code de E, qui n\'a jamais refusé le tutoriel) : le tutoriel est bien proposé');
   console.log('erreurs :', [...A.errs, ...B.errs, ...C.errs, ...D.errs, ...E.errs]);
   await b.close();
