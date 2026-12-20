@@ -14522,29 +14522,38 @@ if (!window.React || !window.ReactDOM) {
       let w = r && Ca.find((f) => f.id === r.heroId),
         B = Ca[cIdx],
         // Cadre « BPE Simulator » : sur grand écran, il monte dans la rangée du pseudo et des boutons du haut (haut aligné sur eux)
-        cTitreEl = () =>
-          a.default.createElement(
+        // Titre « BPE Simulator » sans cadre : lettres blanches contourées, en relief bleu puis noir (style arcade),
+        // étiquette Divalife dessous ; en portrait, sur deux lignes, et les héros passent légèrement devant
+        cTitreEl = () => {
+          let deuxL = !cTitLigne,
+            tB = Math.round(cTitre * (deuxL ? 2 : 1.25)),
+            tS = Math.round(cTitre * (deuxL ? 1.6 : 1.25)),
+            ombre = (t) => {
+              let o = Math.max(2, Math.round(t / 20)),
+                r = Math.max(4, Math.round(t / 10));
+              return [
+                `${o}px 0 0 ${W}`, `-${o}px 0 0 ${W}`, `0 ${o}px 0 ${W}`, `0 -${o}px 0 ${W}`,
+                `${o}px ${o}px 0 ${W}`, `-${o}px -${o}px 0 ${W}`, `${o}px -${o}px 0 ${W}`, `-${o}px ${o}px 0 ${W}`,
+                `${r}px ${r}px 0 #0E7490`, `${r + o}px ${r + o}px 0 ${W}`,
+              ].join(",");
+            },
+            mot = (txt, t) => a.default.createElement("span", { style: { fontSize: t, lineHeight: 1.05, textShadow: ombre(t), whiteSpace: "nowrap" } }, txt);
+          return a.default.createElement(
             "div",
-            { className: cPay ? "text-center" : "w-full text-center", ref: cTit },
+            { className: cPay ? "text-center" : "w-full text-center", ref: cTit, style: deuxL ? { marginBottom: -Math.round(cTitre * 0.4), position: "relative", zIndex: 0 } : undefined },
             a.default.createElement(
               "div",
-              {
-                className:
-                  // portrait : le cadre prend toute la largeur de la colonne (bords alignés sur la fiche et les boutons du haut)
-                  (cPay ? "inline-flex" : "flex w-full justify-center") + " items-center gap-3 border-4 bg-[#0E7490] px-3 py-1 text-white sm:px-5",
-                style: { borderColor: W, boxShadow: `5px 5px 0 ${W}`, paddingLeft: Math.round(cTitre * 0.4), paddingRight: Math.round(cTitre * 0.4) },
-              },
+              { className: "inline-flex items-center text-white", style: { flexDirection: deuxL ? "column" : "row", gap: deuxL ? Math.round(cTitre * 0.3) : Math.round(cTitre * 0.5), paddingRight: Math.round(cTitre * 0.2) } },
               a.default.createElement(
                 "h1",
-                {
-                  className: "font-bold leading-tight",
-                  style: { fontFamily: Lr, textWrap: "balance", fontSize: cTitre },
-                },
-                "BPE Simulator",
+                { className: "flex font-bold", style: { fontFamily: Lr, flexDirection: deuxL ? "column" : "row", alignItems: "center", columnGap: Math.round(cTitre * 0.4) } },
+                mot("BPE", tB),
+                deuxL ? mot("Simulator", tS) : mot("Simulator", tS),
               ),
               a.default.createElement(Xi, { h: Math.max(22, Math.round(cTitre * 0.55)) }),
             ),
           );
+        };
       return a.default.createElement(
         "div",
         { className: "h-full w-full overflow-y-auto", ref: cOut, style: { scrollbarGutter: "stable both-edges" } },
