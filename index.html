@@ -2709,9 +2709,9 @@ if (!window.React || !window.ReactDOM) {
           role: "Ma\xEEtre Yoda",
           pitch: "Parle beaucoup, mais pas pour rien dire. Il trouve sa force dans les requ\xEAtes.",
           atout: "N\xE9gociateur",
-          atoutTxt: "Premi\xE8re mission b.workchoc offerte",
+          atoutTxt: "Premi\xE8re mission b.workchoc offerte, consultant \xE0 7\u00A0%",
           conseil:
-            "Il obtient sa premi\xE8re mission b.workchoc gratuitement\u00A0: le consultant apporte 5\u00A0% d'avancement en plus de tes clics, sans toucher au budget du Comex.",
+            "Il obtient sa premi\xE8re mission b.workchoc gratuitement, et ses consultants b.workchoc apportent 7\u00A0% d'avancement en plus de tes clics au lieu de 5\u00A0%.",
           look: {
             skin: "#F0C2A0",
             skinS: "#D49E7C",
@@ -9539,7 +9539,8 @@ if (!window.React || !window.ReactDOM) {
             (e.bwSpent += c),
             (e.dirty = !0),
             vt.caisse(),
-            (e.boostReste = Jr),
+            // François (Négociateur) : son consultant apporte 7 % au lieu de 5 %
+            (e.boostReste = t.id === "francois" ? 7e3 : Jr),
             tn(),
             Mt("b.workchoc", "bw", "", 3e3, { ligne: !0, fx: [c ? { txt: "\u2212" + et(c) + " \u20AC", couleur: "#B91C1C" } : { txt: "mission offerte", couleur: "#15803D" }] }),
             d());
