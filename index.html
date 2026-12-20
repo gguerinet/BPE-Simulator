@@ -13334,9 +13334,14 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
           decoForce = null;
         }
       };
-    function DecoApercu({ id, zoom: z = 3, slot: so }) {
-      let ref = (0, a.useRef)(null),
-        img = (0, a.useMemo)(() => {
+    // Vignettes de la boutique : dessinées pixel par pixel sur tout le bureau (long), donc gardées une fois faites
+    // et préparées en tâche de fond peu après le lancement, pour que la boutique s'ouvre aussitôt
+    var decoApCache = new Map(),
+      decoApercuImg = (id, so) => {
+        let k = id + "|" + (so || "") + "|" + new Date().getMonth(),
+          v = decoApCache.get(k);
+        if (v) return v;
+        v = (() => {
           let col = (c) => (c ? (typeof c == "string" ? l(c) : c) : null);
           if (!so && (DECO_MUR[id] || DECO_MP[id])) {
             let f = DECO_MUR[id] || DECO_MP[id],
@@ -13364,7 +13369,27 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
             d = new Uint8ClampedArray(w * hh * 4);
           for (let y = 0; y < hh; y++) d.set(g.d.subarray(((y0 + y) * Lt + x0) * 4, ((y0 + y) * Lt + x1 + 1) * 4), y * w * 4);
           return { w, h: hh, d };
-        }, [id, so]);
+        })();
+        return (decoApCache.set(k, v), v);
+      };
+    setTimeout(() => {
+      try {
+        let L = [];
+        DECO.forEach((e) => (L.push(["__origine_" + e.id, e.id]), e.items.forEach((x) => L.push([x.id, void 0]))));
+        let suite = () => {
+          let t = L.shift();
+          if (!t) return;
+          try {
+            decoApercuImg(t[0], t[1]);
+          } catch (e) {}
+          setTimeout(suite, 40);
+        };
+        suite();
+      } catch (e) {}
+    }, 2500);
+    function DecoApercu({ id, zoom: z = 3, slot: so }) {
+      let ref = (0, a.useRef)(null),
+        img = (0, a.useMemo)(() => decoApercuImg(id, so), [id, so]);
       (0, a.useEffect)(() => {
         let c = ref.current;
         c && c.getContext("2d").putImageData(new ImageData(img.d, img.w, img.h), 0, 0);
