@@ -5660,6 +5660,8 @@ if (!window.React || !window.ReactDOM) {
    en partie seuls les boutons l'évitent, à l'accueil le pied de page (on peut défiler jusqu'à lui) */
 .jde-root{padding-bottom:0!important;}
 .jde-en-jeu .jde-barre{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));}
+.jde-rap-cadre{padding-bottom:max(8px,env(safe-area-inset-bottom,0px))!important;}
+@media (min-width:640px){.jde-rap-cadre{padding-bottom:max(16px,env(safe-area-inset-bottom,0px))!important;}}
 /* fenêtres (fond sombre plein écran) : la marge s'élargit pour ne jamais passer sous l'encoche ni sous la barre d'accueil */
 .fixed.inset-0[class*="bg-[#0B1B2B]"],.fixed.inset-0[class*="bg-black/"],.jde-voile{padding-top:max(12px,env(safe-area-inset-top,0px))!important;padding-right:max(12px,env(safe-area-inset-right,0px))!important;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))!important;padding-left:max(12px,env(safe-area-inset-left,0px))!important;}
 @media (max-height: 520px){
@@ -7724,6 +7726,19 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
       t.nf = 0;
       for (let f of r.confetti) t.rect(Math.round(f.x), Math.round(f.y), f.s, f.s, f.c);
     }
+    // zones sûres de l'écran (encoche, barre d'accueil de l'iPhone), en px
+    var jdeIns = () => {
+      try {
+        let d = document.createElement("div");
+        d.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
+        document.body.appendChild(d);
+        let c = getComputedStyle(d),
+          r = { t: parseFloat(c.paddingTop) || 0, r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0 };
+        return (d.remove(), r);
+      } catch (e) {
+        return { t: 0, r: 0, b: 0, l: 0 };
+      }
+    };
     var tactile = () => {
         try {
           return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
@@ -7792,7 +7807,13 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
     function TutoVue({ etape: t, setEtape: r, onFin: i }) {
       let h = a.default.createElement,
         o = TUTO[t],
-        [n, d] = (0, a.useState)(null);
+        [n0, d] = (0, a.useState)(null),
+        cadre = (0, a.useRef)(null),
+        // repère du calque : il peut être décalé par rapport à l'écran (marges des zones sûres de l'iPhone)
+        cq = cadre.current ? cadre.current.getBoundingClientRect() : null,
+        ox = cq ? cq.left : 0,
+        oy = cq ? cq.top : 0,
+        n = n0 && { ...n0, x: n0.x - ox, y: n0.y - oy, poly: n0.poly && n0.poly.map((e) => [e[0] - ox, e[1] - oy]) };
       (0, a.useLayoutEffect)(() => {
         let e = () => {
           if (!o.cible) return d(null);
@@ -7821,24 +7842,26 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
         };
         return (e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e));
       }, [t]);
-      let u = typeof window < "u" ? window.innerWidth : 800,
-        p = typeof window < "u" ? window.innerHeight : 600,
-        s = Math.min(400, u - 24),
+      let u = cq ? cq.width : typeof window < "u" ? window.innerWidth : 800,
+        p = cq ? cq.height : typeof window < "u" ? window.innerHeight : 600,
+        z0 = jdeIns(),
+        zs = cq ? { l: Math.max(0, z0.l - ox), t: Math.max(0, z0.t - oy), r: Math.max(0, ox + cq.width - (window.innerWidth - z0.r)), b: Math.max(0, oy + cq.height - (window.innerHeight - z0.b)) } : z0,
+        s = Math.min(400, u - 24 - zs.l - zs.r),
         k = 8,
         L = n
           ? (() => {
-              let e = Math.max(12, Math.min(u - s - 12, n.x + n.w / 2 - s / 2)),
-                ha = n.y - k - 22,
-                hb = p - (n.y + n.h + k) - 22;
-              let wa = n.x - k - 22,
-                wb = u - (n.x + n.w + k) - 22;
+              let e = Math.max(12 + zs.l, Math.min(u - s - 12 - zs.r, n.x + n.w / 2 - s / 2)),
+                ha = n.y - k - 22 - zs.t,
+                hb = p - (n.y + n.h + k) - 22 - zs.b;
+              let wa = n.x - k - 22 - zs.l,
+                wb = u - (n.x + n.w + k) - 22 - zs.r;
               return Math.max(ha, hb) < 190
                 ? Math.max(wa, wb) >= 280
                   ? {
                       width: Math.min(s, Math.max(wa, wb)),
                       left: wb >= wa ? n.x + n.w + k + 12 : n.x - k - 12 - Math.min(s, wa),
-                      top: Math.max(12, Math.min(p - 260, n.y + n.h / 2 - 130)),
-                      maxHeight: p - 24,
+                      top: Math.max(12 + zs.t, Math.min(p - 260 - zs.b, n.y + n.h / 2 - 130)),
+                      maxHeight: p - 24 - zs.t - zs.b,
                     }
                   : null
                 : ha > hb
@@ -7851,6 +7874,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
         "div",
         {
           className: "fixed inset-0 z-50",
+          ref: cadre,
           role: "dialog",
           "aria-modal": "true",
           "aria-label": "Tutoriel",
@@ -7899,7 +7923,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
           "div",
           {
             className: "jde-pop flex flex-col overflow-y-auto border-4 bg-[#FFFBEB] p-3",
-            style: { width: (L && L.width) || s, maxHeight: L ? L.maxHeight : p - 24, borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W },
+            style: { overflowX: "hidden", width: (L && L.width) || s, maxHeight: L ? L.maxHeight : p - 24, borderColor: W, boxShadow: `6px 6px 0 ${W}`, color: W },
           },
           h(
             "div",
@@ -7948,7 +7972,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
             ),
           h(
             "div",
-            { className: "mt-3 flex items-center justify-between gap-2" },
+            { className: "mt-3 flex flex-wrap items-center justify-between gap-2" },
             h(
               "button",
               {
@@ -7964,10 +7988,10 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
               "div",
               { className: "flex gap-2" },
               t > 0 &&
-                h(mt, { bg: "#E0F2FE", fg: W, onClick: () => r(t - 1), className: "relative px-3 py-1 text-base", style: { whiteSpace: "nowrap", paddingRight: 24 } }, "Pr\xE9c\xE9dent", h(Touche, { k: "B", coin: !0 })),
+                h(mt, { bg: "#E0F2FE", fg: W, onClick: () => r(t - 1), className: "relative px-3 py-1 text-base", style: { whiteSpace: "nowrap", paddingRight: tactile() ? 12 : 24 } }, "Pr\xE9c\xE9dent", h(Touche, { k: "B", coin: !0 })),
               h(
                 mt,
-                { bg: "#F97316", fg: W, onClick: () => (b ? i() : r(t + 1)), className: "relative px-3 py-1 text-base", style: { whiteSpace: "nowrap", paddingRight: 24 } },
+                { bg: "#F97316", fg: W, onClick: () => (b ? i() : r(t + 1)), className: "relative px-3 py-1 text-base", style: { whiteSpace: "nowrap", paddingRight: tactile() ? 12 : 24 } },
                 b ? "Commencer" : "Suivant",
                 h(Touche, { k: "A", coin: !0 }),
               ),
@@ -11772,7 +11796,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
               "aria-label": "Comment choisir",
               ref: (el) => {
                 if (!el) return;
-                let bas = window.innerHeight - el.getBoundingClientRect().top - 6;
+                let bas = window.innerHeight - el.getBoundingClientRect().top - 6 - jdeIns().b;
                 bas > 120 && el.scrollHeight > bas && ((el.style.maxHeight = bas + "px"), (el.style.overflowY = "auto"));
               },
               className: "absolute flex flex-col p-3 text-left",
@@ -15720,7 +15744,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
               );
       return a.default.createElement(
         "div",
-        { className: "flex h-full w-full items-center justify-center overflow-hidden p-2 sm:p-4" },
+        { className: "jde-rap-cadre flex h-full w-full items-center justify-center overflow-hidden p-2 sm:p-4" },
         a.default.createElement(
           "div",
           {
