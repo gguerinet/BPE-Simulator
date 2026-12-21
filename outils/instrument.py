@@ -25,3 +25,9 @@ _a='sucSolde = (st) => Math.max(0, sucPieces(st) - decoDepense(st.deco.achats)),
 assert _a in _s
 _s=_s.replace(_a,_a+' __soldeTest = (window.__solde = () => sucSolde(sucLit())),',1)
 open(_p,'w').write(_s)
+# Conseil de pro accessible aux tests
+_s=open(_p).read()
+_a='    function ConseilPro({'
+assert _a in _s
+_s=_s.replace(_a,'    window.__conseil = (t) => conseilCalc(t);\n'+_a,1)
+open(_p,'w').write(_s)
