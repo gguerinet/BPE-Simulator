@@ -7739,6 +7739,48 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
         return { t: 0, r: 0, b: 0, l: 0 };
       }
     };
+    // Navigation au clavier : à la fermeture d'une fenêtre (aria-modal), le curseur revient sur le bouton qui l'a ouverte.
+    // Seulement si ce bouton avait le focus clavier visible (pas de focus imposé après un clic à la souris ou au doigt).
+    (() => {
+      try {
+        let ouv = [],
+          avant = 0,
+          sel = '[aria-modal="true"]',
+          hors = (e) => e && e !== document.body && e.isConnected && !e.closest(sel),
+          // dernier élément focalisé au clavier hors des fenêtres (une fenêtre peut placer le focus sur son bouton Fermer avant qu'on la voie)
+          der = null;
+        document.addEventListener(
+          "focusin",
+          (e) => {
+            let f = e.target,
+              v = !1;
+            try {
+              v = f.matches(":focus-visible");
+            } catch (x) {}
+            hors(f) && (der = v ? f : null);
+          },
+          !0,
+        );
+        document.addEventListener("focusout", (e) => e.relatedTarget || (der = null), !0);
+        new MutationObserver(() => {
+          let n = document.querySelectorAll(sel).length;
+          if (n > avant) {
+            let f = hors(document.activeElement) ? (document.activeElement === der ? der : null) : der;
+            for (let i = avant; i < n; i++) ouv.push(f && hors(f) ? f : null);
+          } else if (n < avant) {
+            let f = null;
+            for (let i = n; i < avant; i++) f = ouv.pop() || f;
+            ouv.length = n;
+            f &&
+              setTimeout(() => {
+                let x = document.activeElement;
+                hors(f) && (!x || x === document.body || !x.isConnected) && f.focus({ preventScroll: !0 });
+              }, 0);
+          }
+          avant = n;
+        }).observe(document.documentElement, { childList: !0, subtree: !0, attributes: !0, attributeFilter: ["aria-modal"] });
+      } catch (e) {}
+    })();
     var tactile = () => {
         try {
           return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
@@ -11901,7 +11943,11 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
       }, [t]);
       return a.default.createElement(
         "div",
-        { className: "fixed inset-0 z-50 flex items-center justify-center bg-[#0B1B2B]/80 p-3 sm:p-4" },
+        {
+          className: "fixed inset-0 z-50 flex items-center justify-center bg-[#0B1B2B]/80 p-3 sm:p-4",
+          // clic à côté : ferme les règles consultées (pas celles d'avant une partie, qui attendent « Commencer »)
+          onClick: (e) => r !== "Commencer" && e.target === e.currentTarget && t(),
+        },
         a.default.createElement(
           "div",
           {
