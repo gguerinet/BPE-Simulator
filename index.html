@@ -2738,7 +2738,7 @@ if (!window.React || !window.ReactDOM) {
           atout: "Flash",
           atoutTxt: "Caf\xE9s plus efficaces de 60\u00A0%",
           conseil:
-            "Une tasse lui rend 10\u00A0% d'\xE9nergie au lieu de 5\u00A0%\u00A0: id\xE9al pour tenir le rythme sans tomber en panne s\xE8che.",
+            `Une tasse lui rend ${cafeGab}\u00A0% d'\xE9nergie au lieu de ${pe}\u00A0%\u00A0: id\xE9al pour tenir le rythme sans tomber en panne s\xE8che.`,
           look: {
             skin: "#F1C6A4",
             skinS: "#D6A281",
@@ -9395,7 +9395,8 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
             return;
           }
           (c.cafeAnim && !c.cafeAnim.fx && cafeBoire(c));
-          let capMx = eMx(c),
+          // rentrer à la maison efface le malus des week-ends au bureau : le gain se calcule sur le maximum rétabli
+          let capMx = eMx(null),
             g = jSaut(wt(c)),
             M = wt(c),
             j = Math.round(Math.max(0, Math.min(capMx - c.energy, gWe(jWe(M))))),
@@ -9872,11 +9873,12 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
                   M.ctrlKey ||
                   M.metaKey ||
                   M.altKey ||
-                  (n.current.dilemma && (j === "a" || j === "b" || j === "c")
+                  // C répond « C » seulement sur un besoin (seule fiche à trois choix) ; sur les autres fiches, C sert le café comme le bouton
+                  (n.current.dilemma && (j === "a" || j === "b" || (j === "c" && n.current.dilemma.kind === "gap"))
                     ? (M.preventDefault(), Gt.current.decide(j.toUpperCase()))
                     : j === "d"
                       ? (M.preventDefault(), Gt.current.dormir())
-                      : j === "c" && !n.current.dilemma
+                      : j === "c"
                         ? (M.preventDefault(), Gt.current.drinkCoffee())
                         : j === "w"
                           ? (M.preventDefault(), Gt.current.callBW())
@@ -11424,7 +11426,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
                     "span",
                     { className: "text-[12px] font-normal leading-tight" },
                     // Même calcul que le retour réel : le café en cours est bu avant de partir
-                    ft(`retour lundi avec +${et(Math.round(Math.max(0, Math.min(gWe(dt.jours), eMx(Z) - Z.energy - (Z.cafeAttente || 0)))))}\u00A0% d'\xE9nergie`),
+                    ft(`retour lundi avec +${et(Math.round(Math.max(0, Math.min(gWe(dt.jours), eMx(null) - Z.energy - (Z.cafeAttente || 0)))))}\u00A0% d'\xE9nergie`),
                   ),
                 ),
                 a.default.createElement(
@@ -11696,7 +11698,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
           "Les visites",
           [
             "Un visiteur entre, une fiche s'ouvre\u00A0: à toi de choisir.",
-            ["Besoin", `accepter rapporte +1 à +3 de qualité contre 1 à 3\u00A0% d'avancement, mais gare aux fausses bonnes idées, qui font perdre autant de qualité. Refuser une fausse bonne idée rapporte +1 à +3 de qualité\u00A0; refuser un vrai besoin coûte 2 de qualité. Arbitrer coûte ${ie}\u00A0% d'énergie\u00A0: la réunion gaps, toutes les 3 semaines, tranche à ta place sans se tromper.`],
+            ["Besoin", `accepter rapporte +1 à +3 de qualité contre 1 à 3\u00A0% d'avancement, mais gare aux fausses bonnes idées, qui font perdre autant de qualité. Refuser une fausse bonne idée rapporte +1 à +3 de qualité\u00A0; refuser un vrai besoin coûte 2 de qualité. Arbitrer coûte ${ie}\u00A0% d'énergie (${ie * Tt.gapFacteur({ id: "samuel" })}\u00A0% pour Samuel)\u00A0: la réunion gaps, toutes les 3 semaines, tranche à ta place sans se tromper.`],
             ["Ticket", `le traiter coûte ${oi}\u00A0% d'énergie et rapporte +1,5 de qualité\u00A0; le passer à la TMA coûte 1 de qualité (0,5 pour Hugues), et il peut revenir.`],
             ["Atelier PMO", `le suivre coûte ${ai}\u00A0% d'énergie et 1\u00A0% d'avancement (0,5\u00A0% pour Samuel)\u00A0; le sécher coûte 2 de qualité.`],
             ["Direction projet", "dès 50\u00A0% d'avancement (7\u00A0% des visites jusqu'à 60\u00A0%, puis 12\u00A0%), au plus une fois par semaine. Accepter, c'est travailler le week-end suivant pour une autre société, sans repos ni avancement, et perdre 20\u00A0% d'énergie maximale le lundi. Refuser coûte 2 de qualité."],
