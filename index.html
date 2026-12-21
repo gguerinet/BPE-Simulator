@@ -2738,7 +2738,7 @@ if (!window.React || !window.ReactDOM) {
           atout: "Flash",
           atoutTxt: "Caf\xE9s plus efficaces de 60\u00A0%",
           conseil:
-            "Une tasse lui rend 10\u00A0% d'\xE9nergie au lieu de 5\u00A0%\u00A0: id\xE9al pour tenir le rythme sans tomber en panne s\xE8che.",
+            `Une tasse lui rend ${cafeGab}\u00A0% d'\xE9nergie au lieu de ${pe}\u00A0%\u00A0: id\xE9al pour tenir le rythme sans tomber en panne s\xE8che.`,
           look: {
             skin: "#F1C6A4",
             skinS: "#D6A281",
@@ -7739,6 +7739,48 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
         return { t: 0, r: 0, b: 0, l: 0 };
       }
     };
+    // Navigation au clavier : à la fermeture d'une fenêtre (aria-modal), le curseur revient sur le bouton qui l'a ouverte.
+    // Seulement si ce bouton avait le focus clavier visible (pas de focus imposé après un clic à la souris ou au doigt).
+    (() => {
+      try {
+        let ouv = [],
+          avant = 0,
+          sel = '[aria-modal="true"]',
+          hors = (e) => e && e !== document.body && e.isConnected && !e.closest(sel),
+          // dernier élément focalisé au clavier hors des fenêtres (une fenêtre peut placer le focus sur son bouton Fermer avant qu'on la voie)
+          der = null;
+        document.addEventListener(
+          "focusin",
+          (e) => {
+            let f = e.target,
+              v = !1;
+            try {
+              v = f.matches(":focus-visible");
+            } catch (x) {}
+            hors(f) && (der = v ? f : null);
+          },
+          !0,
+        );
+        document.addEventListener("focusout", (e) => e.relatedTarget || (der = null), !0);
+        new MutationObserver(() => {
+          let n = document.querySelectorAll(sel).length;
+          if (n > avant) {
+            let f = hors(document.activeElement) ? (document.activeElement === der ? der : null) : der;
+            for (let i = avant; i < n; i++) ouv.push(f && hors(f) ? f : null);
+          } else if (n < avant) {
+            let f = null;
+            for (let i = n; i < avant; i++) f = ouv.pop() || f;
+            ouv.length = n;
+            f &&
+              setTimeout(() => {
+                let x = document.activeElement;
+                hors(f) && (!x || x === document.body || !x.isConnected) && f.focus({ preventScroll: !0 });
+              }, 0);
+          }
+          avant = n;
+        }).observe(document.documentElement, { childList: !0, subtree: !0, attributes: !0, attributeFilter: ["aria-modal"] });
+      } catch (e) {}
+    })();
     var tactile = () => {
         try {
           return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
@@ -9353,7 +9395,8 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
             return;
           }
           (c.cafeAnim && !c.cafeAnim.fx && cafeBoire(c));
-          let capMx = eMx(c),
+          // rentrer à la maison efface le malus des week-ends au bureau : le gain se calcule sur le maximum rétabli
+          let capMx = eMx(null),
             g = jSaut(wt(c)),
             M = wt(c),
             j = Math.round(Math.max(0, Math.min(capMx - c.energy, gWe(jWe(M))))),
@@ -9830,11 +9873,12 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
                   M.ctrlKey ||
                   M.metaKey ||
                   M.altKey ||
-                  (n.current.dilemma && (j === "a" || j === "b" || j === "c")
+                  // C répond « C » seulement sur un besoin (seule fiche à trois choix) ; sur les autres fiches, C sert le café comme le bouton
+                  (n.current.dilemma && (j === "a" || j === "b" || (j === "c" && n.current.dilemma.kind === "gap"))
                     ? (M.preventDefault(), Gt.current.decide(j.toUpperCase()))
                     : j === "d"
                       ? (M.preventDefault(), Gt.current.dormir())
-                      : j === "c" && !n.current.dilemma
+                      : j === "c"
                         ? (M.preventDefault(), Gt.current.drinkCoffee())
                         : j === "w"
                           ? (M.preventDefault(), Gt.current.callBW())
@@ -11382,7 +11426,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
                     "span",
                     { className: "text-[12px] font-normal leading-tight" },
                     // Même calcul que le retour réel : le café en cours est bu avant de partir
-                    ft(`retour lundi avec +${et(Math.round(Math.max(0, Math.min(gWe(dt.jours), eMx(Z) - Z.energy - (Z.cafeAttente || 0)))))}\u00A0% d'\xE9nergie`),
+                    ft(`retour lundi avec +${et(Math.round(Math.max(0, Math.min(gWe(dt.jours), eMx(null) - Z.energy - (Z.cafeAttente || 0)))))}\u00A0% d'\xE9nergie`),
                   ),
                 ),
                 a.default.createElement(
@@ -11654,7 +11698,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
           "Les visites",
           [
             "Un visiteur entre, une fiche s'ouvre\u00A0: à toi de choisir.",
-            ["Besoin", `accepter rapporte +1 à +3 de qualité contre 1 à 3\u00A0% d'avancement, mais gare aux fausses bonnes idées, qui font perdre autant de qualité. Refuser une fausse bonne idée rapporte +1 à +3 de qualité\u00A0; refuser un vrai besoin coûte 2 de qualité. Arbitrer coûte ${ie}\u00A0% d'énergie\u00A0: la réunion gaps, toutes les 3 semaines, tranche à ta place sans se tromper.`],
+            ["Besoin", `accepter rapporte +1 à +3 de qualité contre 1 à 3\u00A0% d'avancement, mais gare aux fausses bonnes idées, qui font perdre autant de qualité. Refuser une fausse bonne idée rapporte +1 à +3 de qualité\u00A0; refuser un vrai besoin coûte 2 de qualité. Arbitrer coûte ${ie}\u00A0% d'énergie (${ie * Tt.gapFacteur({ id: "samuel" })}\u00A0% pour Samuel)\u00A0: la réunion gaps, toutes les 3 semaines, tranche à ta place sans se tromper.`],
             ["Ticket", `le traiter coûte ${oi}\u00A0% d'énergie et rapporte +1,5 de qualité\u00A0; le passer à la TMA coûte 1 de qualité (0,5 pour Hugues), et il peut revenir.`],
             ["Atelier PMO", `le suivre coûte ${ai}\u00A0% d'énergie et 1\u00A0% d'avancement (0,5\u00A0% pour Samuel)\u00A0; le sécher coûte 2 de qualité.`],
             ["Direction projet", "dès 50\u00A0% d'avancement (7\u00A0% des visites jusqu'à 60\u00A0%, puis 12\u00A0%), au plus une fois par semaine. Accepter, c'est travailler le week-end suivant pour une autre société, sans repos ni avancement, et perdre 20\u00A0% d'énergie maximale le lundi. Refuser coûte 2 de qualité."],
@@ -11901,7 +11945,11 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
       }, [t]);
       return a.default.createElement(
         "div",
-        { className: "fixed inset-0 z-50 flex items-center justify-center bg-[#0B1B2B]/80 p-3 sm:p-4" },
+        {
+          className: "fixed inset-0 z-50 flex items-center justify-center bg-[#0B1B2B]/80 p-3 sm:p-4",
+          // clic à côté : ferme les règles consultées (pas celles d'avant une partie, qui attendent « Commencer »)
+          onClick: (e) => r !== "Commencer" && e.target === e.currentTarget && t(),
+        },
         a.default.createElement(
           "div",
           {
