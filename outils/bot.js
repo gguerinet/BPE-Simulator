@@ -10,6 +10,8 @@ window.__bot = (P) => {
     const v = (k) => window.__viol.length < 20 && window.__viol.push(k + ' j' + Math.floor(g.days) + ' e' + g.energy.toFixed(2) + ' mx' + mx + ' q' + g.quality + ' pu' + g.pu + ' busy' + g.busy);
     if (g.energy > mx + 0.01) v('energie>max'); if (g.energy < 0) v('energie<0'); if (g.quality < 0 || g.quality > 100) v('qualite');
     if (g.pu < 0 || g.pu > 1e5) v('pu');
+    for (const k in g) if (typeof g[k] === 'number' && !Number.isFinite(g[k]) && !(window.__nanVu || (window.__nanVu = {}))[k]) { window.__nanVu[k] = 1; v('non-fini ' + k + '=' + g[k]); }
+    const jt = g.days; if (window.__jPrev != null && jt < window.__jPrev - 1e-6 && !window.__jRecul) { window.__jRecul = 1; v('jours qui reculent ' + window.__jPrev.toFixed(3) + '→' + jt.toFixed(3)); } window.__jPrev = jt;
     if (g.busy) { window.__bz = window.__bz || { k: g.busy, t: performance.now() }; if (window.__bz.k !== g.busy) window.__bz = { k: g.busy, t: performance.now() }; else if (performance.now() - window.__bz.t > 60000 && !window.__bzv) { window.__bzv = 1; v('busy>60s ' + g.busy); } } else window.__bz = null;
     if (g.golive) return;
     const m = A.msg();
