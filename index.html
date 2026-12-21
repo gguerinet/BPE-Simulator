@@ -5734,23 +5734,20 @@ if (!window.React || !window.ReactDOM) {
   .jde-pause{max-height:calc(100dvh - max(6px,env(safe-area-inset-top,0px)) - max(6px,env(safe-area-inset-bottom,0px)))!important;}
 }
 /* Conseil de pro : sous Coût et Qualité dès 768 px, après l'appréciation du Comex sur téléphone */
-.jde-conseil-1{display:none}@media (min-width:768px){.jde-conseil-1{display:block}.jde-conseil-2{display:none}}
 /* Rapport Comex : 3 colonnes dès 1024 px, le graphique des indicateurs reste dans sa colonne de droite */
-@media (width >= 64rem){.jde-rapport{grid-template-columns:1.15fr 1fr 1fr}}
+/* Rapport Comex : encarts répartis en colonnes de hauteurs égales (1 sur téléphone, 2 dès 768 px, 3 dès 1280 px), dans l'ordre de lecture */
+.jde-flux{column-count:1;column-gap:12px}
+.jde-flux>.jde-col{display:contents}
+.jde-flux>.jde-col>*{break-inside:avoid;margin-bottom:8px}
+@media (min-width:640px){.jde-flux>.jde-col>*{margin-bottom:12px}}
+@media (min-width:768px){.jde-flux{column-count:2}}
+@media (min-width:1280px){.jde-flux{column-count:3}}
 @media (hover: none) and (pointer: coarse){.jde-kbd{display:none!important}}
 .jde-root p,.jde-root span,.jde-root div,.jde-root button{text-wrap:pretty;}
 .jde-pop,.jde-pop *{text-wrap:balance;}
 /* « text-wrap » ci-dessus remet aussi le retour à la ligne : les textes tronqués (pseudos du classement, de l'accueil…)
    passaient sur plusieurs lignes et dépassaient de leur encart au lieu de finir par « … » */
 .jde-root .truncate,.jde-root .truncate *,.jde-pop .truncate,.jde-pop .truncate *{white-space:nowrap;text-wrap-mode:nowrap;}
-/* Rapport Comex sur tablette (deux colonnes) : indicateurs sous la 1re colonne, journal des arbitrages sous la 2e (placé par le code),
-   au lieu de laisser un vide sous la 1re colonne */
-@media (min-width: 768px) and (max-width: 1279.98px){
-  .jde-rapport{align-content:start;}
-  .jde-rapport>*{align-self:start;}
-  .jde-rapport>:nth-child(1){grid-column:1;grid-row:1;}
-  .jde-rapport>:nth-child(2){grid-column:2;grid-row:1 / span 2;}
-  .jde-rapport>.jde-rapport-col3{grid-column:1;grid-row:2;}
 }
 /* boutons à libellé sur une seule ligne (Commencer le projet, Partager mon score) : même correction */
 .jde-root .jde-btn.whitespace-nowrap,.jde-pop .jde-btn.whitespace-nowrap{text-wrap-mode:nowrap;}
@@ -15842,8 +15839,8 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
             x,
           );
       // Journal des arbitrages ; sur tablette (deux colonnes), placé sous la 2e colonne pour ne pas laisser de vide
-      let jrTab = window.innerWidth >= 768 && window.innerWidth < 1280,
-        JRN = a.default.createElement(
+      // Journal des arbitrages (dernier encart du rapport ; absent si la partie n'a eu aucun besoin)
+      let JRN = !(t.journal && t.journal.length) ? null : a.default.createElement(
                 "section",
                 { className: "flex min-h-0 flex-col border-[3px] bg-white", style: { borderColor: W } },
                 a.default.createElement(
@@ -15954,14 +15951,17 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
             "div",
             {
               className:
-                "jde-rapport grid min-h-0 flex-1 gap-2 overflow-y-auto p-2 sm:gap-3 sm:p-3 md:grid-cols-2 xl:grid-cols-[1.15fr_1fr_1fr]",
+                "jde-rapport min-h-0 flex-1 overflow-y-auto p-2 sm:p-3",
               tabIndex: 0,
               role: "region",
               "aria-label": "Rapport Comex",
             },
             a.default.createElement(
               "div",
-              { className: "flex min-w-0 flex-col gap-2 sm:gap-3" },
+              { className: "jde-flux" },
+            a.default.createElement(
+              "div",
+              { className: "jde-col flex min-w-0 flex-col gap-2 sm:gap-3" },
               a.default.createElement(
                 "section",
                 { className: "border-[3px] bg-white", style: { borderColor: W } },
@@ -16174,14 +16174,13 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
                   ),
                 ),
               ),
-              a.default.createElement(ConseilPro, { t, Kt: kt, cls: "jde-conseil-1" }),
             ),
             a.default.createElement(
               "div",
-              { className: "flex min-w-0 flex-col gap-2 sm:gap-3" },
+              { className: "jde-col flex min-w-0 flex-col gap-2 sm:gap-3" },
               a.default.createElement(
                 "section",
-                { className: "border-[3px] bg-white p-2", style: { borderColor: W } },
+                { className: "jde-medaille border-[3px] bg-white p-2", style: { borderColor: W } },
                 a.default.createElement(
                   "div",
                   { className: "flex items-center gap-3" },
@@ -16313,12 +16312,11 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
                   ),
                 ),
               ),
-              a.default.createElement(ConseilPro, { t, Kt: kt, cls: "jde-conseil-2" }),
-              jrTab && JRN,
+              a.default.createElement(ConseilPro, { t, Kt: kt, cls: "" }),
             ),
             a.default.createElement(
               "div",
-              { className: "jde-rapport-col3 flex min-w-0 flex-col gap-2 sm:gap-3" },
+              { className: "jde-col jde-rapport-col3 flex min-w-0 flex-col gap-2 sm:gap-3" },
               a.default.createElement(
                 "section",
                 { className: "border-[3px] bg-white", style: { borderColor: W } },
@@ -16342,7 +16340,8 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
                   ),
                 ),
               ),
-              !jrTab && JRN,
+              JRN,
+            ),
             ),
           ),
           a.default.createElement(
