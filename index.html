@@ -5733,6 +5733,8 @@ if (!window.React || !window.ReactDOM) {
   .fixed.inset-0[class*="bg-[#0B1B2B]"],.fixed.inset-0[class*="bg-black/"],.jde-voile{padding-top:max(6px,env(safe-area-inset-top,0px))!important;padding-bottom:max(6px,env(safe-area-inset-bottom,0px))!important;}
   .jde-pause{max-height:calc(100dvh - max(6px,env(safe-area-inset-top,0px)) - max(6px,env(safe-area-inset-bottom,0px)))!important;}
 }
+/* Conseil de pro : sous Coût et Qualité dès 768 px, après l'appréciation du Comex sur téléphone */
+.jde-conseil-1{display:none}@media (min-width:768px){.jde-conseil-1{display:block}.jde-conseil-2{display:none}}
 /* Rapport Comex : 3 colonnes dès 1024 px, le graphique des indicateurs reste dans sa colonne de droite */
 @media (width >= 64rem){.jde-rapport{grid-template-columns:1.15fr 1fr 1fr}}
 @media (hover: none) and (pointer: coarse){.jde-kbd{display:none!important}}
@@ -15632,6 +15634,130 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
         det.length > 1 && a.default.createElement("span", { className: "text-[12px]" }, det.map(([g, l]) => `${l} +${et(g)}`).join(" \xB7 ")),
       );
     }
+    // Conseil de pro (rapport de fin) : la note la plus faible du Comex, ce qui l'a fait baisser dans la partie, et une piste courte
+    var conseilCalc = (t) => {
+      let n = C2(t),
+        ord = [["qualite", "la qualit\xE9", "#DB2777"], ["delai", "le d\xE9lai", "#0369A1"], ["budget", "le co\xFBt", "#15803D"]],
+        fb = ord.reduce((m, x) => (n[x[0]] < n[m[0]] ? x : m), ord[0]),
+        s = t.score || 0,
+        pl = (k, u, p) => k + " " + (k > 1 ? p || u + "s" : u),
+        un = (v) => et(nr(v), Number.isInteger(nr(v)) ? 0 : 1),
+        L = [],
+        tip = "";
+      if (n[fb[0]] >= 95) return { aucun: !0 };
+      if (fb[0] === "qualite") {
+        let dq = t.dq || {},
+          lib = {
+            tickets: t.nTicketsTMA ? pl(t.nTicketsTMA, "ticket pass\xE9", "tickets pass\xE9s") + " \xE0 la TMA" + (t.nTicketsRevenus ? `, dont ${t.nTicketsRevenus} revenu${t.nTicketsRevenus > 1 ? "s" : ""}` : "") : "Tickets",
+            regressions: t.nRegressions ? pl(t.nRegressions, "r\xE9gression") : "R\xE9gressions",
+            gaps: "Besoins mal jug\xE9s",
+            ateliers: t.nAteliersRefuses ? pl(t.nAteliersRefuses, "atelier PMO s\xE9ch\xE9", "ateliers PMO s\xE9ch\xE9s") : "Ateliers PMO",
+            direction: "Direction projet refus\xE9e",
+            gonogo: "Go/no-go",
+            consultant: "Consultant b.workchoc",
+          },
+          cs = {
+            tickets: "Traite plus de tickets toi-m\xEAme. La TMA soulage sur le moment, mais la qualit\xE9 en paie le prix.",
+            regressions: "Les r\xE9gressions sont in\xE9vitables. Garde une marge de qualit\xE9 pour les encaisser.",
+            gaps: "M\xE9fie-toi des fausses bonnes id\xE9es. Dans le doute, la r\xE9union gaps tranche sans se tromper.",
+            ateliers: "S\xE9cher les ateliers PMO co\xFBte de la qualit\xE9. Suis-en quelques-uns quand ton \xE9nergie le permet.",
+            direction: "Refuser la direction projet co\xFBte de la qualit\xE9. Un oui de temps en temps peut valoir le coup.",
+          },
+          neg = Object.keys(lib)
+            .map((k) => [k, dq[k] || 0])
+            .filter((x) => x[1] <= -0.5)
+            .sort((x, y) => x[1] - y[1]);
+        L = neg.slice(0, 3).map(([k, v]) => [lib[k], "\u2212" + un(-v)]);
+        tip = (neg[0] && cs[neg[0][0]]) || "Accepte les vrais besoins et traite tes tickets. Chaque point de qualit\xE9 compte.";
+      } else if (fb[0] === "delai") {
+        let mv = t.mouvAv || {},
+          it = [
+            ["burnout", "Arr\xEAts maladie", t.burnout || 0, "j"],
+            ["wem", "Week-ends \xE0 la maison", t.joursWEM || 0, "j"],
+            ["urg", "Urgences autre soci\xE9t\xE9", t.joursUrg || 0, "j"],
+            ["imprevus", "Impr\xE9vus", (mv.imprevus || 0) / 1e3, "%"],
+            ["gaps", "Besoins accept\xE9s", (mv.gaps || 0) / 1e3, "%"],
+            ["ateliers", "Ateliers PMO", (mv.ateliers || 0) / 1e3, "%"],
+            ["gonogo", "Recette du NO-GO", (mv.gonogo || 0) / 1e3, "%"],
+          ]
+            .filter((x) => x[2] >= 0.5)
+            .sort((x, y) => y[2] - x[2]),
+          cs = {
+            burnout: "Un arr\xEAt maladie co\xFBte des jours entiers. Dors et prends ton caf\xE9 avant d'\xEAtre \xE0 sec.",
+            wem: "Rester au bureau certains week-ends fait gagner du temps. Ton \xE9nergie en p\xE2tit, alors choisis bien le moment.",
+            urg: "Les week-ends pour une autre soci\xE9t\xE9 ne font pas avancer Divalife. Refuse-les quand le d\xE9lai presse.",
+            imprevus: "Les impr\xE9vus font reculer le projet. Garde de l'avance pour les absorber.",
+            gaps: "Chaque besoin accept\xE9 retarde le projet. Garde tes oui pour ceux qui en valent la peine.",
+            ateliers: "Les ateliers PMO font reculer l'avancement. S\xE8che-en quelques-uns quand le d\xE9lai presse.",
+            gonogo: "Le NO-GO co\xFBte de l'avancement. Avec une bonne qualit\xE9, le GO devient un pari raisonnable.",
+          };
+        L = it.slice(0, 3).map(([k, l, v, u]) => [l, u === "j" ? "+" + un(v) + "\u00A0j" : "\u2212" + un(v) + "\u00A0%"]);
+        tip = (it[0] && cs[it[0][0]]) || "Clique sans rel\xE2che et garde ton \xE9nergie pour les moments cl\xE9s. Un consultant b.workchoc peut aussi acc\xE9l\xE9rer.";
+      } else {
+        let k = Math.round((t.cout || 0) / In);
+        k && (L = [[pl(k, "mission b.workchoc pay\xE9e", "missions b.workchoc pay\xE9es"), et(t.cout || 0) + "\u00A0\u20AC"]]);
+        tip = "Chaque mission b.workchoc p\xE8se lourd sur la note de co\xFBt. Garde-les pour les moments o\xF9 le d\xE9lai est vraiment menac\xE9.";
+      }
+      let suiv = s <= 0 ? null : [...fe].reverse().find((m) => s < m.score),
+        nomM = { bronze: "du bronze", argent: "de l'argent", or: "de l'or", platine: "du platine" },
+        ph = s <= 0 ? "Elle a annul\xE9 ton score." : suiv && nomM[suiv.id] ? `C'est ce qui te prive ${nomM[suiv.id]}.` : "C'est ce qui p\xE8se le plus sur ton score.";
+      return { nom: fb[1], coul: fb[2], note: Math.round(n[fb[0]]), ph, L, tip };
+    };
+    function ConseilPro({ t, Kt, cls }) {
+      let h = a.default.createElement,
+        c = (0, a.useMemo)(() => conseilCalc(t), [t]);
+      return h(
+        "section",
+        { className: "jde-conseil border-[3px] bg-white " + cls, style: { borderColor: W } },
+        h(
+          Kt,
+          {
+            bg: "#C4B5FD",
+            icon: h(
+              "svg",
+              { width: 16, height: 16, viewBox: "0 0 9 9", shapeRendering: "crispEdges", "aria-hidden": "true", style: { flex: "none" } },
+              h("path", { fill: W, d: "M3 0h3v1H3zM2 1h1v1H2zM6 1h1v1H6zM1 2h1v3H1zM7 2h1v3H7zM2 5h1v1H2zM6 5h1v1H6zM3 6h3v1H3zM3 8h3v1H3z" }),
+              h("path", { fill: "#FACC15", d: "M3 1h3v1H3zM2 2h5v3H2zM3 5h3v1H3z" }),
+              h("path", { fill: "#FFF7CC", d: "M3 2h1v2H3z" }),
+            ),
+          },
+          "Conseil de pro",
+        ),
+        h(
+          "div",
+          { className: "flex flex-col gap-1.5 px-2 py-1.5 text-[14px] leading-snug sm:text-[15px]", style: { fontFamily: Yr, color: W } },
+          c.aucun
+            ? [
+                h("div", { key: "a", className: "font-bold" }, "Aucun point faible"),
+                h("div", { key: "b" }, "Le Comex n'a rien \xE0 redire. Change de h\xE9ros pour corser le d\xE9fi."),
+              ]
+            : [
+                h(
+                  "div",
+                  { key: "a", className: "flex flex-wrap items-baseline justify-between gap-x-2 font-bold" },
+                  h("span", null, "Point faible\u00A0: ", c.nom),
+                  h("span", { className: "tabular-nums", style: { color: c.coul } }, c.note, "/100"),
+                ),
+                h("div", { key: "b" }, c.ph, c.L.length ? " Ce qui l'a fait baisser\u00A0:" : ""),
+                c.L.length > 0 &&
+                  h(
+                    "div",
+                    { key: "c", className: "grid gap-x-2 border-2 border-dashed px-2 py-0.5 text-[13px] sm:text-[14px]", style: { gridTemplateColumns: "1fr auto", borderColor: "#CBD5E1", background: "#FAF5FF" } },
+                    c.L.flatMap(([l, v], i) => [
+                      h("span", { key: "l" + i, className: "min-w-0", style: { overflowWrap: "anywhere" } }, l),
+                      h("b", { key: "v" + i, className: "tabular-nums whitespace-nowrap", style: { color: "#B91C1C" } }, v),
+                    ]),
+                  ),
+                h(
+                  "div",
+                  { key: "d", className: "flex items-start gap-1.5 border-2 px-2 py-1", style: { borderColor: W, background: "#EDE9FE", boxShadow: `3px 3px 0 ${W}` } },
+                  h("span", { className: "font-bold", style: { color: "#6D28D9" }, "aria-hidden": "true" }, "\u25B6"),
+                  h("span", null, h("b", null, "\xC0 essayer\u00A0: "), c.tip),
+                ),
+              ],
+        ),
+      );
+    }
     function o1({ r: t, onReplay: r }) {
       let i = Si(t.score),
         o = i ? i.id : "echec",
@@ -16048,6 +16174,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
                   ),
                 ),
               ),
+              a.default.createElement(ConseilPro, { t, Kt: kt, cls: "jde-conseil-1" }),
             ),
             a.default.createElement(
               "div",
@@ -16186,6 +16313,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
                   ),
                 ),
               ),
+              a.default.createElement(ConseilPro, { t, Kt: kt, cls: "jde-conseil-2" }),
               jrTab && JRN,
             ),
             a.default.createElement(
@@ -16209,7 +16337,6 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
                       className: "mt-1 flex flex-wrap gap-x-3 text-[13px] leading-tight sm:text-sm",
                       style: { fontFamily: Yr },
                     },
-                    a.default.createElement("span", null, "Triangle\u00A0: les trois notes sur 100\u00A0; une note \xE0 0 l'\xE9crase et annule le score"),
                     a.default.createElement("span", { style: { color: "#15803D" } }, "- - note maximale"),
                     a.default.createElement("span", { style: { color: "#DC2626" } }, "- - note nulle"),
                   ),
