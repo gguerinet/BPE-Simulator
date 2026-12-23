@@ -12779,7 +12779,9 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
         lbVis = 3,
         cle = parH || "tous",
         tout = e.etat === "local" ? [] : e.par[cle] || [],
-        moiL = (T) => T.moi || (e.moi && T.id === e.moi),
+        // Ta place trouvée à part (pseudo écrit autrement) mais déjà dans la liste : cette ligne est la tienne, pas d'épingle en double
+        plC = place[cle],
+        moiL = (T) => T.moi || (e.moi && T.id === e.moi) || (!!plC && T.score === plC.score && (T.pseudo || "").toLowerCase() === (plC.pseudo || "").toLowerCase() && (T.heroId === plC.heroId || !plC.heroId)),
         // Ta place, si elle n'est pas dans les lignes visibles : épinglée en bas du tableau
         iMoi = tout.findIndex(moiL),
         pinL = !tout.length ? null : iMoi >= lbVis && tout.length > lbVis ? { ...tout[iMoi], rang: iMoi + 1 } : iMoi < 0 && place[cle] ? place[cle] : null,
@@ -12787,7 +12789,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
         // Grand écran : place réservée pour ta ligne épinglée si au moins un héros en a une (hauteur constante d'un héros à l'autre)
         pinDe = (k) => {
           let T = e.etat === "local" ? [] : e.par[k] || [],
-            n = T.findIndex(moiL);
+            n = T.findIndex((x) => x.moi || (e.moi && x.id === e.moi) || (!!place[k] && x.score === place[k].score && (x.pseudo || "").toLowerCase() === (place[k].pseudo || "").toLowerCase()));
           return !!T.length && ((n >= lbVis && T.length > lbVis) || (n < 0 && !!place[k]));
         },
         pinRes = pl && (parH ? cles.some((k) => k !== "tous" && pinDe(k)) : pinDe("tous")),
