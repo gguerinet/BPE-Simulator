@@ -2442,34 +2442,6 @@ if (!window.React || !window.ReactDOM) {
           "L",
         ],
         [
-          "Transport",
-          "Il faut rapprocher automatiquement les factures transport, avec un seuil de tolérance.",
-          "Je pointe 300 factures transporteur au centime près. Pour un écart de 2 €.",
-          "reel",
-          "L",
-        ],
-        [
-          "Transport",
-          "Il faut gérer le transport triangulaire sur donneur d'ordre.",
-          "Le client commande, un autre paie, un troisième reçoit. Le transporteur, lui, ne comprend plus.",
-          "reel",
-          "L",
-        ],
-        [
-          "Achats",
-          "Il faut mettre en place la tarification avancée achats.",
-          "Chaque fournisseur a sa remise, son palier et sa promo. On garde tout dans un classeur.",
-          "reel",
-          "M",
-        ],
-        [
-          "ADV",
-          "Il faut une saisie des tarifs de vente en masse.",
-          "Mille prix à changer au 1er janvier. Je commence en novembre.",
-          "reel",
-          "M",
-        ],
-        [
           "Commerce",
           "Il faudrait un bouton d'impression Proforma sur l'\xE9cran des offres.",
           "Le client veut sa proforma tout de suite. En attendant, je lui envoie une capture d'\xE9cran.",
@@ -2629,6 +2601,34 @@ if (!window.React || !window.ReactDOM) {
           "Pour savoir si on peut exp\xE9dier, j'ouvre trois \xE9crans et j'appelle le magasin. Le magasin ouvre les m\xEAmes trois \xE9crans.",
           "reel",
           "S",
+        ],
+        [
+          "Transport",
+          "Il faut rapprocher automatiquement les factures transport, avec un seuil de tolérance.",
+          "Je pointe 300 factures transporteur au centime près. Pour un écart de 2 €.",
+          "reel",
+          "L",
+        ],
+        [
+          "Transport",
+          "Il faut gérer le transport triangulaire sur donneur d'ordre.",
+          "Le client commande, un autre paie, un troisième reçoit. Le transporteur, lui, ne comprend plus.",
+          "reel",
+          "L",
+        ],
+        [
+          "Achats",
+          "Il faut mettre en place la tarification avancée achats.",
+          "Chaque fournisseur a sa remise, son palier et sa promo. On garde tout dans un classeur.",
+          "reel",
+          "M",
+        ],
+        [
+          "ADV",
+          "Il faut une saisie des tarifs de vente en masse.",
+          "Mille prix à changer au 1er janvier. Je commence en novembre.",
+          "reel",
+          "M",
         ],
       ],
       di = (t) => vr[t][3] === "piege",
@@ -7308,22 +7308,27 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
     }
     // Version de la liste des besoins : à incrémenter (et à décrire dans VR_ANC) si un besoin est retiré ou déplacé.
     // VR_ANC donne, pour chaque ancienne liste, la position de chacun de ses besoins dans la liste actuelle (-1 : retiré).
-    var VRV = 2,
+    var VRV = 3,
       VR_ANC = [
         // 31 besoins (16-17 novembre ; la liste à 30 besoins d'avant a les mêmes positions)
         [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, -1, 18, -1, 19, -1, 20, 21, 22, 23, 24, -1, 25, 26],
         // 38 besoins (jusqu'au 17 novembre)
         [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, -1, 18, -1, 19, -1, 20, 21, 22, 23, 24, -1, 25, -1, -1, -1, -1, -1, 26, -1, -1],
+        // 31 besoins (23-24 décembre : 4 nouveaux besoins glissés en 5ᵉ position, remis depuis en fin de liste)
+        [0, 1, 2, 3, 27, 28, 29, 30, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26],
       ];
     // Sauvegarde faite avec une ancienne liste de besoins : retrouve quelle liste, puis replace chaque besoin à sa position actuelle
-    function vrRemet(i) {
+    // Liste à 27 besoins (17 novembre - 23 décembre) : mêmes positions que les 27 premiers de la liste actuelle
+    var VR_ID27 = Array.from({ length: 27 }, (x, k) => k);
+    function vrRemet(i, v) {
       let pioche = i.gapDeck || [],
         arb = (i.arbitrages || []).filter((x) => x && typeof x.idx == "number"),
         file = (i.queue || []).filter((x) => x.type === "gap" && typeof x.idx == "number"),
         vus = new Set((i.journal || []).map((x) => x.titre)),
         tous = [...pioche, ...arb.map((x) => x.idx), ...file.map((x) => x.idx)],
         // Liste actuelle d'abord, puis la plus utilisée (38), puis 31 : on garde celle qui s'accorde le mieux avec la partie
-        cands = [null, VR_ANC[1], VR_ANC[0]].map((m) => {
+        // Sauvegarde en version 2 : liste actuelle ou liste des 23-24 décembre ; avant : listes de novembre
+        cands = (v === 2 ? [VR_ID27, VR_ANC[2]] : [VR_ID27, VR_ANC[1], VR_ANC[0]]).map((m) => {
           let n = m ? m.length : vr.length,
             f = (x) => (x < 0 || x >= n ? -2 : m ? m[x] : x),
             dest = tous.map(f),
@@ -7345,7 +7350,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
     function J2(t, r) {
       let i = Ii(t);
       for (let o of _i) r[o] !== void 0 && (i[o] = JSON.parse(JSON.stringify(r[o])));
-      (r.vrV !== VRV && vrRemet(i), (i.vrV = VRV));
+      (r.vrV !== VRV && vrRemet(i, r.vrV), (i.vrV = VRV));
       return (
         ye(i),
         i.dayClick >= or && ((i.dayClick = 0), i.days++, (i.inNight = !1)),
