@@ -2262,7 +2262,7 @@ if (!window.React || !window.ReactDOM) {
         "R\xE9daction de la spec fonctionnelle",
         "D\xE9codage des mails de Laurent",
         "Mais qui a encore touch\xE9 \xE0 \xE7a\u00A0?",
-        "Relance des key users",
+        "Relance des key-users",
         "J'annule la r\xE9union gaps",
         "Revue des versions de P4210",
         "Encore des OT \xE0 l'ouest\u2026",
@@ -2328,7 +2328,7 @@ if (!window.React || !window.ReactDOM) {
       ],
       h2 = [
         "J'ai pr\xE9par\xE9 48 slides. Il en reste 47 \xE0 valider ensemble.",
-        "Les key users n'ont rien compris au processus cible. Atelier obligatoire.",
+        "Les key-users n'ont rien compris au processus cible. Atelier obligatoire.",
         "J'ai r\xE9serv\xE9 la salle pour quatre heures. Vous venez, n'est-ce pas\u00A0?",
         "Le planning dit \xAB\u00A0formation\u00A0\xBB. Le planning a toujours raison.",
         "Les comptes rendus des trois derniers ateliers ne sont pas valid\xE9s. On en refait un\u00A0?",
@@ -2362,7 +2362,7 @@ if (!window.React || !window.ReactDOM) {
         "Re-bonjour\u2026 La TMA a ferm\xE9 mon ticket. Le probl\xE8me, lui, est toujours ouvert.",
         "C'est encore moi. La TMA m'a r\xE9pondu \xAB\u00A0non reproductible\u00A0\xBB. Je vous le reproduis l\xE0, tout de suite\u00A0?",
         "Mon ticket est revenu en \xAB\u00A0r\xE9solu\u00A0\xBB. J'ai juste une question\u00A0: r\xE9solu par qui\u00A0?",
-        "La TMA a ferm\xE9 mon ticket car je n'ai pas eu le temps de r\xE9pondre \xE0 leurs questions.",
+        "La TMA a ferm\xE9 mon ticket car je n'ai pas eu le temps de r\xE9pondre \xE0 ses questions.",
       ],
       g2 = [
         "Le Comex attend votre feu vert. Les camions, eux, attendent leurs BL. On y va\u00A0?",
@@ -2430,44 +2430,16 @@ if (!window.React || !window.ReactDOM) {
         [
           "Logistique",
           "Nous voulons une synth\xE8se des retours remorque Ariane, consultable en un \xE9cran.",
-          "Ariane est peut-\xEAtre dans l'espace mais nous on est sur terre, et on a besoin d'avoir une synth\xE8se.",
+          "Ariane est peut-\xEAtre dans l'espace, mais nous, on est sur Terre, et on a besoin d'avoir une synth\xE8se.",
           "reel",
           "M",
         ],
         [
           "Transport",
           "Nous voulons gérer les tournées multisociétés en milkrun.",
-          "Un camion passe chez trois sociétés du groupe. JDE, lui, en voit trois.",
+          "Un camion passe chez trois sociétés du groupe. JDE, lui, voit trois camions.",
           "reel",
           "L",
-        ],
-        [
-          "Transport",
-          "Il faut rapprocher automatiquement les factures transport, avec un seuil de tolérance.",
-          "Je pointe 300 factures transporteur au centime près. Pour un écart de 2 €.",
-          "reel",
-          "L",
-        ],
-        [
-          "Transport",
-          "Il faut gérer le transport triangulaire sur donneur d'ordre.",
-          "Le client commande, un autre paie, un troisième reçoit. Le transporteur, lui, ne comprend plus.",
-          "reel",
-          "L",
-        ],
-        [
-          "Achats",
-          "Il faut mettre en place la tarification avancée achats.",
-          "Chaque fournisseur a sa remise, son palier et sa promo. On garde tout dans un classeur.",
-          "reel",
-          "M",
-        ],
-        [
-          "ADV",
-          "Il faut une saisie des tarifs de vente en masse.",
-          "Mille prix à changer au 1er janvier. Je commence en novembre.",
-          "reel",
-          "M",
         ],
         [
           "Commerce",
@@ -2625,10 +2597,38 @@ if (!window.React || !window.ReactDOM) {
         ],
         [
           "Logistique",
-          "Pouvoir consulter les disponibilit\xE9s de stock dans l'\xE9cran des exp\xE9ditions.",
+          "Nous voulons consulter les disponibilit\xE9s de stock dans l'\xE9cran des exp\xE9ditions.",
           "Pour savoir si on peut exp\xE9dier, j'ouvre trois \xE9crans et j'appelle le magasin. Le magasin ouvre les m\xEAmes trois \xE9crans.",
           "reel",
           "S",
+        ],
+        [
+          "Transport",
+          "Il faut rapprocher automatiquement les factures transport, avec un seuil de tolérance.",
+          "Je pointe 300 factures transporteur au centime près. Pour un écart de 2 €.",
+          "reel",
+          "L",
+        ],
+        [
+          "Transport",
+          "Il faut gérer le transport triangulaire sur donneur d'ordre.",
+          "Le client commande, un autre paie, un troisième reçoit. Le transporteur, lui, ne comprend plus.",
+          "reel",
+          "L",
+        ],
+        [
+          "Achats",
+          "Il faut mettre en place la tarification avancée achats.",
+          "Chaque fournisseur a sa remise, son palier et sa promo. On garde tout dans un classeur.",
+          "reel",
+          "M",
+        ],
+        [
+          "ADV",
+          "Il faut une saisie des tarifs de vente en masse.",
+          "Mille prix à changer au 1er janvier. Je commence en novembre.",
+          "reel",
+          "M",
         ],
       ],
       di = (t) => vr[t][3] === "piege",
@@ -7308,22 +7308,27 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
     }
     // Version de la liste des besoins : à incrémenter (et à décrire dans VR_ANC) si un besoin est retiré ou déplacé.
     // VR_ANC donne, pour chaque ancienne liste, la position de chacun de ses besoins dans la liste actuelle (-1 : retiré).
-    var VRV = 2,
+    var VRV = 3,
       VR_ANC = [
         // 31 besoins (16-17 novembre ; la liste à 30 besoins d'avant a les mêmes positions)
         [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, -1, 18, -1, 19, -1, 20, 21, 22, 23, 24, -1, 25, 26],
         // 38 besoins (jusqu'au 17 novembre)
         [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, -1, 18, -1, 19, -1, 20, 21, 22, 23, 24, -1, 25, -1, -1, -1, -1, -1, 26, -1, -1],
+        // 31 besoins (23-24 décembre : 4 nouveaux besoins glissés en 5ᵉ position, remis depuis en fin de liste)
+        [0, 1, 2, 3, 27, 28, 29, 30, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26],
       ];
     // Sauvegarde faite avec une ancienne liste de besoins : retrouve quelle liste, puis replace chaque besoin à sa position actuelle
-    function vrRemet(i) {
+    // Liste à 27 besoins (17 novembre - 23 décembre) : mêmes positions que les 27 premiers de la liste actuelle
+    var VR_ID27 = Array.from({ length: 27 }, (x, k) => k);
+    function vrRemet(i, v) {
       let pioche = i.gapDeck || [],
         arb = (i.arbitrages || []).filter((x) => x && typeof x.idx == "number"),
         file = (i.queue || []).filter((x) => x.type === "gap" && typeof x.idx == "number"),
         vus = new Set((i.journal || []).map((x) => x.titre)),
         tous = [...pioche, ...arb.map((x) => x.idx), ...file.map((x) => x.idx)],
         // Liste actuelle d'abord, puis la plus utilisée (38), puis 31 : on garde celle qui s'accorde le mieux avec la partie
-        cands = [null, VR_ANC[1], VR_ANC[0]].map((m) => {
+        // Sauvegarde en version 2 : liste actuelle ou liste des 23-24 décembre ; avant : listes de novembre
+        cands = (v === 2 ? [VR_ID27, VR_ANC[2]] : [VR_ID27, VR_ANC[1], VR_ANC[0]]).map((m) => {
           let n = m ? m.length : vr.length,
             f = (x) => (x < 0 || x >= n ? -2 : m ? m[x] : x),
             dest = tous.map(f),
@@ -7345,7 +7350,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
     function J2(t, r) {
       let i = Ii(t);
       for (let o of _i) r[o] !== void 0 && (i[o] = JSON.parse(JSON.stringify(r[o])));
-      (r.vrV !== VRV && vrRemet(i), (i.vrV = VRV));
+      (r.vrV !== VRV && vrRemet(i, r.vrV), (i.vrV = VRV));
       return (
         ye(i),
         i.dayClick >= or && ((i.dayClick = 0), i.days++, (i.inNight = !1)),
@@ -7784,7 +7789,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
         {
           cible: "cout",
           titre: "Le co\xFBt",
-          texte: `Ce que t'ont co\xFBt\xE9 les consultants b.workchoc. Chaque mission (${et(In)} \u20AC) fait baisser la note de co\xFBt\u00A0: 95, 85, 65, 25, puis 0 \xE0 la 5e.`,
+          texte: `Ce que t'ont co\xFBt\xE9 les consultants b.workchoc. Chaque mission (${et(In)} \u20AC) fait baisser la note de co\xFBt\u00A0: 95, 85, 65, 25, puis 0 \xE0 la 5\u1D49.`,
         },
         {
           cible: "qualite",
@@ -8932,7 +8937,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
                 societe: null,
                 cible: U,
                 titre: `Urgence chez ${U}`,
-                replique: `${U} a de gros probl\xE8mes, il faut que tu les aides d'urgence, tu peux t'en occuper en off ce week-end. On s'arrangera.`,
+                replique: `${U} a de gros probl\xE8mes, il faut que tu l'aides d'urgence, tu peux t'en occuper en off ce week-end. On s'arrangera.`,
               }),
               (j = "confiant"),
               (T = "down"));
@@ -11689,10 +11694,10 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
             "Pour décrocher les félicitations du Comex\u00A0: du vite fait, du bien fait, et un budget consultant plus que réduit\u00A0! Le Comex multiplie trois notes sur 100\u00A0: une seule à zéro et le score tombe à 0.",
             ["Délai", "parfait jusqu'à J+90, nul à partir de J+170."],
             ["Qualité", "parfaite dès 90\u00A0%, nulle à 30\u00A0% ou moins."],
-            ["Coût", `chaque mission b.workchoc (${et(In)} €) fait baisser la note\u00A0: −5 pour la 1re, −10 pour la 2e, −20 pour la 3e, −40 pour la 4e\u00A0; nulle dès la 5e. Zéro consultant, note parfaite.`],
+            ["Coût", `chaque mission b.workchoc (${et(In)} €) fait baisser la note\u00A0: −5 pour la 1ʳᵉ, −10 pour la 2ᵉ, −20 pour la 3ᵉ, −40 pour la 4ᵉ\u00A0; nulle dès la 5ᵉ. Zéro consultant, note parfaite.`],
             ["Go/no-go", `+${goPts} points pour un GO réussi, −${goPts} pour un GO raté, rien pour un NO-GO. Le GO réussit selon la qualité au go-live\u00A0: 20\u00A0% de chances jusqu'à 40\u00A0% de qualité, puis 10 points de plus par tranche de 10\u00A0%, jusqu'à 80\u00A0% dès 90\u00A0% de qualité.`],
             ["6 000 points", "médaille de bronze et une bise du patron."],
-            ["7 500 points", "médaille d'argent et 15 secondes de gloire dans l'intranet."],
+            ["7 500 points", "médaille d'argent et 15 secondes de gloire sur l'intranet."],
             ["8 500 points", "médaille d'or et ton visage gravé sur les murs de l'usine jusqu'à la fin des temps."],
             ["9 000 points", "médaille de platine et une statue à ton effigie dans le hall de Divalife."],
           ],
@@ -12325,7 +12330,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
         { id: "qualite", v: 0, t: "platine", nom: "Travail soign\xE9", c: "Finir avec au moins 90 % de qualit\xE9.", ok: (f) => f.qualite >= 90 },
         { id: "grandchelem", v: 0, t: "platine", nom: "Grand chelem", c: "D\xE9crocher la m\xE9daille de platine sans aucune mission b.workchoc.", ok: (f, s) => s >= mSeuil("platine") && !f.cout },
         { id: "kamikaze", v: 0, t: "platine", nom: "Kamikaze", c: "R\xE9ussir un GO avec moins de 50 % de qualit\xE9.", ok: (f) => f.gonogoChoix === "go-ok" && f.qualite < 50 },
-        { id: "sprint", v: 0, t: "platine", nom: "Sprint final", c: "Faire les 15 derniers pourcents en moins de 10 jours.", ok: (f) => f.j85 != null && f.total - f.j85 < 10 },
+        { id: "sprint", v: 0, t: "platine", nom: "Sprint final", c: "Faire les 15 derniers % en moins de 10 jours.", ok: (f) => f.j85 != null && f.total - f.j85 < 10 },
         { id: "imprevu", v: 0, t: "platine", nom: "Sans impr\xE9vu", c: "Finir sans aucun impr\xE9vu.", ok: (f) => !(f.nImprevus || 0) },
         { id: "rescape", v: 1, t: "bronze", nom: "Infatigable", c: "Ne pas tomber en arr\xEAt maladie.", ok: (f) => !f.nBurnout },
         { id: "fidele", v: 1, t: "bronze", nom: "Fid\xE8le \xE0 Divalife", c: "Refuser toutes les urgences pour d'autres soci\xE9t\xE9s.", ok: (f) => !f.nUrg },
@@ -14210,7 +14215,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;}
           { className: "text-[12.5px] leading-snug text-[#334155]", style: { fontFamily: Yr } },
           ss
             ? "Colle le code joueur affich\xE9 dans le Profil de ton autre appareil\u00A0: tu r\xE9cup\xE8res ton compte."
-            : "Pour jouer sur un autre appareil avec le m\xEAme pseudo\u00A0: copie ce code. Sur l'autre appareil, choisis \xAB\u00A0J'ai d\xE9j\xE0 jou\xE9\u00A0\xBB au premier lancement, ou colle-le dans ses Param\xE8tres. Garde-le pour toi.",
+            : "Pour jouer sur un autre appareil avec le m\xEAme pseudo\u00A0: copie ce code. Sur l'autre appareil, choisis \xAB\u00A0J'ai d\xE9j\xE0 jou\xE9\u00A0\xBB au premier lancement, ou colle-le dans son Profil. Garde-le pour toi.",
         ),
         !ss &&
         h(
